@@ -1,359 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-  <title>The Dive Den</title>
-
-  <meta charset="utf-8">
-  <meta name="viewport" content="initial-scale=1.0">
-  <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="">
-  <meta name="author" content="BetterStudio">
-
-  <link href="https://fonts.googleapis.com/css?family=Kaushan+Script" rel="stylesheet">
-  <!--Import jQuery before materialize.js-->
-  <script type="text/javascript" src="https://code.jquery.com/jquery-2.1.1.min.js"></script>
-  <!--Import Google Icon Font-->
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <!--Import jQuery before materialize.js-->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.98.2/js/materialize.min.js"></script>
-  <!--Import materialize.css-->
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/0.98.2/css/materialize.min.css">
-  <link rel="stylesheet" href="assets/css/skeleton.css">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <script type="text/javascript" src="assets/javascript/app.js"></script>
-  <!-- Bootstrap core CSS and page custom styles-->
-  <link href="./BetterWeather-Stand-alone-v1.4/Documentation/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <!-- BetterWeather styles -->
-  <link href="BetterWeather-Stand-alone-v1.4/better-weather/css/bw-style.min.css" rel="stylesheet">
-  <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
-  <!--[if lt IE 9]-->
-  <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-  <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-  <!-- jQuery, plugins and BetterWeather script-->
-  <script src="./BetterWeather-Stand-alone-v1.4/better-weather/js/jquery.min.js" type="text/javascript"></script>
-  <script src="./BetterWeather-Stand-alone-v1.4/better-weather/js/skycons.js"></script>
-  <script src="./BetterWeather-Stand-alone-v1.4/better-weather/js/elementQuery.min.js"></script>
-  <script src="./BetterWeather-Stand-alone-v1.4/better-weather/js/betterweather.min.js"></script>
-  <!-- Bootstrap core JavaScript -->
-  <script src="./BetterWeather-Stand-alone-v1.4/Documentation/bootstrap/js/bootstrap.min.js"></script>
-  <!-- Custom styles for this template -->
-  <style>
-    .container {
-      width: 970px;
-      padding: 30px 0;
-    }
-
-    .better-weather {
-      margin-bottom: 29px;;
-    }
-  </style>
-  <script type='text/javascript'>
-      var BW_Localized = {
-          apiKey: '68f8c34082a9d39ed4c038a9ff4c22b1',
-          monthList: {
-              January: 'January',
-              February: 'February',
-              March: 'March',
-              April: 'April',
-              May: 'May',
-              June: 'June',
-              July: 'July',
-              August: 'August',
-              September: 'September',
-              October: 'October',
-              November: 'November',
-              December: 'December'
-          },
-          daysList: {
-              Sat: 'Sat',
-              Sun: 'Sun',
-              Mon: 'Mon',
-              Tue: 'Tue',
-              Wed: 'Wed',
-              Thu: 'Thu',
-              Fri: 'Fri'
-          },
-          stateList: {
-              clear: 'Clear',
-              rain: 'Rain',
-              snow: 'Snow',
-              sleet: 'Sleet',
-              wind: 'Wind',
-              fog: 'Fog',
-              cloudy: 'Cloudy',
-              mostly_cloudy: 'Mostly Cloudy',
-              partly_cloudy: 'Partly Cloudy',
-              thunderstorm: 'Thunderstorm',
-              drizzle: 'Drizzle',
-              light_Rain: 'Light Rain',
-              overcast: 'Overcast'
-          }
-      };
-  </script>
-
+<meta charset="utf-8">
+<title>The Dive Den</title>
+<meta name="claude:search" content="A website for finding scuba and snorkel spots in Florida. Search or filter springs, wrecks and reefs on a nautical-style map, read depth and access notes for each, compare them on a depth chart, and tick off a packing list.">
+<meta name="description" content="Find scuba and snorkel spots across Florida: springs, wrecks and reefs, with depths, access notes and marine weather.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/flag.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-
-<!-- Header -->
-<!-- Fix Search -->
-<!--all tags line up-->
 <header>
-  <nav>
-    <div class="nav-wrapper">
-      <a href="#!" class="brand-logo">The Dive Den</a>
-        <div class="right hide-on-small">
-          <div id="header">
-            <form id="newsearch" method="get" action="http://www.google.com/search?">
-              <input type="text" title="input" class="textinput" id="gttextinput" name="q" size="30" maxlength="120">
-              <input type="submit" value="search" class="button hide">
-            </form>
-          <div class="clear"></div>
-        </div>
-      </div>
-    </div>
-  </nav>
+  <a class="logo" href="#top"><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="#d3262b" d="M0 0h30v24H0z"/><path fill="#fff" d="M0 0h7l23 18.4V24h-7L0 5.6z"/></svg>The Dive Den</a>
+  <nav aria-label="Main"><a href="#depths">Depths</a><a href="#before">Before you go</a><a href="#pack">Pack</a></nav>
 </header>
-<!-- Divs -->
-<div class="container">
 
-  <div class="row">
-    <!-- map fixed -->
-    <div class="seven columns">
-      <div id="top-locs"></div> <!-- end of rop locs -->
-      <blockquote>Click on the map for diving areas near you:</blockquote>
-        <a href="#!" onclick="Materialize.fadeInImage('.infoCard')">
-          <div id="map" class="mapTog" style="clear:both; height: 500px;width: 500px;">
-          </div> <!-- end of map -->
-        </a>  
-    </div><!--end of col 7-->
-
-    <div class="five columns">
-      <div id="profile">
-        <div id="weather-7">
-
-          <script>
-              var doc_ajax_url = "http://better-studio.net/plugins/better-weather/better-weather/ajax/ajax.php";
-          </script>
-
-          <script>
-
-            //lat: 28.538336, lng: -81.379234
-              (function ($) {
-
-                  $('#weather-7').betterWeather({
-                      apiKey       : "1208888c1e4c797e28a237b4c0888f7b",
-                      style        : "modern",
-                      nextDays     : false ,
-                      unit         : "F" ,// C - for cal and F for far
-                      bgColor      : '#333',
-                      location     : '28.538336,-81.379234',
-                      locationName : 'Orlando',
-                      animatedIcons: true,
-                      url          : doc_ajax_url
-                  });
-
-                  // Hack for element query on local/cross domain
-                  elementQuery({".better-weather": {"max-width": ["2000px", "1170px", "970px", "830px", "650px", "550px", "400px", "300px", "170px", "100px", "50px"]}});
-
-              })(jQuery);
-          </script>
-
-          <span id="icon2"></span>
-          <span id="temp"></span>
-        </div><!-- end of weather-->
-
-        <br>
-        <br>
-
-        <!-- start of card -->
-        <div class="row">
-          <div class="col s12 m12">
-            <div class="card medium infoCard">
-              <div class="card-image">
-                <!--<img src="images/sample-1.jpg">-->
-                <div id="flickrImg"><img class="flickrImages" src="assets/images/defaultScuba.jpg"> </div><!-- photos from flickr --> <!-- end of flickr -->
-                <span class="card-title">Scuba Location</span>
-              </div> <!-- end of card image -->
-              <div class="card-content" id="card-scroll">
-                <div id="wikip">Florida is considered one of the premier destinations for all things diving as many people already know.  What you may not know is the variety of dive sites that can be found in florida.  These sites include:
-                - Freshwater Springs
-                - Sinkholes (new/old)
-                - Manmade Reefs/Breakwaters
-                - Offshore Wrecks
-                - Offshore Reefs
-                - and many more!
-                This site will help you explore some of the most well known diving spots in florida and also give you access to locations that only the locals know.  Click on a location in the map that interests you to find your new dive site!
-                </div>
-              </div> <!-- end of card content -->
-            </div> <!-- end of card medium -->
-          </div> <!-- end of m12 -->
-        </div> <!-- end of card row -->
-      </div><!--end of profile-->
-    </div><!--end of col 5-->
-  </div><!--end of 1st row -->
-
-  <div class="row">
-    <div class="tewlve columns">
-      <div id="rolodex">
-        <div class="slideshow-container">
-
-          <div class="mySlides fade">
-            <div class="numbertext">1 / 9</div>
-            <img src="assets/images/ss1.jpg" style="width:100%;height:25%">
-            <div class="text">"From birth, man carries</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">2 / 9</div>
-            <img src="assets/images/ss2.jpg" style="width:100%;height:25%">
-            <div class="text">the weight of gravity</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">3 / 9</div>
-            <img src="assets/images/ss3.jpg" style="width:100%;height:25%">
-            <div class="text">on his shoulders.</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">4 / 9</div>
-            <img src="assets/images/ss4.jpg" style="width:100%;height:25%">
-            <div class="text">He is bolted</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">5 / 9</div>
-            <img src="assets/images/ss5.jpg" style="width:100%;height:25%">
-            <div class="text">to earth. But</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">6 / 9</div>
-            <img src="assets/images/ss6.jpg" style="width:100%;height:25%">
-            <div class="text">man has only</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">7 / 9</div>
-            <img src="assets/Images/ss7.jpg" style="width:100%;height:25%">
-            <div class="text">to sink beneath</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">8 / 9</div>
-            <img src="assets/images/ss8.jpg" style="width:100%;height:25%">
-            <div class="text">the surface and</div>
-          </div>
-
-          <div class="mySlides fade">
-            <div class="numbertext">9 / 9</div>
-            <img src="assets/images/ss9.jpg" style="width:100%;height:25%">
-            <div class="text">he is free."</div>
-          </div>
-        </div>
-<br>
-        <div style="text-align:center">
-          <span class="dot"></span> 
-          <span class="dot"></span> 
-          <span class="dot"></span> 
-          <span class="dot"></span> 
-          <span class="dot"></span> 
-          <span class="dot"></span>
-          <span class="dot"></span> 
-          <span class="dot"></span> 
-          <span class="dot"></span>
-        </div>
-      </div> <!-- end of rolodex -->
-    </div> <!--end of col 12-->
-  </div>  <!-- end of 2nd row -->
-
-</div><!--end of container-->
-
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyClbAC2i9F_DocCTnfZokjM12bMdsT7bSs&libraries=places&callback=initMap" async defer></script>
-
-<!--sticky footer fixed -->
-<!-- add merch to footer -->
-<!--all tags line up-->
-<footer class="page-footer teal lighten-2">
-  <div class="container">
-    <div class="row">
-      <div class="col l6 s12">
-        <h5 class="white-text">The Dive Den</h5>
-        <form name="myForm" action="" onsubmit="return validateForm();" 
-        method="post" class="white-text"> Sign Up Email for Newsletter: <input title="email" type="text" name="email">
-        <input type="submit" value="Submit" class="black-text">
-        </form>
-
-      </div>
-      <div class="col l4 offset-l2 s12">
-        <h5 class="white-text">Buy Scuba Gear Below</h5>
-        <div class="wrapper">
-          <div class="row">
-            <div class="col-md-3 col-md-offset-0">
-              <div class="thumbnail">
-                <a href="http://www.ebay.com/sch/i.html?_odkw=diving+gear&_osacat=0&_from=R40&_trksid=p2045573.m570.l1313.TR4.TRC1.A0.H0.Xdiving+goggles.TRS0&_nkw=diving+goggles&_sacat=0" target="_blank" id="gogglesBtn">
-                  <img src="assets/images/goggles.png" alt="Googles" style="width:100%">
-                </a>
-              </div>
-            </div>
-            <div class="col-md-3 col-md-offset-0">
-              <div class="thumbnail">
-                <a href="http://www.ebay.com/sch/i.html?_odkw=diving+goggles&_osacat=0&_from=R40&_trksid=p2045573.m570.l1313.TR12.TRC2.A0.H0.Xwetsuit.TRS0&_nkw=wetsuit&_sacat=0" target="_blank" id="wetsuitBtn">
-                  <img src="assets/images/wetsuit.png" alt="Wetsuits" style="width:100%">
-                </a>
-              </div>
-            </div>
-            <div class="col-md-3 col-md-offset-0">
-              <div class="thumbnail">
-                <a href="http://www.ebay.com/sch/i.html?_from=R40&_trksid=p2374313.m570.l1313.TR12.TRC2.A0.H0.Xdiving+fins.TRS0&_nkw=diving+fins&_sacat=0" target="_blank"  id="finsBtn">
-                  <img src="assets/images/diver.png" alt="diver" style="width:100%">
-                </a>
-              </div>
-            </div>
-            <div class="col-md-3 col-md-offset-0">
-              <div class="thumbnail">
-                <a href="http://www.ebay.com/sch/i.html?_odkw=diving+fins&_osacat=0&_from=R40&_trksid=p2045573.m570.l1313.TR9.TRC1.A0.H0.Xdiving+gear.TRS0&_nkw=diving+gear&_sacat=0" target="_blank" id="gearBtn">
-                  <img src="assets/images/flashlight.png" alt="lights" style="width:100%">
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
+<main id="top">
+  <section class="find">
+    <h1>Find your next Florida dive</h1>
+    <form id="filters" role="search">
+      <label class="search"><span class="sr">Search dive spots</span><input id="q" type="search" placeholder="Try Key Largo, spring or Oriskany" autocomplete="off"></label>
+      <label><span class="sr">Region</span><select id="region">
+        <option value="">All of Florida</option><option value="panhandle">Panhandle</option><option value="springs">Springs country</option><option value="southeast">Southeast coast</option><option value="keys">Florida Keys</option></select></label>
+      <label><span class="sr">Experience</span><select id="level">
+        <option value="">Any experience</option><option value="snorkel">Snorkelers and beginners</option><option value="open">Open Water divers</option><option value="advanced">Advanced divers</option></select></label>
+      <div class="types" role="group" aria-label="Type of dive" id="types"></div>
+    </form>
+    <div class="app">
+      <div id="map" role="region" aria-label="Map of Florida dive spots"></div>
+      <div class="side" id="side">
+        <div id="list-view"><p id="count" role="status"></p><ul id="list"></ul></div>
+        <article id="detail" hidden tabindex="-1" aria-live="polite"></article>
       </div>
     </div>
-  </div>
-  <div class="footer-copyright teal-lighten-1">
-    <div class="container">
-      © 2017 Copyright The Dive Den
+    <p class="fine">Positions are approximate and for planning only. Don’t navigate by them.</p>
+  </section>
+
+  <section class="depths" id="depths">
+    <h2>How deep does each one go?</h2>
+    <p>Each line hangs from the surface to the bottom of the dive. The thick part is the range you’d dive, where we know it. Pick one to see it on the map.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Depth chart, scrolls sideways"><div id="chart"></div></div>
+    <blockquote>From birth, man carries the weight of gravity on his shoulders. He is bolted to earth. But man has only to sink beneath the surface and he is free.<cite>Jacques Cousteau</cite></blockquote>
+  </section>
+
+  <section class="before" id="before">
+    <div class="flagcard">
+      <svg viewBox="0 0 300 240" role="img" aria-label="Divers-down flag: red with a white diagonal stripe"><path fill="#d3262b" d="M0 0h300v240H0z"/><path fill="#fff" d="M0 0h62l238 190v50h-62L0 50z"/></svg>
     </div>
-  </div>
+    <div>
+      <h2>Fly the flag</h2>
+      <p>Florida law requires a divers-down flag or buoy whenever you’re in the water with a mask, snorkel or scuba gear.</p>
+      <dl>
+        <div><dt>300 ft</dt><dd>Stay this close to your flag in open water.</dd></div>
+        <div><dt>100 ft</dt><dd>Stay this close in rivers, inlets and channels.</dd></div>
+        <div><dt>20 × 24 in</dt><dd>Smallest flag to fly from a boat. On the water it’s 12 × 12.</dd></div>
+      </dl>
+      <p><a href="https://myfwc.com/boating/regulations/">Read the rules from Florida Fish and Wildlife</a></p>
+    </div>
+    <div class="caves">
+      <h2>Stay out of caves you aren’t trained for</h2>
+      <p>Many Florida springs open into caverns and caves. An Open Water card doesn’t cover them. Stay where you can see daylight, and turn back at any warning sign or gate.</p>
+      <p>Emergency on the water: call the Coast Guard on VHF channel 16, or 911 from shore. For a diving injury, get emergency help first, then call Divers Alert Network at <a href="tel:+19196849111">+1-919-684-9111</a>.</p>
+    </div>
+  </section>
+
+  <section class="pack" id="pack">
+    <h2>Pack for the day</h2>
+    <p>Tick things off as you load the car. Your list is saved on this device.</p>
+    <ul id="gear"></ul>
+    <button id="unpack" type="button">Clear the list</button>
+  </section>
+
+  <section class="news" id="news">
+    <div><h2>Get new dive spots by email</h2><p>An occasional note when we add places to the map.</p></div>
+    <form id="signup" novalidate>
+      <label for="email">Email address</label>
+      <div><input id="email" name="email" type="email" autocomplete="email" required><button type="submit">Sign up</button></div>
+      <p id="signup-msg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <a class="logo" href="#top">The Dive Den</a>
+  <p>Started in 2017 as a group project by Courtney Phelps and classmates. Rebuilt in 2026.</p>
+  <p>Coastline from Natural Earth. Each spot links to its source.</p>
 </footer>
 
-<!-- <script type="text/javascript" src="assets/javascript/app.js"></script> -->
-<script>
-var slideIndex = 0;
-showSlides();
-
-function showSlides() {
-    var i;
-    var slides = document.getElementsByClassName("mySlides");
-    var dots = document.getElementsByClassName("dot");
-    for (i = 0; i < slides.length; i++) {
-       slides[i].style.display = "none";  
-    }
-    slideIndex++;
-    if (slideIndex> slides.length) {slideIndex = 1}    
-    for (i = 0; i < dots.length; i++) {
-        dots[i].className = dots[i].className.replace(" active", "");
-    }
-    slides[slideIndex-1].style.display = "block";  
-    dots[slideIndex-1].className += " active";
-    setTimeout(showSlides, 5000); // Change image every 5 seconds
-}
-</script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/markercluster/leaflet.markercluster.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/coast.js"></script>
+<script src="assets/js/sites.js"></script>
+<script src="assets/js/app.js"></script>
 </body>
 </html>

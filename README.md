@@ -1,45 +1,21 @@
 # The Dive Den
 
-### Group Project 1
+Find scuba and snorkel spots across Florida: springs, wrecks and reefs, with depths, access notes and marine forecasts.
 
-In this this first group project the we decided to make an app that allowed scuba divers of all experience levels to find, rate, and explore new and old dive spots from around the state of Florida. 
+It started in 2017 as a group project and was rebuilt in 2026. The site is plain HTML, CSS and JavaScript with no build step and no API keys.
 
-### Why a Diving app?
+## Run it
 
-While researching for fun and exciting places to visit in Florida we noticed how hard it was to find anything on cool places to Scuba Dive so that's when we set out on making an app that not only shows you were the local dive spots are but also showing off the local communities that explore them!
+Serve the folder with any web server, for example `npx serve`, and open the address it prints.
 
-### What does the app do?
+## Change it
 
-1. This Scuba Diving app gives people who are curious about diving or are in search of new places to explore an outlet and resource for their next (or first) exciting underwater adventure!
+- **Dive spots:** edit `assets/js/sites.js`. Each spot has a position, depth range, experience level, short description and source link.
+- **Email sign-ups:** paste your form service's address into `assets/js/config.js`. The form stays closed until you do.
+- **Photos:** loaded from the Wikipedia page named in each spot's `wiki` field.
 
-2. We have Integrated google maps with each diving location around the state of Florida!
+Positions are approximate and for planning only. Do not navigate by them.
 
-3. Each location has it's own 5 day weather forecast so each diver can plan accordingly
+## Credits
 
-4. There is a cool community of divers out there so we decided to show them all off having fun with a live picture feed of all the neat dive spots from around the state!
-
-5. Each dive spot has its own story so from our web page you can access more information about the site just by clicking on the dive spot's link
-
-6. Need a Mask? Maybe two? We got you covered with the ability to buy your scuba supplies right here online from our Scuba shop links below!
-
-7. Feeling lost or looking for a particular dive site? Just click the magnifying glass in the top-right corner and type in the name of that dive site everyone's been talking about!
-
-8. (an Idea? You guys wanna add a link to some blogs?) There are tons of stories and blogs out there on the different dive sites across the state so if you're feeling in the mood to read about one before you gear up say no more! Click one of these links and jump on in!
-
-9. (another Idea? You guys wanna add a link to a donation page?) Lastly as dive enthusiasts the rush of exploring a new cave, sunken ship or a beautiful coral reef is exciting none of it would be possible without the ecosystem that surrounds it. That's why we are proud to support the Florida Wildlife Federation where our community of divers can donate directly to the foundations that make our exciting adventures possible and to preserve them for our future fellow divers to come.
-
-### Bottom Line
-
-This app was made for the dive enthusiast in all of us and is a place new and experienced divers alike can go to find the inspiration needed for that next big adventure waiting just around the corner. This app is the first of its kind and we hope to see some familiar and new faces in the photo reel!
-
-
-
-"The world is a book and those who do not travel read only a page." ~St. Augustine
-
-
-
-  **Dive On!**
-
-## Copyright
-
-(C) 2017 Copyright The Dive Den. All Rights Reserved.
+Map by [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster). Coastline from [Natural Earth](https://www.naturalearthdata.com). Type is Barlow and Kaushan Script, both under the SIL Open Font License.
