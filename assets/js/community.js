@@ -9,7 +9,7 @@ document.addEventListener('click', e => {
 
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
-window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText }) => {
+window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles }) => {
   const cfg = window.DIVE_DEN;
   const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return local(d) };
@@ -114,6 +114,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     talk: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
     pin: '<path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     phone: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6"/>',
     money: '<circle cx="12" cy="12" r="9.5"/><path d="M15 9.2C14.5 8 13.4 7.600 12 7.600c-1.700 0-3 .8-3 2.200 0 3 6 1.500 6 4.500 0 1.400-1.300 2.200-3 2.200-1.500 0-2.600-.5-3.100-1.700M12 5.800v12.400"/>',
     flag: '<path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/>',
     web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'
@@ -223,28 +224,27 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   // ---- dive shops and charters ----
   const AREAS = { keys: 'Florida Keys', southeast: 'Southeast coast', gulf: 'Gulf coast', central: 'Central and Space Coast', north: 'North Florida', panhandle: 'Panhandle' };
   let shops = [], cap = 24, near = null, area = '';
-  const miles = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)) };
   const phone = p => p && `<a href="tel:+1${p}">${line('phone')}${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}</a>`;
-  const card = (s, away) => `<li><details data-shop="${s.id}"><summary><b>${esc(s.name)}</b><span>${s.kind === 'c' ? 'Charters and tours' : 'Dive shop'}${away === undefined ? '' : `, ${esc(s.city)}, ${away < 10 ? away.toFixed(1) : Math.round(away)} miles away`}</span></summary>
-    <p class="host">${line('pin')}<span>${esc(s.address)}, ${esc(s.city)}</span></p><p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">${line('web')}Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div></details></li>`;
+  const card = (s, away) => `<li><details data-shop="${s.id}"><summary><b>${esc(s.name)}</b><span>${s.kind === 'c' ? 'Charters and tours' : 'Dive shop'}${s.teaches ? ' with training' : ''}${away === undefined ? '' : `, ${esc(s.city)}, ${away < 10 ? away.toFixed(1) : Math.round(away)} miles away`}</span></summary>
+    <p class="host">${line('pin')}<span>${esc(s.address)}, ${esc(s.city)}</span></p>${s.teaches ? `<p class="host">${line('cap')}<span>Listed as teaching scuba. Ask about courses and prices.</span></p>` : ''}<p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">${line('web')}Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div></details></li>`;
   document.addEventListener('toggle', e => {
     const d = e.target; if (!d.open || !d.dataset?.shop) return;
     const r = d.querySelector('.rev'); if (!r.childElementCount) { r.innerHTML = '<p>Loading reviews…</p>'; reviews(r, 'shop:' + d.dataset.shop) }
   }, true);
-  const loaded = fetch('assets/data/shops.json').then(r => r.json()).then(rows => { shops = rows.map(([id, name, lat, lng, address, city, phone, web, kind, area]) => ({ id, name, lat, lng, address, city, phone, web, kind, area, text: `${name} ${city} ${kind === 'c' ? 'charter tour boat' : 'shop'}`.toLowerCase() })) });
+  const loaded = fetch('assets/data/shops.json').then(r => r.json()).then(rows => { shops = rows.map(([id, name, lat, lng, address, city, phone, web, kind, area, teaches]) => ({ id, name, lat, lng, address, city, phone, web, kind, area, teaches, text: `${name} ${city} ${kind === 'c' ? 'charter tour boat' : 'shop'}${teaches ? ' training lessons classes courses certification school' : ''}`.toLowerCase() })) });
   loaded.then(() => showShops()).catch(() => { $('shop-count').textContent = 'We can’t load dive shops right now. Refresh to try again.' });
   const closest = (s, max) => shops.map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
   function showShops() {
-    const q = $('shop-q').value.toLowerCase().trim(), kind = $('shop-kind').value, pick = !near && !area && !q;
-    const fits = x => (!kind || x.kind === kind) && q.split(/\s+/).every(w => x.text.includes(w));
-    $('areas').hidden = !pick; $('shop-bar').hidden = pick;
+    const q = $('shop-q').value.toLowerCase().trim(), kind = $('shop-kind').value, learn = kind === 't', pick = !near && !area && !q && !learn;
+    const fits = x => (!kind || (learn ? x.teaches : x.kind === kind)) && q.split(/\s+/).every(w => x.text.includes(w));
+    $('areas').hidden = !pick; $('shop-bar').hidden = pick; $('train-note').hidden = !learn;
     if (pick) {
       $('areas').querySelector('ul').innerHTML = Object.entries(AREAS).map(([k, n]) => { const c = shops.filter(x => x.area === k && fits(x)).length; return `<li><button type="button" data-area="${k}"><b>${n}</b><span>${c} ${c === 1 ? 'place' : 'places'}</span></button></li>` }).join('');
       $('shop-count').textContent = ''; $('shop-list').innerHTML = ''; $('shop-more').hidden = true;
       return;
     }
     const list = (near ? closest(near, 60) : shops.filter(x => !area || x.area === area).map(x => [x])).filter(([x]) => fits(x));
-    $('shop-title').textContent = near ? `Near ${near.name}` : area ? AREAS[area] : 'Search results';
+    $('shop-title').textContent = near ? `Near ${near.name}` : area ? AREAS[area] : learn && !q ? 'Training and certification' : 'Search results';
     $('shop-count').textContent = list.length ? `${list.length} ${list.length === 1 ? 'place' : 'places'}${near ? ' within 60 miles, nearest first' : ''}` : 'No matches. Try a nearby town or fewer words.';
     $('shop-list').className = near ? 'shops' : 'shops towns';
     if (near) $('shop-list').innerHTML = list.slice(0, cap).map(([x, d]) => card(x, d)).join('');
@@ -256,8 +256,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   }
   $('shop-q').oninput = $('shop-kind').oninput = () => { cap = 24; if ($('shop-q').value.trim() && area) area = ''; showShops() };
   $('shop-more').onclick = () => { cap += 24; showShops() };
-  $('shop-all').onclick = () => { near = null; area = ''; $('shop-q').value = ''; showShops(); $('areas').querySelector('button').focus() };
-  $('areas').onclick = e => { const b = e.target.closest('button'); if (b) { area = b.dataset.area; showShops(); $('shop-title').focus() } };
+  $('shop-all').onclick = () => { near = null; area = ''; $('shop-q').value = ''; if ($('shop-kind').value === 't') $('shop-kind').value = ''; showShops(); $('areas').querySelector('button').focus() };
+  $('learn').onclick = () => { $('shop-kind').value = 't'; showShops(); $('shop-title').focus() };
+  $('areas').onclick = e => { const b = e.target.closest('[data-area]'); if (b) { area = b.dataset.area; showShops(); $('shop-title').focus() } };
 
   // ---- called when a dive spot opens ----
   function panel(s, el) {

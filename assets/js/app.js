@@ -77,6 +77,15 @@
     if (focus && was) document.querySelector(`#list a[href="#${was}"]`)?.focus();
   }
 
+  const miles = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)) };
+  // Up to five spots within 15 miles: our featured ones first, then the closest public reefs.
+  function closeBy(s) {
+    const seen = new Set([s.name.toLowerCase()]), fresh = ([x]) => { const n = x.name.toLowerCase(); return !seen.has(n) && seen.add(n) };
+    const all = SITES.filter(x => x !== s).map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= 15).sort((a, b) => a[1] - b[1]).filter(fresh);
+    const best = all.filter(([x]) => FEATURED.includes(x)).slice(0, 3), rest = all.filter(([x]) => !FEATURED.includes(x));
+    const picks = best.concat(rest.slice(0, 5 - best.length)).sort((a, b) => a[1] - b[1]);
+    $('close-by').innerHTML = picks.length ? `<h3>Dive spots close by</h3><ul class="spots">${picks.map(([x, d]) => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${d < .1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles away</small></span><em>${depth(x)}</em></a></li>`).join('')}</ul>` : '';
+  }
   // ---- one dive spot ----
   function show(id) {
     const s = byId.get(id);
@@ -92,13 +101,14 @@
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <p>${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}
       <section id="forecast"><h3>5-day forecast</h3><p>Loading the forecast…</p></section>
+      <section id="close-by"></section>
       <div id="local"></div>
       <p class="links"><a href="#plan" id="ask">Plan a trip here</a><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p>`;
     $('list-view').hidden = true; $('detail').hidden = false; $('side').scrollTop = 0;
     $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); fit() };
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
     $('ask').onclick = () => { planFor(false); if (!FEATURED.includes(s) && ![...$('plan-spot').options].some(o => o.value === s.id)) $('plan-spot').add(new Option(`${s.name}, ${s.near}`, s.id)); $('plan-spot').value = s.id; $('plan-level').value = s.level; invite() };
-    photos(s); forecast(s); community.panel(s, $('local'));
+    photos(s); forecast(s); closeBy(s); community.panel(s, $('local'));
   }
   // Photos are stored with the site. Each one keeps its author, licence and link.
   function photos(s) {
@@ -163,7 +173,7 @@
   // ---- invite a friend ----
   const two = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   let turn = 0;
-  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText });
+  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles });
   async function invite() {
     const s = byId.get($('plan-spot').value), date = $('plan-date').value, time = $('plan-time').value, n = ++turn;
     const when = date ? ' on ' + new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
@@ -376,7 +386,7 @@
     SITES = FEATURED.concat(extra);
     const open = current;
     filter(!open);
-    if (open) { cluster.removeLayer(marks[open]); marks[open].addTo(map) } else route();
+    if (open) { cluster.removeLayer(marks[open]); marks[open].addTo(map); closeBy(byId.get(open)) } else route();
   }).catch(() => { $('all-note').textContent = 'Only our featured spots loaded. Refresh to try the full list again.' });
 
   gear(); seasons(); filter(); invite(); addEventListener('hashchange', route); route();

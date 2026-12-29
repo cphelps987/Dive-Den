@@ -14,7 +14,7 @@ Serve the folder with any web server, for example `npx serve`, and open the addr
 - **Email sign-ups:** paste your form service's address into `assets/js/config.js`. The form stays closed until you do.
 - **Forecast:** a 5-day forecast from [Open-Meteo](https://open-meteo.com), which needs no key.
 - **Dive friends and reviews:** create a free [Supabase](https://supabase.com) project, run `setup/database.sql` in its SQL editor, then put the project address and publishable key in `assets/js/config.js`. Until then the board and reviews say they open soon.
-- **Dive shops:** `assets/data/shops.json`, from the Overture Maps Foundation.
+- **Dive shops:** `assets/data/shops.json`, from the Overture Maps Foundation. A final `1` marks a place listed as teaching scuba (59 of 368, from the same data or the business name). Many others teach too, so add the `1` when you confirm one.
 - **State reef records:** `assets/data/reefs.json`, from Florida Fish and Wildlife's Artificial Reef Program (deployments through May 2025, 8 to 130 feet).
 - **Photos:** stored in `assets/photos`, with credits in `assets/js/photos.js`.
 

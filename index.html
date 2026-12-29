@@ -49,10 +49,12 @@
   <section class="shopband" id="shops" data-view="shops">
     <h1>Dive shops, charters and tours</h1>
     <div class="shopbar"><label><span class="sr">Search shops</span><input id="shop-q" type="search" placeholder="Search by name or town" autocomplete="off"></label>
-      <label><span class="sr">Kind of business</span><select id="shop-kind"><option value="">Shops and charters</option><option value="s">Dive shops</option><option value="c">Charters and tours</option></select></label></div>
-    <div id="areas"><h2>Where are you diving?</h2><ul></ul></div>
+      <label><span class="sr">Kind of business</span><select id="shop-kind"><option value="">Shops and charters</option><option value="s">Dive shops</option><option value="c">Charters and tours</option><option value="t">Training and certification</option></select></label></div>
+    <div id="areas"><h2>Where are you diving?</h2><ul></ul>
+      <div class="learn"><div><h2>Want to get certified?</h2><p>Find places that teach scuba, from first lessons to the next level.</p></div><button type="button" class="go" id="learn"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6"/></svg>Find training</button></div></div>
     <div class="bar" id="shop-bar" hidden><button id="shop-all" type="button" class="backbtn"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg>Back to all areas</button><h2 id="shop-title" tabindex="-1"></h2></div>
     <p id="shop-count" role="status">Loading dive shops…</p>
+    <p id="train-note" hidden>These places are listed as teaching scuba. Many other dive shops teach too, so it’s worth asking. Before you pay, ask which agency your certification comes from, such as PADI, SSI, NAUI or SDI.</p>
     <ul class="shops" id="shop-list"></ul>
     <button id="shop-more" type="button" hidden>Show more places</button>
     <p class="fine">Listings come from the Overture Maps Foundation. Call ahead to check hours and trips.</p>
