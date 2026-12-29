@@ -126,7 +126,7 @@
       const free = pool.filter(x => !used.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
       return (free.find(([x]) => FEATURED.includes(x)) || free.find(([x]) => x.type === 'wreck') || free[0])?.[0];
     };
-    trip.pool = [s, ...pool]; trip.days = [];
+    trip.days = [];
     for (let d = 0; d < days; d++) {
       const one = d ? near(s, reach) : s; if (one) used.add(one);
       const first = one || trip.days[d % Math.max(1, trip.days.length)][0], two = near(first, 8) || first; used.add(two);
@@ -137,7 +137,7 @@
   function tripDays(s) {
     const level = s.level === 'snorkel' ? 'open' : s.level;
     const keep = trip?.planned && trip.days.flat().includes(s); // looking at one of the trip's own spots keeps the plan
-    if (!keep) trip = { base: s, n: trip?.n || 2, mode: 'us', planned: false, level, start: trip?.start || local(soon), dated: !!trip?.dated, days: [], pool: [], own: [[s.name, '']] };
+    if (!keep) trip = { base: s, n: trip?.n || 2, mode: 'us', planned: false, level, start: trip?.start || local(soon), dated: !!trip?.dated, days: [], own: [[s.name, '']] };
     const pick = (v, title, note) => `<label><input type="radio" name="trip-mode" value="${v}"${trip.mode === v ? ' checked' : ''}><span><b>${title}</b>${note}</span></label>`;
     $('days').innerHTML = `<h3 tabindex="-1">Plan a trip</h3>
       <form id="trip-form"><div class="modes" role="radiogroup" aria-label="How do you want to choose your dives?">${pick('us', 'Recommend dives for me', `Two a day, close to ${esc(trip.base.name)}`)}${pick('own', 'I’ll add my own', 'Type in the dives you already have in mind')}</div>
@@ -194,7 +194,7 @@
       const find = v => { const hits = SITES.filter(x => x.name.toLowerCase().replace(/’/g, "'") === v.toLowerCase().replace(/’/g, "'")); return hits.sort((a, b) => miles(trip.base.lat, trip.base.lng, a.lat, a.lng) - miles(trip.base.lat, trip.base.lng, b.lat, b.lng))[0] || { name: v, own: true } };
       const days = trip.own.slice(0, trip.n).map(d => d.map(v => v.trim()).filter(Boolean).map(find));
       if (!days.flat().length) { msg.textContent = 'Add at least one dive first.'; $('own-0-0').focus(); return }
-      trip.days = days; trip.pool = [trip.base, ...tripPool(trip.base, trip.level, 40)];
+      trip.days = days;
     }
     trip.first = trip.days.map(d => [...d]); // so a swapped dive can go back to the original
     trip.planned = true; trip.dated = true;
@@ -211,20 +211,22 @@
   // Swap: the closest spots that aren't in the trip yet, or anything they type
   function shutSwap() { $('days').querySelectorAll('.choose').forEach(x => x.remove()); $('days').querySelectorAll('[data-swap]').forEach(x => { x.textContent = 'Swap'; x.setAttribute('aria-expanded', 'false') }) }
   function options(i, j) {
-    const taken = new Set(trip.days.flat()), from = trip.days[i].find((x, k) => k !== j && !x.own) || trip.base;
-    return [from, trip.pool.filter(x => !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1])];
+    const taken = new Set(trip.days.flat()), today = new Set(trip.days[i]), from = trip.days[i].find((x, k) => k !== j && !x.own) || trip.base;
+    const all = [trip.base, ...tripPool(trip.base, trip.level, 75)], fresh = all.filter(x => !taken.has(x)); // once every spot is used, offer the other days' spots again
+    return [from, (fresh.length ? fresh : all.filter(x => !today.has(x))).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1])];
   }
   // Surprise me: a random spot within 15 miles of the day's other dive, or one of the three closest if none are
-  function pickAny(i, j) { const all = options(i, j)[1], close = all.filter(x => x[1] <= 15), from = close.length ? close : all.slice(0, 3); return from[Math.floor(Math.random() * from.length)][0] }
+  function pickAny(i, j) { const every = options(i, j)[1], other = every.filter(x => x[0] !== trip.first[i][j]), all = other.length ? other : every, close = all.filter(x => x[1] <= 15), from = close.length ? close : all.slice(0, 3); return from[Math.floor(Math.random() * from.length)][0] }
   function choices(at) {
     const [i, j] = at.split(',').map(Number), typed = $('swap-find').value.trim(), q = typed.toLowerCase(), [from, all] = options(i, j);
     $('take-any').hidden = !all.length;
-    const has = ([x]) => x.name.toLowerCase().includes(q), list = all.filter(has).slice(0, 30), taken = new Set(trip.days.flat());
+    const has = ([x]) => x !== trip.first[i][j] && x.name.toLowerCase().includes(q), list = all.filter(has).slice(0, 30), taken = new Set(trip.days.flat());
     // harder dives are theirs to choose, but they're labeled and Surprise me never picks one
-    const hard = tripPool(trip.base, 'advanced', 40).filter(x => ORDER.indexOf(x.level) > ORDER.indexOf(trip.level) && !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1]).filter(has).slice(0, 15);
+    const hard = tripPool(trip.base, 'advanced', 75).filter(x => ORDER.indexOf(x.level) > ORDER.indexOf(trip.level) && !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1]).filter(has).slice(0, 15);
+    const old = trip.first[i][j], back = old !== trip.days[i][j] && old.name.toLowerCase().includes(q); // the dive that was here first
     const row = ([x, d]) => `<li><button type="button" data-take="${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small><small>${d < .1 ? 'Under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles from ${esc(from.name)}</small></span></button></li>`;
-    $('days').querySelector('.choose ul').innerHTML = list.map(row).join('') + (hard.length ? `<li class="harder">Advanced dives nearby</li>${hard.map(row).join('')}` : '')
-      + (typed && ![...list, ...hard].some(([x]) => x.name.toLowerCase() === q) ? `<li><button type="button" id="take-own"><span><b>Use “${esc(typed)}”</b><small>Add it as your own dive</small></span></button></li>` : '') || '<li><p>No other spots close by. Type your own above.</p></li>';
+    $('days').querySelector('.choose ul').innerHTML = (back ? `<li class="first"><button type="button" data-undo="${at}">${old.own ? '' : icon(old.type)}<span><b>${esc(old.name)}</b><small>Your original dive</small></span></button></li>` : '') + list.map(row).join('') + (hard.length ? `<li class="harder">Advanced dives nearby</li>${hard.map(row).join('')}` : '')
+      + (typed && ![...list, ...hard, ...(back ? [[old]] : [])].some(([x]) => x.name.toLowerCase() === q) ? `<li><button type="button" id="take-own"><span><b>Use “${esc(typed)}”</b><small>Add it as your own dive</small></span></button></li>` : '') || '<li><p>No other spots close by. Type your own above.</p></li>';
   }
   const real = () => [...new Set(trip.days.flat())].filter(x => !x.own); // the dives we have on our map
   function drawTrip() {
@@ -234,7 +236,7 @@
       const gap = Math.max(...k.flatMap(a => k.map(b => miles(a.lat, a.lng, b.lat, b.lng))));
       return gap ? `${gap < .1 ? 'Under 0.1' : gap < 10 ? gap.toFixed(1) : Math.round(gap)} miles apart` : 'Same spot twice';
     };
-    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}<button type="button" data-swap="${i},${j}" aria-expanded="false" aria-label="Swap ${esc(x.name)} for another spot">Swap</button>${trip.first[i][j] !== x ? `<div class="back"><button type="button" class="undo" data-undo="${i},${j}">Back to ${esc(trip.first[i][j].name)}</button></div>` : ''}</li>`;
+    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}<button type="button" data-swap="${i},${j}" aria-expanded="false" aria-label="Swap ${esc(x.name)} for another spot">Swap</button></li>`;
     box.innerHTML = `<p>${us ? `Our picks for ${n > 1 ? n + ' days' : 'one day'} near ${esc(trip.base.name)}` : 'The dives you chose'}. Press Swap to choose a different one.</p><ol class="trip-days">${trip.days.map((d, i) => `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
         ${d.length ? `<ul class="spots">${d.map((x, j) => dive(x, i, j)).join('')}</ul>` : '<p>No dives this day</p>'}<p class="gap">${apart(d)}</p></li>`).join('')}</ol>
       <div class="trip-acts"><button type="button" class="go" id="trip-share">Find dive friends for this trip</button>${real().length ? '<button type="button" id="trip-map">See these on the map</button>' : ''}<button type="button" id="trip-edit">Change my trip</button></div>
@@ -263,6 +265,7 @@
       b.setAttribute('aria-expanded', 'true'); b.textContent = 'Close';
       b.closest('li').insertAdjacentHTML('beforeend', `<div class="choose"><button type="button" id="take-any">Surprise me</button><label for="swap-find">Choose another dive</label><input id="swap-find" maxlength="60" autocomplete="off" placeholder="Search, or type your own"><ul></ul></div>`);
       choices(b.dataset.swap); $('swap-find').focus({ preventScroll: true });
+      b.closest('li').scrollIntoView({ block: 'nearest', behavior: 'instant' }); // a list opened low on the screen would look like nothing happened
     }
     if (b.dataset.undo) {
       const [i, j] = b.dataset.undo.split(',').map(Number);
@@ -407,7 +410,7 @@
       const all = saved ? saved[s.id] : (await getJSON(`https://api.weather.gov/alerts/active?point=${s.lat},${s.lng}`)).features.map(x => x.properties);
       if (current !== s.id) return;
       const till = t => new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
-      box.innerHTML = title + (saved ? `<p class="demo">Preview: real warnings saved ${esc(saved.when)}. The live site loads fresh ones.</p>` : '') + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${a.ends ? till(a.ends) : 'further notice'}</li>`).join('')}</ul><p>From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
+      box.innerHTML = title + (saved ? `<p class="demo">Preview: real warnings saved ${esc(saved.when)}. The live site loads fresh ones.</p>` : '') + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${a.ends ? till(a.ends) : 'further notice'}</li>`).join('')}</ul><p class="fine">From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
     } catch { if (current === s.id) box.innerHTML = `${title}<p>We can’t load warnings right now. Check the ${official} before you go.</p>` }
   }
 
