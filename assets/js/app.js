@@ -280,12 +280,13 @@
   // ---- official warnings in effect now (National Weather Service, no key needed) ----
   async function warnings(s) {
     const box = $('alerts'), title = '<h3>Weather warnings</h3>', official = `<a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">National Weather Service</a>`;
-    if (window.DIVE_DEN.demo) { box.innerHTML = `${title}<p class="demo">Preview: on the live site, storm, wind and small craft warnings for this spot show here.</p>`; return }
+    const saved = window.SAVED_ALERTS; // previews only
+    if (window.DIVE_DEN.demo && !saved?.[s.id]) { box.innerHTML = `${title}<p class="demo">Preview: warnings are saved for our featured spots only. The live site checks every spot.</p>`; return }
     try {
-      const all = (await getJSON(`https://api.weather.gov/alerts/active?point=${s.lat},${s.lng}`)).features.map(x => x.properties);
+      const all = saved ? saved[s.id] : (await getJSON(`https://api.weather.gov/alerts/active?point=${s.lat},${s.lng}`)).features.map(x => x.properties);
       if (current !== s.id) return;
       const till = t => new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
-      box.innerHTML = title + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${a.ends ? till(a.ends) : 'further notice'}</li>`).join('')}</ul><p>From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
+      box.innerHTML = title + (saved ? `<p class="demo">Preview: real warnings saved ${esc(saved.when)}. The live site loads fresh ones.</p>` : '') + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${a.ends ? till(a.ends) : 'further notice'}</li>`).join('')}</ul><p>From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
     } catch { if (current === s.id) box.innerHTML = `${title}<p>We can’t load warnings right now. Check the ${official} before you go.</p>` }
   }
 
