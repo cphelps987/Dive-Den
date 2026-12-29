@@ -130,7 +130,7 @@
     $('days').innerHTML = `<h3 tabindex="-1">Plan a trip</h3>
       <form id="trip-form"><div class="modes" role="radiogroup" aria-label="How do you want to choose your dives?">${pick('us', 'Recommend dives for me', `Two a day, close to ${esc(trip.base.name)}`)}${pick('own', 'I’ll add my own', 'Type in the dives you already have in mind')}</div>
       <div class="trip-set"><div><label for="trip-start">First day</label><input id="trip-start" type="date" value="${trip.start}" min="${local(new Date())}" required></div>
-      <div><label for="trip-n">How long</label><select id="trip-n">${['1 day', 'Weekend, 2 days', '3 days', '4 days', '5 days', '6 days', 'Week, 7 days'].map((t, i) => `<option value="${i + 1}"${i + 1 === trip.n ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div><label for="trip-n">How long</label><select id="trip-n">${['1 day', 'Weekend', '3 days', '4 days', '5 days', '6 days', 'Full week'].map((t, i) => `<option value="${i + 1}"${i + 1 === trip.n ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <div id="trip-hard"><label for="trip-level">Dives up to</label><select id="trip-level">${ORDER.slice(1).map(k => `<option value="${k}"${k === trip.level ? ' selected' : ''}>${LEVELS[k]}</option>`).join('')}</select></div></div>
       <div id="trip-own"></div><button type="submit" class="go">Plan trip</button><p id="trip-msg" role="status"></p></form><div id="trip-plan" hidden></div>`;
     $('trip-form').onsubmit = e => { e.preventDefault(); planTrip() };
