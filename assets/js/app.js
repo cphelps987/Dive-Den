@@ -482,7 +482,7 @@
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   // ---- pages: each section belongs to one, chosen by the address ----
-  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep' };
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', log: 'log' };
   const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
   let page = null, mapSeen = false;
   let mapY = 0; // how far down the map page they were
@@ -509,7 +509,7 @@
     if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   // ---- the back arrow: returns to the last place on a different page ----
-  const NAMES = { shops: 'Shops', friends: 'Dive friends', hunt: 'Hunting', prep: 'Trip prep' };
+  const NAMES = { shops: 'Shops', friends: 'Dive friends', hunt: 'Hunting', prep: 'Trip prep', log: 'My log' };
   const pageOf = id => PAGES[id] || 'map';
   let past = [];
   function trail(id) {

@@ -115,7 +115,7 @@ fieldset :checked+span{background:var(--deep);color:#fff}fieldset :focus-visible
 
 dialog{border:0;border-radius:8px;padding:28px;width:min(480px,calc(100vw - 32px));color:inherit;max-height:88dvh}dialog::backdrop{background:#07303dcc}
 dialog h2{font-size:27px;padding-right:44px}[data-close]{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1}
-.check{display:flex!important;gap:12px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--mark)}
+.check:not([hidden]){display:flex!important}.check{gap:12px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--mark)}
 #talk-list{list-style:none;padding:0;margin:16px 0 0;max-height:38dvh;overflow-y:auto}#talk-list li{background:#e9f5f6;border-radius:6px;padding:10px 14px;margin:0 32px 8px 0;overflow-wrap:anywhere}#talk-list b{display:block;font-size:15px}#talk-list .mine{margin:0 0 8px 32px;background:var(--land)}#talk-list .none{background:none;padding:0;margin:0}
 
 .depths{background:linear-gradient(#1b8296,#0d5a6b 34%,#07303d 74%);color:#fff;padding-block:clamp(40px,6vw,72px)}
@@ -253,3 +253,12 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 /* small print under a heading is plain text, so the only colored box is the warning itself */
 #detail .demo{background:none;padding:0;font-size:14px;color:var(--soft);margin-top:6px}#alerts .fine{font-size:14px;margin-top:10px}.alerts{margin-top:16px}.alerts li{margin-top:0;padding:14px 18px}.alerts li+li{margin-top:8px}.alerts b{font-weight:600}
 .trip-days .spots>li{scroll-margin:16px}
+/* dive log */
+#log-sign,#dives .acts button{min-height:48px}#log-sign{padding:0 20px;border:1px solid var(--deep);border-radius:6px;background:none;font-weight:600}
+#log .bar{margin-top:36px}#log-sum span{display:block;font-weight:400}#log-sum:empty::before{content:"Your dives";font-weight:600}
+#dives{list-style:none;padding:0;margin:0}#dives li{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:8px 32px;padding:28px 0;border-bottom:1px solid var(--line);align-items:start}#dives li.none{display:block}#dives p{margin:0}#dives h3{margin:0;display:flex;gap:9px;align-items:baseline}#dives h3 .ic{align-self:center}#dives h3~p{margin-top:8px;max-width:70ch;overflow-wrap:anywhere}#dives .acts{margin:0!important}
+#log-form label{display:block;font-weight:600;margin-top:14px}#log-form fieldset{margin-top:18px}#log-form fieldset label{margin:0;font-weight:400}#log-form .check{font-weight:400;margin-top:16px}#log-form select{width:100%;min-height:48px;border:1px solid #7ba3aa;border-radius:6px;background:#fff;padding:0 14px}#log-form [type=submit]{width:100%;margin-top:18px}
+#log-form .check input{width:22px;min-width:22px;height:22px;min-height:22px}
+.log-here button{min-height:48px;padding:0 22px;margin-top:14px;border:0;border-radius:6px;background:var(--teal);color:#fff;font-weight:600}.log-here button:hover{background:var(--deep)}
+@media(max-width:640px){#dives li{grid-template-columns:minmax(0,1fr);gap:12px}}
+#log .bar .go{flex:none;white-space:nowrap}

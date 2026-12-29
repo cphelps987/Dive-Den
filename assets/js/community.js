@@ -45,6 +45,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       reviews: target => run(() => db.from('reviews').select('*, person:profiles!reviews_author_fkey(name)').eq('target', target).order('created_at', { ascending: false }).limit(50)),
       review: r => run(() => db.from('reviews').insert(r)),
       unreview: id => run(() => db.from('reviews').delete().eq('id', id)),
+      dives: () => run(() => db.from('dives').select('*').order('day', { ascending: false }).order('created_at', { ascending: false }).limit(1000)),
+      logDive: (d, id) => run(() => id ? db.from('dives').update(d).eq('id', id) : db.from('dives').insert(d)),
+      unlog: id => run(() => db.from('dives').delete().eq('id', id)),
       report: (item, kind) => run(() => db.from('reports').insert({ item, kind }))
     };
   }
@@ -55,7 +58,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       sample('s1', 'Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.', 0),
       sample('s2', 'Ana', 'ginnie-springs', 4, '10:00', 'open', 2, 'Two or three relaxed dives, then lunch by the river.'),
       sample('s3', 'Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.', 45, 'gas')];
-    const msgs = [], reviews = [];
+    const msgs = [], reviews = []; let dives = [];
     return {
       ready: Promise.resolve(), me: () => me,
       async signIn() { me = { id: 'me', name: null }; return 'in' },
@@ -72,6 +75,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       reviews: async t => reviews.filter(r => r.target === t),
       async review(r) { reviews.unshift({ ...r, id: id(), author: 'me', person: { name: me.name } }) },
       async unreview(x) { reviews.splice(reviews.findIndex(r => r.id === x), 1) },
+      dives: async () => [...dives].sort((a, b) => b.day.localeCompare(a.day)),
+      async logDive(d, x) { if (x) Object.assign(dives.find(v => v.id === x), d); else dives.unshift({ ...d, id: id() }) },
+      async unlog(x) { dives = dives.filter(d => d.id !== x) },
       async report() {}
     };
   }
@@ -224,6 +230,56 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     })) };
   }
 
+  // ---- dive log: private to the diver, who can also share a dive as a review ----
+  const logbox = $('logbox'), logForm = $('log-form');
+  let dives = [], editing = null;
+  $('log-stars').insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}"><span>${n}</span></label>`).join(''));
+  const span = m => m < 60 ? `${m} minutes` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+  async function showLog() {
+    const list = $('dives'), me = api.me();
+    $('log-sign').textContent = me?.name ? 'Sign out' : 'Sign in'; $('log-sum').textContent = '';
+    if (!me?.name) { dives = []; list.innerHTML = '<li class="none"><p>Sign in to start your log. It’s free, and there’s no password.</p></li>'; return }
+    try { dives = await api.dives() } catch { list.innerHTML = '<li class="none"><p>We can’t load your log right now. Refresh to try again.</p></li>'; return }
+    const mins = dives.reduce((a, d) => a + (d.minutes || 0), 0), deep = Math.max(0, ...dives.map(d => d.depth || 0));
+    $('log-sum').innerHTML = dives.length ? `<b>${dives.length} ${dives.length === 1 ? 'dive' : 'dives'}</b>${mins ? `, ${span(mins)} underwater` : ''}${deep ? `, deepest ${deep} ft` : ''}` : '';
+    list.innerHTML = dives.length ? dives.map(d => {
+      const s = byId.get(d.spot), facts = [d.depth && `${d.depth} ft deep`, d.minutes && span(d.minutes), d.buddy && `with ${d.buddy}`].filter(Boolean).join(', ');
+      return `<li data-id="${esc(d.id)}"><p class="when">${longDay(d.day)}<span>${d.day.slice(0, 4)}</span></p><div><h3>${s ? `${icon(s.type)}<a href="#${esc(d.spot)}">${esc(s.name)}</a>` : esc(d.place || 'Dive spot')}</h3>${facts ? `<p>${esc(facts)}</p>` : ''}${d.stars ? `<p>${stars(d.stars)}</p>` : ''}${d.notes ? `<p>${esc(d.notes)}</p>` : ''}</div><p class="acts"><button type="button" data-do="edit">Edit</button><button type="button" data-do="unlog">Remove</button></p></li>`;
+    }).join('') : '<li class="none"><p>No dives yet. Log your first one.</p></li>';
+  }
+  $('dives').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = dives.find(x => String(x.id) === b.closest('li').dataset.id);
+    if (b.dataset.do === 'edit') openLog(d.spot, d);
+    else sure(b, 'Tap again to remove', async () => { await api.unlog(d.id); showLog() });
+  };
+  function openLog(spot, d = null) {
+    editing = d?.id ?? null; logForm.reset(); $('log-msg').textContent = '';
+    const s = byId.get(spot), all = [...FEATURED, ...(s && !FEATURED.includes(s) ? [s] : [])].sort((a, b) => a.name.localeCompare(b.name));
+    $('log-spot').innerHTML = `<option value="">Another spot</option>${all.map(x => `<option value="${x.id}">${esc(x.name)}, ${esc(x.near)}</option>`).join('')}`;
+    $('log-spot').value = s ? s.id : d ? '' : 'blue-heron-bridge';
+    $('log-title').textContent = d ? 'Edit this dive' : 'Log a dive'; $('log-day').max = local(new Date()); $('log-day').value = d?.day || local(new Date());
+    if (d) { $('log-place').value = d.place || ''; $('log-buddy').value = d.buddy || ''; $('log-depth').value = d.depth || ''; $('log-mins').value = d.minutes || ''; $('log-notes').value = d.notes || ''; if (d.stars) logForm.elements.stars.value = d.stars }
+    logSpot(); logbox.showModal(); logbox.scrollTop = 0;
+  }
+  // Reviews belong to spots on our map, and one is enough per dive, so only a new dive at a known spot offers it
+  function logSpot() { const other = !$('log-spot').value; $('log-other').hidden = !other; $('log-place').required = other; $('log-share').hidden = other || editing !== null; if (other) $('log-review').checked = false }
+  $('log-spot').onchange = logSpot;
+  $('log-new').onclick = () => needMe(() => openLog());
+  $('log-sign').onclick = () => $('sign').click();
+  logForm.onsubmit = e => { e.preventDefault(); busy(logForm, $('log-msg'), async () => {
+    const spot = $('log-spot').value || null, stars = +logForm.elements.stars.value || null, notes = $('log-notes').value.trim(), share = $('log-review').checked;
+    if (share && (!stars || notes.length < 10)) { $('log-msg').textContent = 'To post a review, pick a rating and write at least 10 characters in your notes.'; return }
+    if (!spot && !$('log-place').value.trim()) { $('log-msg').textContent = 'Add the name of the spot.'; return }
+    await api.logDive({ spot, place: spot ? null : $('log-place').value.trim(), day: $('log-day').value, depth: +$('log-depth').value || null, minutes: +$('log-mins').value || null, buddy: $('log-buddy').value.trim(), notes, stars }, editing);
+    let told = editing === null ? 'Saved to your log.' : 'Your changes are saved.';
+    if (share) try { await api.review({ target: 'spot:' + spot, stars, body: notes }); told = 'Saved to your log, and your review is posted.' } catch (x) { told = /duplicate|unique/i.test(x.message) ? 'Saved to your log. You already reviewed this spot, so we kept your first review.' : 'Saved to your log, but the review didn’t post. You can add it on the spot’s page.' }
+    logbox.close(); await showLog(); $('log-sum').insertAdjacentHTML('beforeend', `<span>${told}</span>`);
+    const here = document.querySelector('#local .spot-rev'), at = document.querySelector('#local .log-here');
+    if (at) at.querySelector('p').innerHTML = `${told} <a href="#log">See my log</a>`;
+    if (here && share && at.dataset.spot === spot) reviews(here, 'spot:' + spot);
+  }) };
+
   // ---- dive shops and charters ----
   const AREAS = { keys: 'Florida Keys', southeast: 'Southeast coast', gulf: 'Gulf coast', central: 'Central and Space Coast', north: 'North Florida', panhandle: 'Panhandle' };
   let shops = [], cap = 24, near = null, area = '';
@@ -265,7 +321,8 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
 
   // ---- called when a dive spot opens ----
   function panel(s, el) {
-    el.innerHTML = `<section><h3>Dive shops and charters nearby</h3><ul class="shops"></ul><p><a href="#shops">See everything near ${esc(s.name)}</a></p></section><section><h3>Diver reviews</h3><div class="spot-rev"></div></section>`;
+    el.innerHTML = `<section><h3>Dive shops and charters nearby</h3><ul class="shops"></ul><p><a href="#shops">See everything near ${esc(s.name)}</a></p></section><section><h3>Diver reviews</h3><div class="spot-rev"></div></section>${api ? `<section class="log-here" data-spot="${s.id}"><h3>Dived here?</h3><p role="status">Add it to your private dive log.</p><button type="button">Log this dive</button></section>` : ''}`;
+    if (api) el.querySelector('.log-here button').onclick = () => needMe(() => openLog(s.id));
     el.querySelector('a[href="#shops"]').onclick = () => { near = s; area = ''; cap = 24; $('shop-q').value = ''; $('shop-kind').value = ''; showShops() };
     loaded.then(() => { const c = closest(s, 60).slice(0, 3); el.querySelector('.shops').innerHTML = c.length ? c.map(([x, d]) => card(x, d)).join('') : '<li>None listed within 60 miles.</li>' }).catch(() => {});
     reviews(el.querySelector('.spot-rev'), 'spot:' + s.id);
@@ -273,10 +330,10 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
 
   function refresh() {
     $('sign').textContent = api.me()?.name ? 'Sign out' : 'Sign in';
-    showTrips().then(showInbox);
+    showTrips().then(showInbox); showLog();
     if (api.me() && !api.me().name) { step('name'); if (!box.open) box.showModal() }
   }
-  if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = !cfg.demo }
-  else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
+  if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = $('log-demo').hidden = !cfg.demo }
+  else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-sign').hidden = $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
   return { panel };
 };

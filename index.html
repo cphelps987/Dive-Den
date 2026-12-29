@@ -14,7 +14,7 @@
 <body>
 <header>
   <a class="logo" href="#top"><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="#d3262b" d="M0 0h30v24H0z"/><path fill="#fff" d="M0 0h7l23 18.4V24h-7L0 5.6z"/></svg>The Dive Den</a>
-  <nav aria-label="Main"><a href="#top" data-go="map">Map</a><a href="#shops" data-go="shops">Shops</a><a href="#friends" data-go="friends">Dive friends</a><a href="#hunt" data-go="hunt">Hunting</a><a href="#before" data-go="prep">Trip prep</a></nav>
+  <nav aria-label="Main"><a href="#top" data-go="map">Map</a><a href="#shops" data-go="shops">Shops</a><a href="#friends" data-go="friends">Dive friends</a><a href="#hunt" data-go="hunt">Hunting</a><a href="#before" data-go="prep">Trip prep</a><a href="#log" data-go="log">My log</a></nav>
 </header>
 
 <main id="top">
@@ -99,6 +99,14 @@
     </div>
   </section>
 
+  <section class="friends" id="log" data-view="log">
+    <div class="head"><h1>My dive log</h1><button id="log-sign" type="button">Sign in</button></div>
+    <p>Keep track of every dive. Only you can see your log.</p>
+    <p class="fine" id="log-demo" hidden>Preview: anything you add disappears when you refresh.</p>
+    <div class="bar"><p id="log-sum" role="status"></p><button type="button" class="go" id="log-new"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log a dive</button></div>
+    <ul id="dives"></ul>
+  </section>
+
   <section class="before" id="before" data-view="prep">
     <h1>Before you go</h1>
     <div class="flagcard">
@@ -163,6 +171,19 @@
   <form id="step-email"><p>We’ll email you a sign-in link. There’s no password.</p><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" required><button type="submit">Continue</button></form>
   <form id="step-name" hidden><label for="account-name">First name or nickname</label><input id="account-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers will see this name.</p><label class="check"><input id="account-adult" type="checkbox" required><span>I’m 18 or older</span></label><button type="submit">Finish</button></form>
   <p id="account-msg" role="status"></p>
+</dialog>
+<dialog id="logbox" aria-labelledby="log-title">
+  <button type="button" data-close aria-label="Close">×</button><h2 id="log-title">Log a dive</h2>
+  <form id="log-form">
+    <label for="log-spot">Dive spot</label><select id="log-spot"></select>
+    <div id="log-other" hidden><label for="log-place">Name of the spot</label><input id="log-place" maxlength="80" autocomplete="off"></div>
+    <div class="pair"><div><label for="log-day">Day</label><input id="log-day" type="date" required></div><div><label for="log-buddy">Buddy</label><input id="log-buddy" maxlength="60" placeholder="Optional" autocomplete="off"></div>
+    <div><label for="log-depth">Deepest point, in feet</label><input id="log-depth" type="number" inputmode="numeric" min="1" max="1000" placeholder="Optional"></div><div><label for="log-mins">Minutes underwater</label><input id="log-mins" type="number" inputmode="numeric" min="1" max="1000" placeholder="Optional"></div></div>
+    <label for="log-notes">Notes</label><textarea id="log-notes" rows="3" maxlength="1000" placeholder="What you saw, visibility, gear and weights"></textarea>
+    <fieldset id="log-stars"><legend>Your rating (optional)</legend></fieldset>
+    <label class="check" id="log-share"><input id="log-review" type="checkbox"><span>Also post my rating and notes as a review everyone can see</span></label>
+    <button type="submit">Save dive</button><p id="log-msg" role="status"></p>
+  </form>
 </dialog>
 <dialog id="talk" aria-labelledby="talk-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="talk-title">Messages</h2>

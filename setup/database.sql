@@ -47,6 +47,23 @@ create table reviews (
   unique (target, author)
 );
 
+-- Each diver's private log. Only the diver can read it.
+create table dives (
+  id uuid primary key default gen_random_uuid(),
+  diver uuid not null references profiles on delete cascade default auth.uid(),
+  spot text check (char_length(spot) <= 40),
+  place text check (char_length(trim(place)) between 1 and 80), -- for spots that aren't on the map
+  day date not null check (day >= '1950-01-01'),
+  depth int check (depth between 1 and 1000),
+  minutes int check (minutes between 1 and 1000),
+  buddy text not null default '' check (char_length(buddy) <= 60),
+  notes text not null default '' check (char_length(notes) <= 1000),
+  stars int check (stars between 1 and 5),
+  created_at timestamptz not null default now(),
+  check (spot is not null or place is not null)
+);
+create index on dives (diver, day);
+
 create table reports (
   item uuid not null,
   kind text not null check (kind in ('trip', 'review', 'message')),
@@ -81,6 +98,8 @@ begin
     if n >= 5 then raise exception 'You can post 5 trips a day.'; end if;
   elsif tg_table_name = 'messages' then select count(*) into n from messages where author = auth.uid() and created_at > now() - interval '1 hour';
     if n >= 40 then raise exception 'You have sent a lot of messages. Try again in an hour.'; end if;
+  elsif tg_table_name = 'dives' then select count(*) into n from dives where diver = auth.uid() and created_at > now() - interval '1 day';
+    if n >= 200 then raise exception 'You can log 200 dives a day.'; end if;
   else select count(*) into n from reviews where author = auth.uid() and created_at > now() - interval '1 day';
     if n >= 10 then raise exception 'You can write 10 reviews a day.'; end if;
   end if;
@@ -88,6 +107,7 @@ begin
 end $$;
 create trigger slow_trips before insert on trips for each row execute function slow_down();
 create trigger slow_messages before insert on messages for each row execute function slow_down();
+create trigger slow_dives before insert on dives for each row execute function slow_down();
 create trigger slow_reviews before insert on reviews for each row execute function slow_down();
 
 alter table profiles enable row level security;
@@ -95,6 +115,7 @@ alter table trips enable row level security;
 alter table messages enable row level security;
 alter table reviews enable row level security;
 alter table reports enable row level security;
+alter table dives enable row level security;
 
 create policy "names are public" on profiles for select using (true);
 create policy "make my profile" on profiles for insert to authenticated with check (id = auth.uid());
@@ -113,11 +134,17 @@ create policy "read reviews" on reviews for select using (not hidden or author =
 create policy "write my review" on reviews for insert to authenticated with check (author = auth.uid() and not hidden);
 create policy "remove my review" on reviews for delete to authenticated using (author = auth.uid());
 
+create policy "read my log" on dives for select to authenticated using (diver = auth.uid());
+create policy "add to my log" on dives for insert to authenticated with check (diver = auth.uid());
+create policy "fix my log" on dives for update to authenticated using (diver = auth.uid()) with check (diver = auth.uid());
+create policy "remove from my log" on dives for delete to authenticated using (diver = auth.uid());
+
 create policy "report" on reports for insert to authenticated with check (reporter = auth.uid());
 
 grant usage on schema public to anon, authenticated;
 grant select on profiles, trips, reviews to anon, authenticated;
-grant select on messages to authenticated;
-grant insert on profiles, trips, messages, reviews, reports to authenticated;
+grant select on messages, dives to authenticated;
+grant insert on profiles, trips, messages, reviews, reports, dives to authenticated;
+grant update (spot, place, day, depth, minutes, buddy, notes, stars) on dives to authenticated;
 grant update (name) on profiles to authenticated;
-grant delete on trips, reviews to authenticated;
+grant delete on trips, reviews, dives to authenticated;

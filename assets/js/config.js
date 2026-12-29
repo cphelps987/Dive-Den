@@ -2,7 +2,7 @@
 //   It must accept a POST with an "email" field and allow requests from this site.
 // siteUrl: the public address used in dive invites.
 // supabaseUrl and supabaseKey: from your Supabase project (use the publishable key, never the secret one).
-//   They switch on the buddy board, messages and reviews. Run setup/database.sql there first.
+//   They switch on the buddy board, messages, reviews and the dive log. Run setup/database.sql there first.
 window.DIVE_DEN = {
   signupUrl: '',
   siteUrl: 'https://cphelps987.github.io/Dive-Den/',
