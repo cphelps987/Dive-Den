@@ -206,9 +206,12 @@
   function choices(at) {
     const [i, j] = at.split(',').map(Number), typed = $('swap-find').value.trim(), q = typed.toLowerCase(), [from, all] = options(i, j);
     $('take-any').hidden = !all.length;
-    const list = all.filter(([x]) => x.name.toLowerCase().includes(q)).slice(0, 30);
-    $('days').querySelector('.choose ul').innerHTML = list.map(([x, d]) => `<li><button type="button" data-take="${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small><small>${d < .1 ? 'Under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles from ${esc(from.name)}</small></span></button></li>`).join('')
-      + (typed && !list.some(([x]) => x.name.toLowerCase() === q) ? `<li><button type="button" id="take-own"><span><b>Use “${esc(typed)}”</b><small>Add it as your own dive</small></span></button></li>` : '') || '<li><p>No other spots close by. Type your own above.</p></li>';
+    const has = ([x]) => x.name.toLowerCase().includes(q), list = all.filter(has).slice(0, 30), taken = new Set(trip.days.flat());
+    // harder dives are theirs to choose, but they're labeled and Surprise me never picks one
+    const hard = tripPool(trip.base, 'advanced', 40).filter(x => ORDER.indexOf(x.level) > ORDER.indexOf(trip.level) && !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1]).filter(has).slice(0, 15);
+    const row = ([x, d]) => `<li><button type="button" data-take="${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small><small>${d < .1 ? 'Under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles from ${esc(from.name)}</small></span></button></li>`;
+    $('days').querySelector('.choose ul').innerHTML = list.map(row).join('') + (hard.length ? `<li class="harder">Advanced dives nearby</li>${hard.map(row).join('')}` : '')
+      + (typed && ![...list, ...hard].some(([x]) => x.name.toLowerCase() === q) ? `<li><button type="button" id="take-own"><span><b>Use “${esc(typed)}”</b><small>Add it as your own dive</small></span></button></li>` : '') || '<li><p>No other spots close by. Type your own above.</p></li>';
   }
   const real = () => [...new Set(trip.days.flat())].filter(x => !x.own); // the dives we have on our map
   function drawTrip() {
