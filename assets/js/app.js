@@ -143,10 +143,34 @@
     $('trip-hard').hidden = own; box.hidden = !own;
     if (!own) { box.innerHTML = ''; return }
     while (trip.own.length < trip.n) trip.own.push(['', '']);
-    const s = trip.base, near = SITES.filter(x => FEATURED.includes(x) || miles(s.lat, s.lng, x.lat, x.lng) <= 40);
-    box.innerHTML = `<datalist id="trip-names">${[...new Map(near.map(x => [x.name, x])).values()].map(x => `<option value="${esc(x.name)}">${esc(x.near)}, ${depth(x).toLowerCase()}</option>`).join('')}</datalist>
-      <ol class="trip-days">${trip.own.slice(0, trip.n).map((dives, i) => `<li><h4>Day ${i + 1}</h4><div>${dives.map((v, j) => `<label for="own-${i}-${j}">Dive ${j + 1}</label><input id="own-${i}-${j}" data-own="${i},${j}" list="trip-names" maxlength="60" autocomplete="off" placeholder="Name of a dive spot" value="${esc(v)}">`).join('')}</div>${dives.length < 4 ? `<button type="button" data-more="${i}">Add another dive</button>` : ''}</li>`).join('')}</ol>`;
+    box.innerHTML = `<ol class="trip-days">${trip.own.slice(0, trip.n).map((dives, i) => `<li><h4>Day ${i + 1}</h4><div>${dives.map((v, j) => `<label for="own-${i}-${j}">Dive ${j + 1}</label><div class="combo"><input id="own-${i}-${j}" data-own="${i},${j}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="names-${i}-${j}" maxlength="60" autocomplete="off" placeholder="Pick or type a dive spot" value="${esc(v)}"><div class="names" id="names-${i}-${j}" role="listbox" aria-label="Dive spots" hidden></div></div>`).join('')}</div>${dives.length < 4 ? `<button type="button" data-more="${i}">Add another dive</button>` : ''}</li>`).join('')}</ol>`;
   }
+  // Our own list of names under each box, because some app windows never show the browser's built-in one
+  const shut = () => $('detail').querySelectorAll('.names:not([hidden])').forEach(l => { l.hidden = true; l.previousElementSibling.setAttribute('aria-expanded', 'false'); l.previousElementSibling.removeAttribute('aria-activedescendant') });
+  function names(input, all) {
+    const s = trip.base, list = input.nextElementSibling, q = all ? '' : input.value.trim().toLowerCase(), far = x => miles(s.lat, s.lng, x.lat, x.lng);
+    const near = SITES.filter(x => (FEATURED.includes(x) || far(x) <= 40) && x.name.toLowerCase().includes(q)).sort((a, b) => far(a) - far(b));
+    const some = [...new Map(near.map(x => [x.name, x]).reverse()).values()].reverse().slice(0, 40);
+    shut(); if (!some.length) return;
+    list.innerHTML = some.map((x, k) => `<div role="option" id="${list.id}-${k}" aria-selected="false" data-name="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.near)}, ${depth(x).toLowerCase()}</small></div>`).join('');
+    list.hidden = false; list.scrollTop = 0; input.setAttribute('aria-expanded', 'true');
+  }
+  const choose = o => { const input = o.parentElement.previousElementSibling, [i, j] = input.dataset.own.split(','); input.value = trip.own[i][j] = o.dataset.name; shut() };
+  $('detail').addEventListener('click', e => { if (e.target.dataset.own) names(e.target, true) });
+  $('detail').addEventListener('mousedown', e => { if (e.target.closest('.names')) e.preventDefault() }); // keeps the box focused while scrolling or picking
+  $('detail').addEventListener('click', e => { const o = e.target.closest('.names [role=option]'); if (o) choose(o) });
+  $('detail').addEventListener('focusout', e => { if (e.target.dataset.own) shut() });
+  $('detail').addEventListener('keydown', e => {
+    if (!e.target.dataset.own) return;
+    const list = e.target.nextElementSibling, now = list.querySelector('[aria-selected=true]');
+    if (e.key === 'Escape') shut();
+    if (e.key === 'Enter' && !list.hidden && now) { e.preventDefault(); choose(now) }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (list.hidden) return names(e.target, true);
+      const o = e.key === 'ArrowDown' ? now ? now.nextElementSibling || now : list.firstElementChild : now?.previousElementSibling || now; if (!o) return;
+      now?.setAttribute('aria-selected', 'false'); o.setAttribute('aria-selected', 'true'); o.scrollIntoView({ block: 'nearest' }); e.target.setAttribute('aria-activedescendant', o.id);
+    }
+  });
   function planTrip() {
     const msg = $('trip-msg'); msg.textContent = '';
     if (trip.mode === 'us') fillTrip();
@@ -185,10 +209,11 @@
       if (!a) return;
       loadForecast(a).then(f => { const w = f.days.find(x => x.date === date); if (mine === trip && el.isConnected) el.textContent = w && w.high !== null ? `${w.sky}, ${Math.round(w.high)}°F, wind ${Math.round(w.wind)} kn${w.wave === null || a.type === 'spring' ? '' : `, waves ${feet(w.wave)} ft`}` : tooFar(date) }).catch(() => { if (el.isConnected) el.textContent = 'No forecast for this spot right now' }) });
   }
-  $('detail').addEventListener('input', e => { if (e.target.dataset.own) { const [i, j] = e.target.dataset.own.split(','); trip.own[i][j] = e.target.value } });
+  $('detail').addEventListener('input', e => { if (e.target.dataset.own) { const [i, j] = e.target.dataset.own.split(','); trip.own[i][j] = e.target.value; names(e.target) } });
   $('detail').addEventListener('change', e => {
     if (e.target.id === 'trip-start' && e.target.value) setDates(e.target.value);
-    const again = () => { if (trip.planned && trip.mode === 'us') planTrip(); else { if (trip.planned) { trip.planned = false; $('trip-plan').hidden = true } if (trip.dated) forecast(byId.get(current)) } };
+    const again = () => { if (trip.mode === 'us') planTrip(); // picking a length or level shows the dives right away
+      else { if (trip.planned) { trip.planned = false; $('trip-plan').hidden = true } if (trip.dated) forecast(byId.get(current)) } };
     if (e.target.id === 'trip-level') { trip.level = e.target.value; again() }
     if (e.target.id === 'trip-n') { trip.n = +e.target.value; drawOwn(); again() }
     if (e.target.name === 'trip-mode') { trip.mode = e.target.value; trip.planned = false; $('trip-plan').hidden = true; $('trip-msg').textContent = ''; drawOwn() }

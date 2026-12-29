@@ -237,3 +237,5 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #areas [data-area=keys]{background:#c5ebdc}#areas [data-area=southeast]{background:#fbd3c3}#areas [data-area=central]{background:#f3e3ae}#areas [data-area=north]{background:#d3e6bd}#areas [data-area=panhandle]{background:#ded4ef}
 #areas li button[data-area]:hover{box-shadow:inset 0 0 0 2px var(--deep)}#areas li button[data-area=gulf]:hover{background:var(--shoal)}
 #close-by small,.trip-days small,.trip-days .gap,#areas span{color:var(--deep)}
+.combo{position:relative}.names{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:264px;overflow-y:auto;background:#fff;border:1px solid #7ba3aa;border-radius:6px;box-shadow:0 8px 24px rgb(5 47 61/.18)}
+.names [role=option]{padding:10px 14px;cursor:pointer}.names b,.names small{display:block}.names [role=option]:hover,.names [aria-selected=true]{background:var(--shoal)}
