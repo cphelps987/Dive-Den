@@ -31,3 +31,7 @@ The site is one `index.html`. Each section has a `data-view` that says which pag
 ## Lobster and spearfishing rules
 
 The seasons, limits and wildlife photo credits live in `CATCH` in `assets/js/app.js`. Rules were checked with Florida Fish and Wildlife on December 28, 2026. After the `RECHECK` date (July 1, 2027) the page stops saying what is open today. Check the rules again, then update the table, that date and the date shown on the page.
+
+## Trip plans
+
+Each dive spot has "Make it a trip": two dives a day for one day, a weekend (2 days) or a week (5 days). `LENGTHS` in `assets/js/app.js` sets the days and how far a trip reaches in miles. The plan stays at or below the chosen experience level and puts the deeper dive first.
