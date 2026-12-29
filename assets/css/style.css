@@ -178,7 +178,6 @@ footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-s
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-.spotback{position:sticky;top:0;z-index:2;background:#fff;padding:12px 0;margin-bottom:6px}
 #back,#shop-all{background:var(--deep);color:#fff;font-size:18px;min-height:48px}#back:hover,#shop-all:hover{background:var(--teal)}#back .arrow,#shop-all .arrow{width:26px;height:26px;stroke-width:3}
 #hunt-note{font-size:15px;color:var(--soft);margin-top:8px}
 #plan .pair label{margin-top:20px}
@@ -205,7 +204,7 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px);margin-top:24px}.cols+.cols{margin-top:40px;padding-top:36px;border-top:1px solid var(--line)}
 #detail .cols>section{padding:0;margin:0}#detail h2{font-size:clamp(32px,4vw,44px)}#detail dl{margin-top:0}#detail .about{margin-top:16px}#detail .photos[hidden]~.about{margin-top:0}
 #ask{display:inline-flex;text-decoration:none}#detail .links{margin-top:12px}#list a[aria-current]{background:var(--shoal)}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:32px}.cols+.cols{margin-top:32px;padding-top:28px}.cols>section:empty{display:none}.app.picked{border-bottom-width:1px}.app.picked .side{display:none}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:32px}.cols+.cols{margin-top:32px;padding-top:28px}.cols>section:empty{display:none}}
 /* Day, weekend and week plans */
 #detail #days{padding:36px 0 0;margin:40px 0 0;border-top:1px solid var(--line)}#days>p{margin-top:8px}#days+.cols{margin-top:40px;padding-top:36px;border-top:1px solid var(--line)}
 .lengths{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.lengths button,#trip-map{min-height:48px;padding:0 22px;border:1px solid var(--deep);border-radius:6px;background:#fff;font-weight:600}.lengths [aria-pressed=true]{background:var(--deep);color:#fff}
@@ -213,3 +212,7 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 .trip-days{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}.trip-days>li{background:#e9f5f6;border-radius:6px;padding:20px;display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0}
 .trip-days h4{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.trip-days h4 small{font-size:15px;font-weight:400}.trip-days p{margin:4px 0 0;font-size:15px}.trip-days .spots{margin-top:10px;display:grid;grid-template-rows:1fr 1fr}.trip-days .spots li{display:flex;align-items:center;gap:8px;border-bottom:1px solid #bfdfe3}.trip-days .spots a{flex:1;border:0;min-width:0}.trip-days .spots b{overflow-wrap:anywhere}.trip-days .spots a:hover{background:none;text-decoration:underline}
 .trip-days [data-swap]{background:none;border:0;min-height:44px;padding:0 0 0 8px;text-decoration:underline;text-underline-offset:3px;font-size:15px}.trip-days .gap{margin-top:12px;color:var(--soft)}.trip-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+/* Top of a dive spot */
+.spot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;padding-top:28px}.spot-top h2{margin-top:0}#detail>.fine{margin-top:32px}
+#detail #alerts{padding:0;margin-top:24px}#alerts p{margin-top:8px}.alerts{list-style:none;padding:0;margin:10px 0 0}.alerts li{background:#fff3d6;border-radius:6px;padding:12px 16px;margin-top:8px}
+#all-spots{margin:0 18px 14px;min-height:44px;padding:0 16px;border:1px solid var(--deep);border-radius:6px;background:#fff;font-weight:600}#plan-sky{font-size:15px;margin:14px 0 0}#plan-sky:empty{display:none}

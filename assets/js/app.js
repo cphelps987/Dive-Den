@@ -44,7 +44,7 @@
   // ---- filters and list ----
   const on = new Set(Object.keys(TYPES));
   $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('');
-  let shown = SITES, current = null, limit = 60;
+  let shown = SITES, current = null, limit = 60, onlyTrip = false;
   const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.about].join(' ').toLowerCase().replace(/’/g, "'");
 
   function fit() {
@@ -62,19 +62,21 @@
     limit = 60;
     const q = $('q').value.trim().toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean), r = $('region').value, l = $('level').value;
     shown = SITES.filter(s => on.has(s.type) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
-    cluster.clearLayers(); cluster.addLayers(shown.map(s => marks[s.id]));
+    cluster.clearLayers(); cluster.addLayers(shown.filter(s => s.id !== current).map(s => marks[s.id]));
     $('count').textContent = shown.length ? `${shown.length.toLocaleString('en-US')} dive ${shown.length === 1 ? 'spot' : 'spots'}` : 'No spots match. Try fewer filters.';
+    onlyTrip = false; $('all-spots').hidden = true;
     list();
     if (move) fit();
   }
+  $('all-spots').onclick = () => filter();
   function close(focus) {
     if (current) { // put the chosen pin back in its group
       const m = marks[current], s = byId.get(current);
       m.remove(); m.setIcon(pin(s)); if (shown.includes(s)) cluster.addLayer(m);
     }
     const was = current; current = null;
-    if (onlyTrip) { onlyTrip = false; filter(false) }
-    $('detail').hidden = true; document.querySelector('.app').classList.remove('picked'); markList();
+    if (onlyTrip) filter(false);
+    $('detail').hidden = true; markList();
     if (focus && was) document.querySelector(`#list a[href="#${was}"]`)?.focus({ preventScroll: true });
   }
   // Show which spot is open in the list beside the map
@@ -122,31 +124,39 @@
   function tripDays(s) {
     const level = s.level === 'snorkel' ? 'open' : s.level;
     const keep = trip?.length && trip.days.flat().includes(s); // looking at one of the trip's own spots keeps the plan
-    if (!keep) trip = { base: s, length: null, level, start: local(soon), days: [], pool: [] };
+    if (!keep) trip = { base: s, length: null, level, start: trip?.start || local(soon), dated: !!trip?.dated, days: [], pool: [] };
     $('days').innerHTML = `<h3>Make it a trip</h3><p>See a few dives together, two a day and close to each other.</p>
+      <div class="trip-set"><label for="trip-start">First day</label><input id="trip-start" type="date" value="${trip.start}" min="${local(new Date())}"><label for="trip-level">Dives up to</label><select id="trip-level">${ORDER.slice(1).map(k => `<option value="${k}"${k === trip.level ? ' selected' : ''}>${LEVELS[k]}</option>`).join('')}</select></div>
       <div class="lengths" role="group" aria-label="Trip length">${Object.entries(LENGTHS).map(([k, [n, days]]) => `<button type="button" data-length="${k}" aria-pressed="false">${n}, ${days * 2} dives</button>`).join('')}</div><div id="trip-plan" hidden></div>`;
     if (keep) drawTrip();
+  }
+  // One set of dates drives the plan, the forecast and the trip form
+  function setDates(start) {
+    trip.start = start; trip.dated = true;
+    if ($('trip-start').value !== start) $('trip-start').value = start;
+    $('plan-date').value = start;
+    if (trip.length) drawTrip();
+    forecast(byId.get(current));
   }
   function drawTrip() {
     const box = $('trip-plan'), n = trip.days.length; box.hidden = false;
     $('days').querySelectorAll('[data-length]').forEach(b => b.setAttribute('aria-pressed', b.dataset.length === trip.length));
-    box.innerHTML = `<div class="trip-set"><label for="trip-start">First day</label><input id="trip-start" type="date" value="${trip.start}" min="${local(new Date())}"><label for="trip-level">Dives up to</label><select id="trip-level">${ORDER.slice(1).map(k => `<option value="${k}"${k === trip.level ? ' selected' : ''}>${LEVELS[k]}</option>`).join('')}</select></div>
-      <ol class="trip-days">${trip.days.map(([a, b], i) => { const gap = miles(a.lat, a.lng, b.lat, b.lng); return `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
+    box.innerHTML = `<ol class="trip-days">${trip.days.map(([a, b], i) => { const gap = miles(a.lat, a.lng, b.lat, b.lng); return `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
         <ul class="spots">${[a, b].map((x, j) => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${j ? 'Second' : 'First'} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a><button type="button" data-swap="${i},${j}" aria-label="Swap ${esc(x.name)} for another spot">Swap</button></li>`).join('')}</ul>
         <p class="gap">${a === b ? 'Same spot twice' : `${gap < .1 ? 'Under 0.1' : gap < 10 ? gap.toFixed(1) : Math.round(gap)} miles apart`}</p></li>` }).join('')}</ol>
       <div class="trip-acts"><button type="button" class="go" id="trip-share">Find dive friends for this trip</button><button type="button" id="trip-map">See these on the map</button></div>
       <p class="fine">Ideas to talk over with your boat or dive shop, who decide what’s safe that day.${n > 1 ? ' Flying home? <a href="https://dan.org/health-medicine/health-resource/health-safety-guidelines/guidelines-for-flying-after-diving/">Divers Alert Network</a> suggests waiting at least 18 hours after several days of diving.' : ''}</p>`;
     const mine = trip;
     trip.days.forEach(([a], i) => { const el = box.querySelector(`[data-day="${i}"]`), date = plusDays(trip.start, i);
-      loadForecast(a).then(f => { const d = f.days.find(x => x.date === date); if (mine === trip && el.isConnected) el.textContent = d ? `${d.sky}, ${Math.round(d.high)}°F, wind ${Math.round(d.wind)} kn${d.wave === null || a.type === 'spring' ? '' : `, waves ${feet(d.wave)} ft`}` : 'Forecast shows 5 days ahead' }).catch(() => { if (el.isConnected) el.textContent = 'No forecast for this spot right now' }) });
+      loadForecast(a).then(f => { const d = f.days.find(x => x.date === date); if (mine === trip && el.isConnected) el.textContent = d ? `${d.sky}, ${Math.round(d.high)}°F, wind ${Math.round(d.wind)} kn${d.wave === null || a.type === 'spring' ? '' : `, waves ${feet(d.wave)} ft`}` : tooFar(date) }).catch(() => { if (el.isConnected) el.textContent = 'No forecast for this spot right now' }) });
   }
   $('detail').addEventListener('change', e => {
-    if (e.target.id === 'trip-start' && e.target.value) { trip.start = e.target.value; drawTrip(); $('trip-start').focus() }
-    if (e.target.id === 'trip-level') { trip.level = e.target.value; fillTrip(); drawTrip(); $('trip-level').focus() }
+    if (e.target.id === 'trip-start' && e.target.value) setDates(e.target.value);
+    if (e.target.id === 'trip-level') { trip.level = e.target.value; if (trip.length) { fillTrip(); drawTrip() } }
   });
   $('detail').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.length) { trip.length = b.dataset.length; fillTrip(); drawTrip() }
+    if (b.dataset.length) { trip.length = b.dataset.length; trip.dated = true; fillTrip(); drawTrip(); forecast(byId.get(current)) }
     if (b.dataset.swap) { // step to the next spot that isn't in the plan yet
       const [i, j] = b.dataset.swap.split(',').map(Number), now = trip.days[i][j], other = trip.days[i][1 - j], taken = new Set(trip.days.flat());
       const from = now === other ? trip.base : other, near = trip.pool.filter(x => miles(from.lat, from.lng, x.lat, x.lng) <= 15), at = near.indexOf(now);
@@ -156,7 +166,7 @@
     if (b.id === 'trip-map') {
       const spots = [...new Set(trip.days.flat())];
       shown = spots; onlyTrip = true; cluster.clearLayers(); cluster.addLayers(spots.filter(x => x.id !== current).map(x => marks[x.id]));
-      $('count').textContent = `${spots.length} ${spots.length === 1 ? 'spot' : 'spots'} in your trip`; list();
+      $('count').textContent = `${spots.length} ${spots.length === 1 ? 'spot' : 'spots'} in your trip`; $('all-spots').hidden = false; list();
       map.fitBounds(spots.map(x => [x.lat, x.lng]), { padding: [44, 44], maxZoom: 12 });
       document.querySelector('.app').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     }
@@ -169,36 +179,35 @@
       invite(); location.hash = 'plan';
     }
   });
-  let onlyTrip = false;
   // ---- one dive spot ----
+  const SOURCES = { 'en.wikipedia.org': 'Wikipedia', 'dan.org': 'Divers Alert Network', 'visitfloridakeys.com': 'the Florida Keys Wreck Trek', 'fla-keys.com': 'the Florida Keys tourism council', 'www.scubadiversworld.com': 'Scuba Divers World', 'myfwc.com': 'Florida Fish and Wildlife', 'myescambia.com': 'Escambia County', 'www.floridastateparks.org': 'Florida State Parks', 'www.mywaltonfl.gov': 'Walton County', 'www.nps.gov': 'the National Park Service', 'www.scubadiving.com': 'Scuba Diving magazine', 'www.visitflorida.com': 'Visit Florida' };
+  const sourceName = u => { const h = new URL(u).hostname; return SOURCES[h] || h };
   function show(id) {
     const s = byId.get(id);
-    if (!s) return;
+    if (!s || current === id) return; // already open, so keep their dates, plan and anything they typed
     close();
     current = id;
     if (!shown.includes(s)) { $('filters').reset(); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
-    $('detail').innerHTML = `<div class="spotback"><button type="button" class="backbtn" id="back"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg>Back to all dive spots</button></div>
-      <h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p>
+    $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
+      <a href="#plan" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</a></div>
       <div class="cols"><div><div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}</div>
       <div><dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
-      <a href="#plan" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</a>
-      <p class="links"><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p></div></div>
+      <section id="alerts"><h3>Weather warnings</h3><p>Checking for warnings…</p></section>${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}</div></div>
       <section id="days"></section>
-      <div class="cols"><section id="forecast"><h3>5-day forecast</h3><p>Loading the forecast…</p></section><section id="close-by"></section></div>
-      <div id="local" class="cols"></div>`;
-    $('detail').hidden = false; document.querySelector('.app').classList.add('picked'); markList();
-    $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); map.invalidateSize({ animate: false }); fit(); document.querySelector('.app').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }) };
+      <div class="cols"><section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section><section id="close-by"></section></div>
+      <div id="local" class="cols"></div><p class="fine">Facts about this spot come from <a href="${esc(s.src)}">${sourceName(s.src)}</a>.</p>`;
+    $('detail').hidden = false; markList();
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
     $('ask').onclick = () => { pickSpot(s); invite() };
-    photos(s); forecast(s); closeBy(s); tripDays(s); community.panel(s, $('local'));
+    photos(s); closeBy(s); tripDays(s); forecast(s); warnings(s); community.panel(s, $('local'));
   }
   function pickSpot(s) {
     planFor(false);
     if (![...$('plan-spot').options].some(o => o.value === s.id)) $('plan-spot').add(new Option(`${s.name}, ${s.near}`, s.id));
-    $('plan-spot').value = s.id; $('plan-level').value = s.level;
+    $('plan-spot').value = s.id; $('plan-level').value = s.level; if (trip?.dated) $('plan-date').value = trip.start;
   }
   // Photos are stored with the site. Each one keeps its author, licence and link.
   function photos(s) {
@@ -226,10 +235,13 @@
   const getJSON = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json() };
   function loadForecast(s) {
     const saved = window.SAVED_FORECAST; // set only in previews that can't call out
-    if (saved) return saved[s.id] ? Promise.resolve(saved[s.id]) : Promise.reject(new Error('preview'));
+    if (saved) { // the closest spot we saved one for
+      const [x, d] = FEATURED.filter(x => saved[x.id] && (x.type === 'spring') === (s.type === 'spring')).map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1])[0];
+      return d <= 40 ? Promise.resolve({ ...saved[x.id], from: x === s ? '' : x.name }) : Promise.reject(new Error('preview'));
+    }
     const kept = forecasts[s.id];
     if (kept && Date.now() - kept.at < 36e5) return kept.data;
-    const at = `latitude=${s.lat}&longitude=${s.lng}&timezone=America%2FNew_York&forecast_days=5`, sea = s.type !== 'spring';
+    const at = `latitude=${s.lat}&longitude=${s.lng}&timezone=America%2FNew_York&forecast_days=16`, sea = s.type !== 'spring';
     const data = Promise.all([
       getJSON(`https://api.open-meteo.com/v1/forecast?${at}&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&temperature_unit=fahrenheit&wind_speed_unit=kn`),
       sea ? getJSON(`https://marine-api.open-meteo.com/v1/marine?${at}&daily=wave_height_max&current=sea_surface_temperature`).catch(() => null) : null
@@ -243,21 +255,38 @@
   }
   const day = t => new Date(t + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const feet = m => (m * 3.281).toFixed(1);
+  const REACH = 16; // days the forecast covers, counting today
+  const dateAfter = n => plusDays(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), n); // today in Florida
+  const tooFar = date => date < dateAfter(0) ? 'That day has passed' : `Forecast starts showing ${day(plusDays(date, 1 - REACH))}`;
   async function forecast(s) {
-    const box = $('forecast'), draw = f => {
-      const waves = f.days.some(d => d.wave !== null);
-      box.innerHTML = `<h3>5-day forecast</h3>${f.water === null ? '' : `<p>Water at the surface: <b>${Math.round(f.water * 1.8 + 32)}°F</b></p>`}
-        <table><thead><tr><th>Day</th><th>High</th><th>Wind</th>${waves ? '<th>Waves</th>' : '<th>Rain</th>'}</tr></thead><tbody>${f.days.map(d => `<tr><th scope="row">${day(d.date)}<small>${d.sky}</small></th><td>${Math.round(d.high)}°F</td><td>${Math.round(d.wind)} kn ${from(d.dir)}</td><td>${waves ? (d.wave === null ? 'No data' : feet(d.wave) + ' ft') : Math.round(d.rain) + '%'}</td></tr>`).join('')}</tbody></table>
-        <p class="credit">Daily highs from <a href="https://open-meteo.com/">Open-Meteo</a>, units converted (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Less accurate close to shore, so check for warnings before you go.</p>`;
-    };
+    const box = $('forecast'), start = trip.dated ? trip.start : dateAfter(0), n = trip.dated && trip.length ? LENGTHS[trip.length][1] : 5;
+    const dates = Array.from({ length: n }, (_, i) => plusDays(start, i)), short = t => day(t).replace(/^\w+, /, '');
+    const title = `<h3>Forecast at ${esc(s.name)}, ${n > 1 ? `${short(dates[0])} to ${short(dates[n - 1])}` : day(dates[0])}</h3>`, mine = box.want = {};
     try {
       const f = await loadForecast(s);
-      if (current !== s.id) return;
-      draw(f);
-      if (window.SAVED_FORECAST) box.querySelector('h3').insertAdjacentHTML('afterend', `<p class="demo">Preview: a real forecast saved ${esc(window.SAVED_FORECAST.when)}. The live site loads a fresh one.</p>`);
+      if (current !== s.id || box.want !== mine) return;
+      const days = f.days.filter(d => dates.includes(d.date) && d.high !== null), missing = dates.filter(t => !days.some(d => d.date === t)), sea = !['spring', 'shore'].includes(s.type);
+      const now = dates[0] === dateAfter(0);
+      box.innerHTML = `${title}${window.SAVED_FORECAST ? `<p class="demo">Preview: a real forecast saved ${esc(window.SAVED_FORECAST.when)}${f.from ? ` for ${esc(f.from)}, close by` : ''}. The live site loads a fresh one.</p>` : ''}
+        ${now && f.water !== null ? `<p>Water at the surface: <b>${Math.round(f.water * 1.8 + 32)}°F</b></p>` : ''}
+        ${days.length ? `<table><thead><tr><th>Day</th><th>High</th><th>Wind</th>${sea ? '<th>Waves</th>' : '<th>Rain</th>'}</tr></thead><tbody>${days.map(d => `<tr><th scope="row">${day(d.date)}<small>${d.sky}</small></th><td>${Math.round(d.high)}°F</td><td>${Math.round(d.wind)} kn ${from(d.dir)}</td><td>${sea ? (d.wave === null ? 'Not yet' : feet(d.wave) + ' ft') : Math.round(d.rain) + '%'}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${missing.length ? `<p>${missing[0] < dateAfter(0) ? 'Pick a day from today on.' : missing[0] < dateAfter(REACH) ? 'Some of these days have no forecast right now.' : `The forecast only reaches ${REACH} days ahead. ${days.length ? 'The rest of your dates start' : 'Your dates start'} showing here on ${day(plusDays(missing[0], 1 - REACH))}.`}</p>` : ''}
+        ${days.some(d => d.date > dateAfter(6)) ? '<p>Anything more than a week out can change a lot, so check again before you go.</p>' : ''}
+        <p class="credit">Daily highs from <a href="https://open-meteo.com/">Open-Meteo</a>, units converted (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Less accurate close to shore.</p>`;
     } catch {
-      if (current === s.id) box.innerHTML = `<h3>5-day forecast</h3><p>${window.DIVE_DEN.demo ? 'This preview can’t load a forecast for this spot. It works on the live site.' : 'We can’t load the forecast right now. Try again in a few minutes.'}</p>`;
+      if (current === s.id && box.want === mine) box.innerHTML = `${title}<p>${window.DIVE_DEN.demo ? 'This preview can’t load a forecast for this spot. It works on the live site.' : 'We can’t load the forecast right now. Try again in a few minutes.'}</p>`;
     }
+  }
+  // ---- official warnings in effect now (National Weather Service, no key needed) ----
+  async function warnings(s) {
+    const box = $('alerts'), title = '<h3>Weather warnings</h3>', official = `<a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">National Weather Service</a>`;
+    if (window.DIVE_DEN.demo) { box.innerHTML = `${title}<p class="demo">Preview: on the live site, storm, wind and small craft warnings for this spot show here.</p>`; return }
+    try {
+      const all = (await getJSON(`https://api.weather.gov/alerts/active?point=${s.lat},${s.lng}`)).features.map(x => x.properties);
+      if (current !== s.id) return;
+      const till = t => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+      box.innerHTML = title + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${till(a.ends || a.expires)}</li>`).join('')}</ul><p>From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
+    } catch { if (current === s.id) box.innerHTML = `${title}<p>We can’t load warnings right now. Check the ${official} before you go.</p>` }
   }
 
   // ---- invite a friend ----
@@ -270,10 +299,11 @@
     const at = time ? ' at ' + new Date('2000-01-01T' + time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
     const text = extra => { $('plan-text').value = [`Want to dive ${s.name} with me${when}${at}?`, `It’s near ${s.near}. Depth: ${depth(s).toLowerCase()}. Best for: ${LEVELS[s.level]}.`, extra, costText(tripCost()) && costText(tripCost()) + '.', tripNote(), (window.DIVE_DEN.siteUrl || location.href.split('#')[0]) + '#' + s.id].filter(Boolean).join('\n') };
     $('plan-msg').textContent = '';
-    text('');
+    text(''); $('plan-sky').textContent = '';
     try {
       const d = (await loadForecast(s)).days.find(x => x.date === date);
-      if (n === turn && d) text(`Forecast: ${d.sky.toLowerCase()}, ${Math.round(d.high)}°F, wind up to ${Math.round(d.wind)} knots${d.wave === null ? '' : `, waves up to ${feet(d.wave)} ft`}.`);
+      if (n === turn && date) $('plan-sky').textContent = d && d.high !== null ? `Forecast: ${d.sky.toLowerCase()}, ${Math.round(d.high)}°F, wind up to ${Math.round(d.wind)} knots${d.wave === null ? '' : `, waves up to ${feet(d.wave)} ft`}.` : `${tooFar(date)}.`;
+      if (n === turn && d && d.high !== null) text(`Forecast: ${d.sky.toLowerCase()}, ${Math.round(d.high)}°F, wind up to ${Math.round(d.wind)} knots${d.wave === null ? '' : `, waves up to ${feet(d.wave)} ft`}.`);
     } catch { /* the invite works without a forecast */ }
   }
   // The form has two versions: any trip, or a hunting trip with only spots where no ban is known.
@@ -314,7 +344,7 @@
   planFor(false);
   const soon = new Date(); soon.setDate(soon.getDate() + ((6 - soon.getDay() + 7) % 7 || 7));
   $('plan-date').value = local(soon); $('plan-date').min = local(new Date());
-  $('plan').addEventListener('input', e => { if (e.target.id === 'plan-cost') $('cost-what').hidden = !(+$('plan-cost').value > 0); if (e.target.id === 'plan-area') huntSpots(); if (e.target.id === 'plan-spot') huntLevel(); if (e.target.id !== 'plan-text') invite() });
+  $('plan').addEventListener('input', e => { if (e.target.id === 'plan-cost') $('cost-what').hidden = !(+$('plan-cost').value > 0); if (e.target.id === 'plan-area') huntSpots(); if (e.target.id === 'plan-spot') huntLevel(); if (e.target.id === 'plan-date' && e.target.value && trip && current) setDates(e.target.value); if (e.target.id !== 'plan-text') invite() });
   $('plan').addEventListener('submit', async e => {
     e.preventDefault();
     const text = $('plan-text').value;
@@ -329,8 +359,10 @@
   const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep' };
   const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
   let page = null, mapSeen = false;
+  let mapY = 0; // how far down the map page they were
   function goPage(id) {
     const next = PAGES[id] || 'map', first = page === null, moved = page !== next;
+    if (moved && page === 'map') mapY = scrollY;
     page = next;
     if (moved) {
       document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== next });
@@ -362,16 +394,20 @@
     $('go-back').onclick = () => { past = past.slice(0, past.lastIndexOf(to) + 1); if (!past.length) past = [to]; location.hash = to || 'top' };
   }
   function route() {
-    const id = location.hash.slice(1);
+    let id = location.hash.slice(1);
+    const away = page && page !== 'map';
+    if (away && current && ['', 'top'].includes(id)) { id = current; history.replaceState(null, '', '#' + id) } // back on the map: their spot is still open
+    const held = away && current === id;
     goPage(id);
     trail(id);
     if (byId.has(id)) {
       show(id);
       // The details open under the map, so bring them up while leaving the chosen pin in view
+      if (held) scrollTo({ top: mapY, behavior: 'instant' });
       const top = $('detail').getBoundingClientRect().top;
-      if (top < 0 || top > innerHeight * .5) scrollTo({ top: scrollY + top - Math.round(innerHeight * .4), behavior: calm ? 'auto' : 'smooth' });
+      if (!held && top < 0 || top > innerHeight * .5) scrollTo({ top: scrollY + top - (innerWidth > 860 ? Math.round(innerHeight * .4) : 12), behavior: calm || held ? 'instant' : 'smooth' });
       $('detail').focus({ preventScroll: true });
-    } else if (current && ['', 'top'].includes(id)) close();
+    } else if (current && ['', 'top'].includes(id)) { close(); fit() }
   }
 
   $('filters').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); close(); filter(); if (shown.length && $('q').value.trim()) open(shown[0].id) });
