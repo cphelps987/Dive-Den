@@ -37,6 +37,15 @@ window.PHOTOS = {
  ],
  "looe-key": [
   {
+   "file": "looe-key-5.jpg",
+   "alt": "The reef from the air, in a 1970 infrared photo",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Looe_Key_1970_6122002009129.jpg",
+   "by": "USGS",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
    "file": "109580400.jpg",
    "alt": "Gray angelfish",
    "page": "https://www.inaturalist.org/photos/109580400",
@@ -268,6 +277,66 @@ window.PHOTOS = {
    "by": "State of Florida, T. Scott",
    "lic": "public domain",
    "licurl": ""
+  },
+  {
+   "file": "troy-spring-1.jpg",
+   "alt": "The spring from the air",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:TroySpringsStateParkAerial.jpg",
+   "by": "State of Florida",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "spiegel-grove": [
+  {
+   "file": "spiegel-grove-2.jpg",
+   "alt": "A diver at the flag on the Spiegel Grove",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:US_flag_with_diver_on_USS_Spiegel_Grove_(LSD-32)_wreck_in_2007.jpg",
+   "by": "Nicholas Munn",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "spiegel-grove-3.jpg",
+   "alt": "An old gun mount on the wreck",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Diver_near_on_old_gun_mount,_Spiegel_Grove_wreck,_Key_Largo,_Florida.jpg",
+   "by": "Aquaimages",
+   "lic": "CC BY-SA 2.5",
+   "licurl": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  {
+   "file": "spiegel-grove-1.jpg",
+   "alt": "A large reel on the deck",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Spiegel_Grove_wreck,_large_reel_on_deck,_Key_Largo,_Florida.jpg",
+   "by": "Clark Anderson",
+   "lic": "CC BY-SA 2.5",
+   "licurl": "https://creativecommons.org/licenses/by-sa/2.5"
+  }
+ ],
+ "morrison-springs": [
+  {
+   "file": "morrison-springs-0.jpg",
+   "alt": "A diver at the surface of the spring",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:BORSTAR_Dive_Team_(27493905263).jpg",
+   "by": "CBP Photography",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "copenhagen": [
+  {
+   "file": "copenhagen-0.jpg",
+   "alt": "The beach at Pompano, looking out to where she sank",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Pompano_Beach_FL_Copenhagen_ocean_pano01.jpg",
+   "by": "Ebyabe",
+   "lic": "CC BY-SA 3.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
   }
  ]
 };
