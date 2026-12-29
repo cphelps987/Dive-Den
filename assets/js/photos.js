@@ -201,7 +201,7 @@ window.PHOTOS = {
    "alt": "The Oriskany going down in 2006",
    "here": true,
    "page": "https://commons.wikimedia.org/wiki/File:USS_Oriskany_sinking.jpg",
-   "by": "U.S. Navy photo",
+   "by": "U.S. Navy",
    "lic": "public domain",
    "licurl": ""
   },
@@ -210,7 +210,7 @@ window.PHOTOS = {
    "alt": "Seconds before the Oriskany sank",
    "here": true,
    "page": "https://commons.wikimedia.org/wiki/File:Oriskany_seconds_to_sink.jpg",
-   "by": "U.S. Navy photo by Jeffrey P. Kraus",
+   "by": "U.S. Navy, Jeffrey P. Kraus",
    "lic": "public domain",
    "licurl": ""
   }
@@ -229,7 +229,7 @@ window.PHOTOS = {
  "vortex-spring": [
   {
    "file": "vortex-spring-0.jpg",
-   "alt": "The spring basin and dive platform",
+   "alt": "The spring basin",
    "here": true,
    "page": "https://commons.wikimedia.org/wiki/File:Vortex_Spring.jpg",
    "by": "Paul Clark",
@@ -265,29 +265,9 @@ window.PHOTOS = {
    "alt": "Steps down to the spring",
    "here": true,
    "page": "https://commons.wikimedia.org/wiki/File:FlTroySpring.jpg",
-   "by": "State of Florida, photo by T. Scott",
+   "by": "State of Florida, T. Scott",
    "lic": "public domain",
    "licurl": ""
-  }
- ],
- "alligator-reef": [
-  {
-   "file": "58062688.jpg",
-   "alt": "Great barracuda",
-   "page": "https://www.inaturalist.org/photos/58062688",
-   "by": "Ashwin Srinivasan",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  }
- ],
- "alexander-springs": [
-  {
-   "file": "148803836.jpg",
-   "alt": "Bluegill",
-   "page": "https://www.inaturalist.org/photos/148803836",
-   "by": "Lexi Amico",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
   }
  ]
 };
