@@ -338,5 +338,36 @@ window.PHOTOS = {
    "lic": "CC BY-SA 3.0",
    "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
   }
+ ],
+ "alexander-springs": [
+  {
+   "file": "alexander-springs-0.jpg",
+   "alt": "Divers in the spring",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:20150615-FS-Ocala-SB-002_(19119853381).jpg",
+   "by": "US Forest Service - Southern Region",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "alexander-springs-1.jpg",
+   "alt": "Paddling on the water at Alexander Springs",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:20150616-FS-Ocala-SB-001_(19116515375).jpg",
+   "by": "US Forest Service - Southern Region",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "devils-den": [
+  {
+   "file": "devils-den-0.jpg",
+   "alt": "Inside Devil's Den, under the opening in the rock",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Devils-Den-Small.JPG",
+   "by": "Eric Beach",
+   "lic": "CC BY-SA 3.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
+  }
  ]
 };

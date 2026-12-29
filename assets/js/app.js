@@ -336,8 +336,10 @@
   }
   // Photos are stored with the site. Each one keeps its author, licence and link.
   function photos(s) {
-    const pics = (window.PHOTOS || {})[s.id];
-    if (!pics) return;
+    const all = (window.PHOTOS || {})[s.id];
+    if (!all) return;
+    const site = all.filter(p => p.here), life = all.filter(p => !p.here);
+    const pics = site.length ? [...site, ...life.slice(0, 1)] : all; // the place first, then one of its wildlife
     const box = $('detail').querySelector('.photos');
     box.innerHTML = pics.map(p => `<figure><img src="assets/photos/${p.file}" alt="${esc(p.alt)}" loading="lazy"><figcaption><b>${esc(p.alt)}${p.here ? '' : ', seen near here'}.</b> <a href="${esc(p.page)}">Photo: ${esc(p.by)}</a>, ${p.licurl ? `<a href="${esc(p.licurl)}">${esc(p.lic)}</a>` : esc(p.lic)}</figcaption></figure>`).join('');
     box.querySelectorAll('img').forEach(i => { const fit = () => i.classList.toggle('tall', i.naturalHeight > i.naturalWidth); i.complete ? fit() : i.onload = fit }); // tall photos show whole
