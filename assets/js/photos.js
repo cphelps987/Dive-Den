@@ -80,6 +80,15 @@ window.PHOTOS = {
  ],
  "christ-statue": [
   {
+   "file": "christ-statue-1.jpg",
+   "alt": "The Christ statue in the water off Key Largo",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Christ_of_the_Abyss_Key_Largo_(2027447382).jpg",
+   "by": "Serge Melki",
+   "lic": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
    "file": "60526875.jpg",
    "alt": "Azure vase sponge",
    "page": "https://www.inaturalist.org/photos/60526875",
@@ -168,6 +177,15 @@ window.PHOTOS = {
  ],
  "ginnie-springs": [
   {
+   "file": "ginnie-springs-1.jpg",
+   "alt": "Cypress trees at Ginnie Springs",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Ginnie_Springs-4.jpg",
+   "by": "Mistoffeles",
+   "lic": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
    "file": "107676891.jpg",
    "alt": "Largemouth bass",
    "page": "https://www.inaturalist.org/photos/107676891",
@@ -186,6 +204,15 @@ window.PHOTOS = {
  ],
  "rainbow-river": [
   {
+   "file": "rainbow-river-6.jpg",
+   "alt": "A tour boat at Rainbow Springs, the head of the river, around 1970",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Rainbow_Springs_around_1970.jpg",
+   "by": "Tupelo the typo fixer",
+   "lic": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
    "file": "62766195.jpg",
    "alt": "Bluegill",
    "page": "https://www.inaturalist.org/photos/62766195",
@@ -195,6 +222,15 @@ window.PHOTOS = {
   }
  ],
  "blue-spring": [
+  {
+   "file": "blue-spring-3.jpg",
+   "alt": "A manatee in the water at Blue Spring",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Spring_State_Park_(8500103235).jpg",
+   "by": "KimonBerlin",
+   "lic": "CC BY-SA 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
   {
    "file": "152103305.jpg",
    "alt": "Florida gar",
@@ -315,6 +351,15 @@ window.PHOTOS = {
    "by": "Clark Anderson",
    "lic": "CC BY-SA 2.5",
    "licurl": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  {
+   "file": "spiegel-grove-0.jpg",
+   "alt": "The bow of the Spiegel Grove",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Bow_of_the_Spiegel_Grove_wreck,_Key_Largo,_Florida.jpg",
+   "by": "Aquaimages",
+   "lic": "CC BY-SA 2.5",
+   "licurl": "https://creativecommons.org/licenses/by-sa/2.5"
   }
  ],
  "morrison-springs": [
@@ -368,6 +413,17 @@ window.PHOTOS = {
    "by": "Eric Beach",
    "lic": "CC BY-SA 3.0",
    "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
+  }
+ ],
+ "vandenberg": [
+  {
+   "file": "vandenberg-0.jpg",
+   "alt": "One of the big dishes on the Vandenberg",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Diver_at_USNS_General_Hoyt_S._Vandenberg_(T-AGM-10)_wreck_off_Key_West_in_January_2015.JPG",
+   "by": "U.S. Navy, Mass Communication Specialist 2nd Class Nicholas S. Tenorio",
+   "lic": "public domain",
+   "licurl": ""
   }
  ]
 };
