@@ -284,8 +284,8 @@
     try {
       const all = (await getJSON(`https://api.weather.gov/alerts/active?point=${s.lat},${s.lng}`)).features.map(x => x.properties);
       if (current !== s.id) return;
-      const till = t => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
-      box.innerHTML = title + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${till(a.ends || a.expires)}</li>`).join('')}</ul><p>From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
+      const till = t => new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+      box.innerHTML = title + (all.length ? `<ul class="alerts">${all.map(a => `<li><b>${esc(a.event)}</b> until ${a.ends ? till(a.ends) : 'further notice'}</li>`).join('')}</ul><p>From the ${official}.</p>` : `<p>None listed right now by the ${official}. Check again the morning you go.</p>`);
     } catch { if (current === s.id) box.innerHTML = `${title}<p>We can’t load warnings right now. Check the ${official} before you go.</p>` }
   }
 
