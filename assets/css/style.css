@@ -229,3 +229,11 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #detail #days{scroll-margin-top:0}#plan-done p{margin-top:16px}#plan-done .trip-acts{align-items:center}#plan-done a{font-weight:600;color:var(--teal);padding:10px 0}
 @media(max-width:640px){.trip-set{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modes label{font-weight:400}.modes b{font-weight:600}
+/* Color by job, all taken from the map: sand for trip plans, sky blue for forecasts, coral for warnings,
+   and each kind of dive or part of Florida has its own */
+.trip-days>li,.modes label:has(:checked){background:#f8efd0}.trip-days .spots li{border-color:#e0cf97}
+.alerts li{background:#fddfd2}#detail .demo,.demo{background:#eceff1}
+#close-by .spots a{border:0;background:#d8f0f1}#close-by .spots a:has(.wreck){background:#dbe4ec}#close-by .spots a:has(.reef){background:#fddfd2}#close-by .spots a:has(.artificial){background:#e7dff3}#close-by .spots a:has(.shore){background:#f8efd0}#close-by .spots a:hover b{text-decoration:underline}
+#areas [data-area=keys]{background:#c5ebdc}#areas [data-area=southeast]{background:#fbd3c3}#areas [data-area=central]{background:#f3e3ae}#areas [data-area=north]{background:#d3e6bd}#areas [data-area=panhandle]{background:#ded4ef}
+#areas li button[data-area]:hover{box-shadow:inset 0 0 0 2px var(--deep)}#areas li button[data-area=gulf]:hover{background:var(--shoal)}
+#close-by small,.trip-days small,.trip-days .gap,#areas span{color:var(--deep)}
