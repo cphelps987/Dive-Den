@@ -86,7 +86,7 @@
     if (!shown.includes(s)) { $('filters').reset(); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
-    $('detail').innerHTML = `<button type="button" id="back">All dive spots</button>
+    $('detail').innerHTML = `<div class="spotback"><button type="button" class="backbtn" id="back"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg>Back to all dive spots</button></div>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
@@ -210,9 +210,24 @@
     if (id === 'plan' && !$('planbox').open) $('planbox').showModal();
     if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
+  // ---- the back arrow: returns to the last place on a different page ----
+  const NAMES = { map: 'the map', shops: 'Shops', friends: 'Dive friends', hunt: 'Hunting', prep: 'Trip prep' };
+  const pageOf = id => PAGES[id] || 'map';
+  let past = [];
+  function trail(id) {
+    if (id === 'plan') id = 'friends';
+    if (past.length > 1 && past[past.length - 2] === id) past.pop();
+    else if (past[past.length - 1] !== id) past.push(id);
+    const last = past.findLast(p => pageOf(p) !== page), to = last !== undefined ? last : page === 'map' ? null : 'top';
+    $('backbar').hidden = to === null;
+    if (to === null) return;
+    $('go-back').querySelector('span').textContent = 'Back to ' + (byId.get(to)?.name || NAMES[pageOf(to)]);
+    $('go-back').onclick = () => { past = past.slice(0, past.lastIndexOf(to) + 1); if (!past.length) past = [to]; location.hash = to || 'top' };
+  }
   function route() {
     const id = location.hash.slice(1);
     goPage(id);
+    trail(id);
     if (byId.has(id)) {
       show(id);
       const app = document.querySelector('.app'), narrow = innerWidth <= 860, target = narrow ? $('side') : app, box = target.getBoundingClientRect();

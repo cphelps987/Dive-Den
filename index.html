@@ -18,6 +18,7 @@
 </header>
 
 <main id="top">
+  <div class="backbar" id="backbar" hidden><button type="button" class="backbtn" id="go-back"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg><span></span></button></div>
   <section class="find" data-view="map">
     <h1>Find your next Florida dive</h1>
     <form id="filters" role="search">
@@ -50,7 +51,7 @@
     <div class="shopbar"><label><span class="sr">Search shops</span><input id="shop-q" type="search" placeholder="Search by name or town" autocomplete="off"></label>
       <label><span class="sr">Kind of business</span><select id="shop-kind"><option value="">Shops and charters</option><option value="s">Dive shops</option><option value="c">Charters and tours</option></select></label></div>
     <div id="areas"><h2>Where are you diving?</h2><ul></ul></div>
-    <div class="bar" id="shop-bar" hidden><h2 id="shop-title" tabindex="-1"></h2><button id="shop-all" type="button" class="plain">All areas</button></div>
+    <div class="bar" id="shop-bar" hidden><button id="shop-all" type="button" class="backbtn"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg>Back to all areas</button><h2 id="shop-title" tabindex="-1"></h2></div>
     <p id="shop-count" role="status">Loading dive shops…</p>
     <ul class="shops" id="shop-list"></ul>
     <button id="shop-more" type="button" hidden>Show more places</button>

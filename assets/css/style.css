@@ -27,6 +27,9 @@ header{background:var(--deep);color:#fff;display:flex;align-items:center;justify
 .logo svg{width:30px}
 nav{display:flex;gap:4px}nav a{padding:12px 10px;text-decoration:none;font-weight:500;white-space:nowrap}nav a:hover{text-decoration:underline}nav [aria-current]{box-shadow:inset 0 -3px var(--land)}h1:focus{outline:none}
 
+.backbar{background:#e9f5f6;padding:10px max(16px,calc((100vw - 1240px)/2),4vw)}
+.backbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 12px;border:1px solid var(--deep);border-radius:6px;background:#fff;font-weight:600}.backbtn:hover{background:var(--land)}
+.arrow{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .find{background:var(--shoal);padding-block:clamp(20px,3vw,34px) 18px}
 #filters{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr);gap:10px;margin:18px 0 12px}
 #filters input,#filters select,#signup input{width:100%;height:48px;border:1px solid #7ba3aa;border-radius:6px;background:#fff;padding:0 14px}
@@ -54,7 +57,6 @@ nav{display:flex;gap:4px}nav a{padding:12px 10px;text-decoration:none;font-weigh
 #list span{flex:1;line-height:1.3}#list b{font-weight:600;display:block}#list small{font-size:15px;color:var(--soft)}
 #list em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
 #detail{padding:0 22px 24px;outline:none}
-#back{background:none;border:0;min-height:48px;padding:0;text-decoration:underline;text-underline-offset:3px}
 .photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;scrollbar-width:none}
 figure{margin:0;flex:0 0 100%;scroll-snap-align:start}figure img{width:100%;height:240px;object-fit:cover;display:block}figcaption{font-size:14px;padding:6px 22px 0;color:var(--soft)}
 figcaption a{display:inline}.flip{display:flex;align-items:center;gap:6px;margin:4px 0 0 -8px}.flip button{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
@@ -90,7 +92,7 @@ textarea{font:inherit;color:inherit;padding:12px 14px!important;resize:vertical;
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:48px;padding-bottom:20px;border-bottom:1px solid var(--deep)}.friends h2{font-size:27px}#board-msg:empty{display:none}#board-msg{padding:16px 0 0;font-weight:600}
 #inbox-box,.safe{margin-top:64px}#inbox{margin-top:16px}.safe p{margin-top:12px}
 .when{font-weight:600}.acts{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin-top:12px!important}
-.acts button:not(.go),.reviews button,#shop-all{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.acts button:not(.go),.reviews button{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 #inbox button{width:100%;text-align:left;background:#e9f5f6;border:0;border-radius:6px;padding:12px 18px;margin-bottom:8px}#inbox span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
 #planbox{width:min(600px,calc(100vw - 32px))}#plan label{margin:20px 0 6px}#plan .pair{gap:0 20px}#plan #post-trip{margin:28px 0 0}#post-note{font-size:15px;color:var(--soft)}#plan .plain{margin-top:16px}
 #invite{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}#invite summary{cursor:pointer;font-weight:600;min-height:32px}
@@ -101,7 +103,7 @@ textarea{font:inherit;color:inherit;padding:12px 14px!important;resize:vertical;
 .shops details[open]{padding-bottom:18px}.shops details p{margin-top:4px}#shop-more{margin-top:20px}
 .shopband h2{font-size:27px}#areas{margin-top:48px}#areas ul{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #areas button{width:100%;text-align:left;border:0;border-radius:6px;background:var(--shoal);padding:24px;min-height:112px}#areas button:hover{background:var(--land)}#areas b{display:block;font-size:20px;line-height:1.25}#areas span{display:block;margin-top:6px}
-.shopband .bar .plain{margin:0}#shop-count{color:var(--soft)}#shop-count:empty{display:none}.shopband .fine{margin-top:40px;color:var(--soft)}
+#shop-bar{display:block}#shop-bar h2{margin-top:24px}#shop-count{color:var(--soft)}#shop-count:empty{display:none}.shopband .fine{margin-top:40px;color:var(--soft)}
 #shop-title:focus{outline:none}#shop-list details[open]>*:not(summary){max-width:560px}
 .towns>li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px}.towns h3{margin:16px 0 0;font-size:20px}.towns ul{list-style:none;padding:0;margin:0}.towns li li:last-child{border:0}.towns summary{display:flex;justify-content:space-between;gap:24px;align-items:baseline}
 #local{margin:26px 0 0}#local h3:not(:first-child){margin-top:26px}
@@ -171,3 +173,6 @@ footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-s
   #gear{columns:1}.shopbar{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.spotback{position:sticky;top:0;z-index:2;background:#fff;padding:12px 0;margin-bottom:6px}
+#back,#shop-all{background:var(--deep);color:#fff;font-size:18px;min-height:48px}#back:hover,#shop-all:hover{background:var(--teal)}#back .arrow,#shop-all .arrow{width:26px;height:26px;stroke-width:3}
