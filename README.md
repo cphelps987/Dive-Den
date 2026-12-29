@@ -1,6 +1,6 @@
 # The Dive Den
 
-Find scuba and snorkel spots across Florida: springs, wrecks and reefs, with depths, access notes and marine forecasts.
+Find scuba and snorkel spots across Florida: springs, wrecks and reefs, with depths, access notes a 5-day forecast and invites for dive friends.
 
 It started in 2017 as a group project and was rebuilt in 2026. The site is plain HTML, CSS and JavaScript with no build step and no API keys.
 
@@ -12,7 +12,11 @@ Serve the folder with any web server, for example `npx serve`, and open the addr
 
 - **Dive spots:** edit `assets/js/sites.js`. Each spot has a position, depth range, experience level, short description and source link.
 - **Email sign-ups:** paste your form service's address into `assets/js/config.js`. The form stays closed until you do.
-- **Photos:** loaded from the Wikipedia page named in each spot's `wiki` field.
+- **Forecast:** a 5-day forecast from [Open-Meteo](https://open-meteo.com), which needs no key.
+- **Dive friends and reviews:** create a free [Supabase](https://supabase.com) project, run `setup/database.sql` in its SQL editor, then put the project address and publishable key in `assets/js/config.js`. Until then the board and reviews say they open soon.
+- **Dive shops:** `assets/data/shops.json`, from the Overture Maps Foundation.
+- **State reef records:** `assets/data/reefs.json`, from Florida Fish and Wildlife's Artificial Reef Program (deployments through May 2025, 8 to 130 feet).
+- **Photos:** stored in `assets/photos`, with credits in `assets/js/photos.js`.
 
 Positions are approximate and for planning only. Do not navigate by them.
 

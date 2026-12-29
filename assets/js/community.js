@@ -1,0 +1,239 @@
+// Dive shops, reviews, the buddy board and messages.
+// With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
+window.Community = ({ $, esc, byId, FEATURED, LEVELS }) => {
+  const cfg = window.DIVE_DEN;
+  const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return local(d) };
+  const longDay = t => new Date(t + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const clock = t => new Date('2000-01-01T' + t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  // ---- storage: the same small set of calls, shared or demo ----
+  function shared() {
+    let db, me = null;
+    const ready = new Promise((done, fail) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/supabase/supabase.js'; s.onerror = fail;
+      s.onload = async () => { db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey); const { data } = await db.auth.getSession(); await load(data.session); db.auth.onAuthStateChange((_, session) => setTimeout(async () => { await load(session); refresh() })); done() };
+      document.head.append(s);
+    });
+    ready.catch(() => {});
+    const run = async q => { await ready; const { data, error } = await q(); if (error) throw new Error(error.message); return data };
+    async function load(session) {
+      if (!session) { me = null; return }
+      const { data } = await db.from('profiles').select('name').eq('id', session.user.id).maybeSingle();
+      me = { id: session.user.id, name: data?.name || null };
+    }
+    return {
+      ready, me: () => me,
+      async signIn(email) { await run(() => db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })); return 'email' },
+      async profile(name) { await run(() => db.from('profiles').insert({ name, adult: true })); me.name = name },
+      signOut: () => run(() => db.auth.signOut()),
+      trips: () => run(() => db.from('trips').select('*, person:profiles!trips_host_fkey(name)').gte('day', local(new Date())).order('day').order('time').limit(100)),
+      post: t => run(() => db.from('trips').insert(t)),
+      unpost: id => run(() => db.from('trips').delete().eq('id', id)),
+      messages: () => run(() => db.from('messages').select('*, from:profiles!messages_author_fkey(name), who:profiles!messages_diver_fkey(name), trips(spot, day, host)').order('created_at').limit(1000)),
+      send: m => run(() => db.from('messages').insert(m)),
+      reviews: target => run(() => db.from('reviews').select('*, person:profiles!reviews_author_fkey(name)').eq('target', target).order('created_at', { ascending: false }).limit(50)),
+      review: r => run(() => db.from('reviews').insert(r)),
+      unreview: id => run(() => db.from('reviews').delete().eq('id', id)),
+      report: (item, kind) => run(() => db.from('reports').insert({ item, kind }))
+    };
+  }
+  function demo() {
+    let me = null, n = 0;
+    const id = () => 'demo-' + ++n, sample = (host, name, spot, inDays, time, level, spaces, note) => ({ id: id(), host, person: { name }, spot, day: ahead(inDays), time, level, spaces, note });
+    let trips = [
+      sample('s1', 'Sample diver Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.'),
+      sample('s2', 'Sample diver Ana', 'ginnie-springs', 4, '10:00', 'open', 2, 'Two or three relaxed dives, then lunch by the river.'),
+      sample('s3', 'Sample diver Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.')];
+    const msgs = [], reviews = [];
+    return {
+      ready: Promise.resolve(), me: () => me,
+      async signIn() { me = { id: 'me', name: null }; return 'in' },
+      async profile(name) { me.name = name }, async signOut() { me = null; refresh() },
+      trips: async () => [...trips].sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time)),
+      async post(t) { trips.push({ ...t, id: id(), host: 'me', person: { name: me.name } }) },
+      async unpost(x) { trips = trips.filter(t => t.id !== x) },
+      messages: async () => msgs,
+      async send(m) {
+        const t = trips.find(x => x.id === m.trip), base = { trip: m.trip, diver: m.diver, who: { name: me.name }, trips: t };
+        msgs.push({ ...base, id: id(), author: 'me', from: { name: me.name }, body: m.body });
+        if (t.host !== 'me') msgs.push({ ...base, id: id(), author: t.host, from: t.person, body: 'This is a sample reply. On the live site, a real diver answers here.' });
+      },
+      reviews: async t => reviews.filter(r => r.target === t),
+      async review(r) { reviews.unshift({ ...r, id: id(), author: 'me', person: { name: me.name } }) },
+      async unreview(x) { reviews.splice(reviews.findIndex(r => r.id === x), 1) },
+      async report() {}
+    };
+  }
+  const api = cfg.supabaseUrl ? shared() : cfg.demo ? demo() : null;
+  const oops = e => /duplicate|unique/i.test(e.message) ? 'You already did that.' : /^You (can|have)/.test(e.message) ? e.message : 'That didn’t go through. Try again in a moment.';
+
+  // ---- account ----
+  const box = $('account');
+  let after = null;
+  function needMe(next) {
+    const me = api.me();
+    if (me?.name) return next();
+    after = next; step(me ? 'name' : 'email'); box.showModal();
+  }
+  function step(s) {
+    $('account-msg').textContent = '';
+    $('step-email').hidden = s !== 'email'; $('step-name').hidden = s !== 'name';
+  }
+  async function busy(form, msg, work) {
+    const b = form.querySelector('[type=submit]'); b.disabled = true; msg.textContent = '';
+    try { await work() } catch (e) { msg.textContent = oops(e) }
+    b.disabled = false;
+  }
+  $('step-email').onsubmit = e => { e.preventDefault(); busy(e.target, $('account-msg'), async () => {
+    if (await api.signIn($('account-email').value.trim()) === 'email') $('account-msg').textContent = 'Check your email for a sign-in link. You can close this.';
+    else step('name');
+  }) };
+  $('step-name').onsubmit = e => { e.preventDefault(); busy(e.target, $('account-msg'), async () => {
+    await api.profile($('account-name').value.trim());
+    box.close(); refresh(); const next = after; after = null; next?.();
+  }) };
+  document.querySelectorAll('dialog [data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  $('sign').onclick = () => api.me()?.name ? api.signOut() : needMe(() => {});
+
+  // ---- buddy board ----
+  const board = $('board');
+  let trips = [];
+  async function showTrips() {
+    try { trips = await api.trips() } catch { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>'; return }
+    const mine = api.me()?.id;
+    board.innerHTML = trips.length ? trips.map(t => {
+      const s = byId.get(t.spot), own = t.host === mine;
+      return `<li data-id="${esc(t.id)}"><h3><a href="#${esc(t.spot)}">${esc(s ? s.name : 'Dive spot')}</a></h3>
+        <p class="when">${longDay(t.day)}, ${clock(t.time)}</p>
+        <p>${esc(t.person?.name || 'A diver')} has ${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}. Best for: ${LEVELS[t.level]}.</p>
+        ${t.note ? `<p>${esc(t.note)}</p>` : ''}
+        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message">Message ${esc((t.person?.name || 'diver').split(' ').pop())}</button><button type="button" data-do="report">Report</button>`}</p></li>`;
+    }).join('') : '<li>No trips yet. Post the first one.</li>';
+  }
+  board.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const t = trips.find(x => x.id === b.closest('li').dataset.id);
+    if (b.dataset.do === 'message') needMe(() => openThread(t.id, api.me().id));
+    if (b.dataset.do === 'unpost') sure(b, 'Tap again to remove', async () => { await api.unpost(t.id); showTrips() });
+    if (b.dataset.do === 'report') needMe(() => report(b, t.id, 'trip'));
+  };
+  function sure(b, ask, work) {
+    if (b.dataset.sure) return work().catch(e => { b.textContent = oops(e) });
+    b.dataset.sure = 1; b.textContent = ask;
+  }
+  const report = (b, id, kind) => sure(b, 'Tap again to report', async () => { await api.report(id, kind); b.textContent = 'Reported. Thank you.'; b.disabled = true });
+
+  // ---- messages ----
+  let thread = null;
+  const talk = $('talk');
+  async function showInbox() {
+    const me = api.me(), list = $('inbox');
+    $('inbox-box').hidden = !me?.name;
+    if (!me?.name) return;
+    const all = await api.messages().catch(() => []), groups = new Map();
+    all.forEach(m => groups.set(m.trip + '|' + m.diver, m));
+    list.innerHTML = groups.size ? [...groups.values()].reverse().map(m => {
+      const s = byId.get(m.trips.spot), t = trips.find(x => x.id === m.trip), other = m.diver === me.id ? t?.person?.name || 'Trip host' : m.who.name;
+      return `<li><button type="button" data-trip="${esc(m.trip)}" data-diver="${esc(m.diver)}"><b>${esc(other)}</b> about ${esc(s?.name || 'a trip')}<span>${esc(m.body)}</span></button></li>`;
+    }).join('') : '<li>No messages yet.</li>';
+  }
+  $('inbox').onclick = e => { const b = e.target.closest('button'); if (b) openThread(b.dataset.trip, b.dataset.diver) };
+  async function openThread(trip, diver) {
+    thread = { trip, diver };
+    const t = trips.find(x => x.id === trip);
+    $('talk-title').textContent = t ? `${byId.get(t.spot)?.name || 'Trip'}, ${longDay(t.day)}` : 'Messages';
+    $('talk-msg').textContent = ''; $('talk-text').value = '';
+    if (!talk.open) talk.showModal();
+    await drawThread();
+  }
+  async function drawThread() {
+    const me = api.me().id, all = (await api.messages().catch(() => [])).filter(m => m.trip === thread.trip && m.diver === thread.diver);
+    $('talk-list').innerHTML = all.length ? all.map(m => `<li class="${m.author === me ? 'mine' : ''}"><b>${m.author === me ? 'You' : esc(m.from?.name || 'Diver')}</b>${esc(m.body)}</li>`).join('') : '<li class="none">Say hello, and share your certification and how often you dive.</li>';
+    $('talk-list').scrollTop = 1e6;
+  }
+  $('talk-form').onsubmit = e => { e.preventDefault(); busy(e.target, $('talk-msg'), async () => {
+    const body = $('talk-text').value.trim(); if (!body) return;
+    await api.send({ trip: thread.trip, diver: thread.diver, body });
+    $('talk-text').value = ''; await drawThread(); showInbox();
+  }) };
+
+  $('post-trip').onclick = () => needMe(async () => {
+    const b = $('post-trip'), msg = $('plan-msg');
+    if (!$('plan-date').value || !$('plan-time').value) { msg.textContent = 'Choose a day and a time first.'; return }
+    b.disabled = true;
+    try {
+      await api.post({ spot: $('plan-spot').value, day: $('plan-date').value, time: $('plan-time').value, level: $('plan-level').value, spaces: +$('plan-spaces').value, note: $('plan-note').value.trim() });
+      msg.textContent = 'Your trip is on the board.'; showTrips();
+    } catch (e) { msg.textContent = oops(e) }
+    b.disabled = false;
+  });
+
+  // ---- reviews, for a spot or a shop ----
+  const stars = n => `<span class="stars" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+  async function reviews(el, target) {
+    if (!api) { el.innerHTML = '<p>Reviews open soon.</p>'; return }
+    let list;
+    try { list = await api.reviews(target) } catch { el.innerHTML = '<p>We can’t load reviews right now.</p>'; return }
+    const me = api.me()?.id, avg = list.length ? (list.reduce((a, r) => a + r.stars, 0) / list.length).toFixed(1) : null;
+    el.innerHTML = `${avg ? `<p>${stars(Math.round(avg))} <b>${avg}</b> from ${list.length} ${list.length === 1 ? 'review' : 'reviews'}</p>` : '<p>No reviews yet. Been here? Write the first one.</p>'}
+      <ul class="reviews">${list.map(r => `<li data-id="${esc(r.id)}">${stars(r.stars)} <b>${esc(r.person?.name || 'Diver')}</b><p>${esc(r.body)}</p><button type="button">${r.author === me ? 'Remove my review' : 'Report'}</button></li>`).join('')}</ul>
+      <form><fieldset><legend>Your rating</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset>
+      <label>Your review<textarea name="body" rows="3" minlength="10" maxlength="1000" required></textarea></label><button type="submit">Post review</button><p role="status"></p></form>`;
+    el.querySelector('ul').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const r = list.find(x => x.id === b.closest('li').dataset.id);
+      if (r.author === me) sure(b, 'Tap again to remove', async () => { await api.unreview(r.id); reviews(el, target) });
+      else needMe(() => report(b, r.id, 'review'));
+    };
+    const form = el.querySelector('form');
+    form.onsubmit = e => { e.preventDefault(); needMe(() => busy(form, form.querySelector('[role=status]'), async () => {
+      await api.review({ target, stars: +form.elements.stars.value, body: form.elements.body.value.trim() });
+      reviews(el, target);
+    })) };
+  }
+
+  // ---- dive shops and charters ----
+  let shops = [], cap = 12, near = null;
+  const miles = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)) };
+  const phone = p => p && `<a href="tel:+1${p}">${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}</a>`;
+  const card = (s, away) => `<li><details data-shop="${s.id}"><summary><b>${esc(s.name)}</b><span>${s.kind === 'c' ? 'Charters and tours' : 'Dive shop'}, ${esc(s.city)}${away === undefined ? '' : `, ${away < 10 ? away.toFixed(1) : Math.round(away)} miles away`}</span></summary>
+    <p>${esc(s.address)}, ${esc(s.city)}</p><p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div></details></li>`;
+  document.addEventListener('toggle', e => {
+    const d = e.target; if (!d.open || !d.dataset?.shop) return;
+    const r = d.querySelector('.rev'); if (!r.childElementCount) { r.innerHTML = '<p>Loading reviews…</p>'; reviews(r, 'shop:' + d.dataset.shop) }
+  }, true);
+  const loaded = fetch('assets/data/shops.json').then(r => r.json()).then(rows => { shops = rows.map(([id, name, lat, lng, address, city, phone, web, kind]) => ({ id, name, lat, lng, address, city, phone, web, kind, text: `${name} ${city} ${kind === 'c' ? 'charter tour boat' : 'shop'}`.toLowerCase() })) });
+  loaded.then(() => showShops()).catch(() => { $('shop-count').textContent = 'We can’t load dive shops right now. Refresh to try again.' });
+  const closest = (s, max) => shops.map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
+  function showShops() {
+    const q = $('shop-q').value.toLowerCase().trim(), kind = $('shop-kind').value;
+    let list = near ? closest(near, 60) : shops.map(x => [x]);
+    list = list.filter(([x]) => (!kind || x.kind === kind) && q.split(/\s+/).every(w => x.text.includes(w)));
+    $('shop-count').textContent = `${list.length} ${list.length === 1 ? 'place' : 'places'}${near ? ` within 60 miles of ${near.name}` : q ? '' : ' across Florida'}`;
+    $('shop-all').hidden = !near;
+    $('shop-list').innerHTML = list.slice(0, cap).map(([x, d]) => card(x, d)).join('');
+    $('shop-more').hidden = list.length <= cap;
+  }
+  $('shop-q').oninput = $('shop-kind').oninput = () => { cap = 12; showShops() };
+  $('shop-more').onclick = () => { cap += 24; showShops() };
+  $('shop-all').onclick = () => { near = null; cap = 12; showShops() };
+
+  // ---- called when a dive spot opens ----
+  function panel(s, el) {
+    el.innerHTML = `<h3>Dive shops and charters nearby</h3><ul class="shops"></ul><p><a href="#shops">See everything near ${esc(s.name)}</a></p><h3>Diver reviews</h3><div class="spot-rev"></div>`;
+    el.querySelector('a[href="#shops"]').onclick = () => { near = s; cap = 12; $('shop-q').value = ''; $('shop-kind').value = ''; showShops() };
+    loaded.then(() => { const c = closest(s, 60).slice(0, 3); el.querySelector('.shops').innerHTML = c.length ? c.map(([x, d]) => card(x, d)).join('') : '<li>None listed within 60 miles.</li>' }).catch(() => {});
+    reviews(el.querySelector('.spot-rev'), 'spot:' + s.id);
+  }
+
+  function refresh() {
+    $('sign').textContent = api.me()?.name ? 'Sign out' : 'Sign in';
+    showTrips().then(showInbox);
+    if (api.me() && !api.me().name) { step('name'); if (!box.open) box.showModal() }
+  }
+  if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = !cfg.demo }
+  else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('sign').hidden = $('post-trip').hidden = true }
+  return { panel };
+};

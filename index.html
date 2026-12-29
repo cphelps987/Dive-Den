@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The Dive Den</title>
-<meta name="claude:search" content="A website for finding scuba and snorkel spots in Florida. Search or filter springs, wrecks and reefs on a nautical-style map, read depth and access notes for each, compare them on a depth chart, and tick off a packing list.">
+<meta name="claude:search" content="A website for finding scuba and snorkel spots in Florida. Search or filter springs, wrecks and reefs on a nautical-style map, read depth, access notes and a 5-day forecast for each, look up dive shops, post trips to a buddy board, write reviews, compare them on a depth chart, and tick off a packing list.">
 <meta name="description" content="Find scuba and snorkel spots across Florida: springs, wrecks and reefs, with depths, access notes and marine weather.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <body>
 <header>
   <a class="logo" href="#top"><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="#d3262b" d="M0 0h30v24H0z"/><path fill="#fff" d="M0 0h7l23 18.4V24h-7L0 5.6z"/></svg>The Dive Den</a>
-  <nav aria-label="Main"><a href="#depths">Depths</a><a href="#before">Before you go</a><a href="#pack">Pack</a></nav>
+  <nav aria-label="Main"><a href="#shops">Shops</a><a href="#friends">Dive friends</a><a href="#before">Before you go</a><a href="#pack">Pack</a></nav>
 </header>
 
 <main id="top">
@@ -23,7 +23,7 @@
     <form id="filters" role="search">
       <label class="search"><span class="sr">Search dive spots</span><input id="q" type="search" placeholder="Try Key Largo, spring or Oriskany" autocomplete="off"></label>
       <label><span class="sr">Region</span><select id="region">
-        <option value="">All of Florida</option><option value="panhandle">Panhandle</option><option value="springs">Springs country</option><option value="southeast">Southeast coast</option><option value="keys">Florida Keys</option></select></label>
+        <option value="">All of Florida</option><option value="panhandle">Panhandle</option><option value="springs">Springs country</option><option value="gulf">Gulf coast</option><option value="northeast">Northeast coast</option><option value="southeast">Southeast coast</option><option value="keys">Florida Keys</option></select></label>
       <label><span class="sr">Experience</span><select id="level">
         <option value="">Any experience</option><option value="snorkel">Snorkelers and beginners</option><option value="open">Open Water divers</option><option value="advanced">Advanced divers</option></select></label>
       <div class="types" role="group" aria-label="Type of dive" id="types"></div>
@@ -31,15 +31,49 @@
     <div class="app">
       <div id="map" role="region" aria-label="Map of Florida dive spots"></div>
       <div class="side" id="side">
-        <div id="list-view"><p id="count" role="status"></p><ul id="list"></ul></div>
+        <div id="list-view"><p id="count" role="status"></p><ul id="list"></ul><button id="more" type="button" hidden>Show more</button></div>
         <article id="detail" hidden tabindex="-1" aria-live="polite"></article>
       </div>
     </div>
-    <p class="fine">Positions are approximate and for planning only. Don’t navigate by them.</p>
+    <p class="fine"><span id="all-note">Featured spots come first, followed by more than 2,000 wrecks and reefs from Florida Fish and Wildlife’s public records.</span> Positions are approximate and for planning only. Don’t navigate by them.</p>
+  </section>
+
+  <section class="shopband" id="shops">
+    <h2>Dive shops, charters and tours</h2>
+    <div class="shopbar"><label><span class="sr">Search shops</span><input id="shop-q" type="search" placeholder="Search by name or town" autocomplete="off"></label>
+      <label><span class="sr">Kind of business</span><select id="shop-kind"><option value="">Shops and charters</option><option value="s">Dive shops</option><option value="c">Charters and tours</option></select></label></div>
+    <p><span id="shop-count" role="status">Loading dive shops…</span> <button id="shop-all" type="button" hidden>Show all of Florida</button></p>
+    <ul class="shops grid" id="shop-list"></ul>
+    <button id="shop-more" type="button" hidden>Show more places</button>
+  </section>
+
+  <section class="friends" id="friends">
+    <div>
+      <div class="head"><h2>Find dive friends</h2><button id="sign" type="button">Sign in</button></div>
+      <p>Join a trip, or post your own and let other divers message you here. Your email is never shown.</p>
+      <p class="demo" id="demo-note" hidden>Preview: these trips are samples, and anything you add disappears when you refresh.</p>
+      <ul id="board"><li>Loading trips…</li></ul>
+      <div id="inbox-box" hidden><h3>Your messages</h3><ul id="inbox"></ul></div>
+    </div>
+    <div>
+      <form id="plan">
+        <h3>Plan a trip</h3>
+        <label for="plan-spot">Dive spot</label><select id="plan-spot"></select>
+        <div class="pair"><div><label for="plan-date">Day</label><input id="plan-date" type="date"></div><div><label for="plan-time">Time</label><input id="plan-time" type="time" value="09:00"></div>
+        <div><label for="plan-level">Best for</label><select id="plan-level"><option value="snorkel">Beginners</option><option value="open">Open Water</option><option value="advanced">Advanced</option></select></div><div><label for="plan-spaces">Spaces</label><input id="plan-spaces" type="number" min="1" max="20" value="2"></div></div>
+        <label for="plan-note">Note (optional)</label><input id="plan-note" maxlength="200" placeholder="I have a spare tank and two seats">
+        <button type="button" id="post-trip">Post to the board</button>
+        <label for="plan-text">Or send it to someone you know</label><textarea id="plan-text" rows="6"></textarea>
+        <button type="submit" class="plain">Copy the invite</button>
+        <p id="plan-msg" role="status"></p>
+      </form>
+      <h3>Diving with someone new</h3>
+      <p>Meet in public first and tell a friend your plan. Check each other’s certification, start with an easy dive, and go over signals and gear before you get in. Either of you can call off the dive for any reason.</p>
+    </div>
   </section>
 
   <section class="depths" id="depths">
-    <h2>How deep does each one go?</h2>
+    <h2>How deep do the featured dives go?</h2>
     <p>Each line hangs from the surface to the bottom of the dive. The thick part is the range you’d dive, where we know it. Pick one to see it on the map.</p>
     <div class="scroll" tabindex="0" role="region" aria-label="Depth chart, scrolls sideways"><div id="chart"></div></div>
     <blockquote>From birth, man carries the weight of gravity on his shoulders. He is bolted to earth. But man has only to sink beneath the surface and he is free.<cite>Jacques Cousteau</cite></blockquote>
@@ -83,10 +117,22 @@
   </section>
 </main>
 
+<dialog id="account" aria-labelledby="account-title">
+  <button type="button" data-close aria-label="Close">×</button><h2 id="account-title">Join The Dive Den</h2>
+  <form id="step-email"><p>We’ll email you a sign-in link. There’s no password.</p><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" required><button type="submit">Continue</button></form>
+  <form id="step-name" hidden><label for="account-name">First name or nickname</label><input id="account-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers will see this name.</p><label class="check"><input id="account-adult" type="checkbox" required><span>I’m 18 or older</span></label><button type="submit">Finish</button></form>
+  <p id="account-msg" role="status"></p>
+</dialog>
+<dialog id="talk" aria-labelledby="talk-title">
+  <button type="button" data-close aria-label="Close">×</button><h2 id="talk-title">Messages</h2>
+  <ul id="talk-list"></ul>
+  <form id="talk-form"><label for="talk-text">Message</label><textarea id="talk-text" rows="3" maxlength="1000" required></textarea><button type="submit">Send</button><p id="talk-msg" role="status"></p></form>
+</dialog>
+
 <footer>
   <a class="logo" href="#top">The Dive Den</a>
   <p>Started in 2017 as a group project by Courtney Phelps and classmates. Rebuilt in 2026.</p>
-  <p>Coastline from Natural Earth. Each spot links to its source.</p>
+  <p>Reef records from Florida Fish and Wildlife. Coastline from Natural Earth. Weather from Open-Meteo. Each spot links to its source.</p>
 </footer>
 
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -94,6 +140,8 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/coast.js"></script>
 <script src="assets/js/sites.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/community.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

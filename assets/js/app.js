@@ -1,12 +1,16 @@
 (() => {
-  const SITES = window.SITES, $ = id => document.getElementById(id);
+  const FEATURED = window.SITES, $ = id => document.getElementById(id);
+  // Everything on the map: the featured spots, then Florida's public reef records once they load.
+  let SITES = FEATURED;
+  const byId = new Map(FEATURED.map(s => [s.id, s]));
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const TYPES = { spring: ['Springs', 'Spring'], wreck: ['Wrecks', 'Wreck'], reef: ['Reefs', 'Reef'], shore: ['Shore dives', 'Shore dive'] };
+  const TYPES = { spring: ['Springs', 'Spring'], wreck: ['Wrecks', 'Wreck'], reef: ['Reefs', 'Reef'], shore: ['Shore dives', 'Shore dive'], artificial: ['Artificial reefs', 'Artificial reef'] };
   const LEVELS = { snorkel: 'Snorkelers and beginners', open: 'Open Water', advanced: 'Advanced' };
   const ICONS = {
     spring: '<path d="M12 4c3.6 4.300 5.500 7 5.500 9.700a5.500 5.500 0 0 1-11 0C6.500 11 8.400 8.300 12 4z"/>',
     wreck: '<path d="M4 13h16l-2.500 5.500h-11zM11 5h2v7h-2zM14 7l4 5h-4z"/>',
     reef: '<path d="M11 20v-5L6 11V7h2v3l3 2.300V4h2v6l3-2V5h2v4l-5 3.600V20z"/>',
+    artificial: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 5.700L7.400 8.300 12 10.900l4.600-2.600zM6 10v5.300l5 2.800v-5.300zM18 10l-5 2.800v5.300l5-2.800z"/>',
     shore: '<path d="M3 9c3-3 6-3 9 0s6 3 9 0v3c-3 3-6 3-9 0s-6-3-9 0zM3 15c3-3 6-3 9 0s6 3 9 0v3c-3 3-6 3-9 0s-6-3-9 0z"/>'
   };
   const icon = t => `<svg class="ic ${t}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg>`;
@@ -28,36 +32,43 @@
 
   const cluster = L.markerClusterGroup({
     maxClusterRadius: 42, showCoverageOnHover: false, animate: !calm, spiderfyDistanceMultiplier: 1.4,
-    iconCreateFunction: c => L.divIcon({ className: 'bunch', html: `<b>${c.getChildCount()}</b>`, iconSize: [38, 38] })
+    iconCreateFunction: c => { const n = c.getChildCount(), w = n > 99 ? 48 : n > 9 ? 42 : 36; return L.divIcon({ className: 'bunch', html: `<b>${n}</b>`, iconSize: [w, w] }) }
   }).addTo(map);
   const pin = (s, on) => L.divIcon({ className: `pin ${s.type}${on ? ' on' : ''}`, html: icon(s.type), iconSize: [32, 32] });
   const marks = {};
-  SITES.forEach(s => {
+  const addMark = s => {
     marks[s.id] = L.marker([s.lat, s.lng], { icon: pin(s), title: s.name, alt: `${s.name}, ${TYPES[s.type][1]}` }).on('click', () => open(s.id));
-  });
+  };
+  SITES.forEach(addMark);
 
   // ---- filters and list ----
   const on = new Set(Object.keys(TYPES));
   $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('');
-  let shown = SITES, current = null;
-  const words = s => [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.about].join(' ').toLowerCase().replace(/’/g, "'");
+  let shown = SITES, current = null, limit = 60;
+  const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.about].join(' ').toLowerCase().replace(/’/g, "'");
 
   function fit() {
     const pts = shown.map(s => [s.lat, s.lng]);
     if (!pts.length || pts.length === SITES.length) map.fitBounds([[24.3, -87.7], [31, -79.8]], { padding: [8, 8] });
     else map.fitBounds(pts, { padding: [44, 44], maxZoom: 10 });
   }
+  function list() {
+    $('list').innerHTML = shown.slice(0, limit).map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span><em>${depth(s)}</em></a></li>`).join('');
+    $('more').hidden = shown.length <= limit;
+  }
+  $('more').onclick = () => { const at = limit; limit += 100; list(); $('list').children[at].querySelector('a').focus() };
   function filter(move = true) {
+    limit = 60;
     const q = $('q').value.trim().toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean), r = $('region').value, l = $('level').value;
     shown = SITES.filter(s => on.has(s.type) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
     cluster.clearLayers(); cluster.addLayers(shown.map(s => marks[s.id]));
-    $('count').textContent = shown.length ? `${shown.length} dive ${shown.length === 1 ? 'spot' : 'spots'}` : 'No spots match. Try fewer filters.';
-    $('list').innerHTML = shown.map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span><em>${depth(s)}</em></a></li>`).join('');
+    $('count').textContent = shown.length ? `${shown.length.toLocaleString('en-US')} dive ${shown.length === 1 ? 'spot' : 'spots'}` : 'No spots match. Try fewer filters.';
+    list();
     if (move) fit();
   }
   function close(focus) {
     if (current) { // put the chosen pin back in its group
-      const m = marks[current], s = SITES.find(x => x.id === current);
+      const m = marks[current], s = byId.get(current);
       m.remove(); m.setIcon(pin(s)); if (shown.includes(s)) cluster.addLayer(m);
     }
     const was = current; current = null;
@@ -67,57 +78,131 @@
 
   // ---- one dive spot ----
   function show(id) {
-    const s = SITES.find(x => x.id === id);
+    const s = byId.get(id);
     if (!s) return;
     close();
     current = id;
     if (!shown.includes(s)) { $('filters').reset(); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
-    const boat = s.type === 'wreck' || s.type === 'reef';
+    const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<button type="button" id="back">All dive spots</button>
-      <figure hidden></figure>
+      <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <p>${esc(s.about)}</p>
-      <p class="links"><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine forecast' : 'Weather'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p>`;
+      <section id="forecast"><h3>5-day forecast</h3><p>Loading the forecast…</p></section>
+      <div id="local"></div>
+      <p class="links"><a href="#friends" id="ask">Plan a trip here</a><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p>`;
     $('list-view').hidden = true; $('detail').hidden = false; $('side').scrollTop = 0;
     $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); fit() };
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
-    photo(s);
+    $('ask').onclick = () => { if (!FEATURED.includes(s) && ![...$('plan-spot').options].some(o => o.value === s.id)) $('plan-spot').add(new Option(`${s.name}, ${s.near}`, s.id)); $('plan-spot').value = s.id; $('plan-level').value = s.level; invite() };
+    photos(s); forecast(s); community.panel(s, $('local'));
   }
-  // Photo and credit come from Wikipedia. Without a connection the page simply has no photo.
-  async function photo(s) {
-    if (!s.wiki) return;
+  // Photos are stored with the site. Each one keeps its author, licence and link.
+  function photos(s) {
+    const pics = (window.PHOTOS || {})[s.id];
+    if (!pics) return;
+    const box = $('detail').querySelector('.photos');
+    box.innerHTML = pics.map(p => `<figure><img src="assets/photos/${p.file}" alt="${esc(p.alt)}" loading="lazy"><figcaption><a href="${esc(p.page)}">Photo: ${esc(p.by)}</a>, ${p.licurl ? `<a href="${esc(p.licurl)}">${esc(p.lic)}</a>` : esc(p.lic)}</figcaption></figure>`).join('');
+    box.hidden = false;
+    if (pics.length < 2) return;
+    const nav = $('detail').querySelector('.flip');
+    nav.hidden = false;
+    let at = 0;
+    const go = n => { at = (at + n + pics.length) % pics.length; box.scrollTo({ left: at * box.clientWidth, behavior: calm ? 'auto' : 'smooth' }) };
+    box.addEventListener('scroll', () => { at = Math.round(box.scrollLeft / box.clientWidth); nav.querySelector('span').textContent = `${at + 1} of ${pics.length}` });
+    nav.querySelector('span').textContent = `1 of ${pics.length}`;
+    const [back, next] = nav.querySelectorAll('button');
+    back.onclick = () => go(-1); next.onclick = () => go(1);
+  }
+
+  // ---- forecast (Open-Meteo, no key needed) ----
+  const SKY = [[0, 'Clear'], [1, 'Mostly clear'], [2, 'Partly cloudy'], [3, 'Cloudy'], [48, 'Fog'], [57, 'Drizzle'], [67, 'Rain'], [77, 'Snow'], [82, 'Showers'], [86, 'Snow showers'], [99, 'Thunderstorms']];
+  const sky = c => (SKY.find(([max]) => c <= max) || [0, ''])[1];
+  const from = d => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(d / 45) % 8];
+  const forecasts = {};
+  const getJSON = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json() };
+  function loadForecast(s) {
+    const saved = window.SAVED_FORECAST; // set only in previews that can't call out
+    if (saved) return saved[s.id] ? Promise.resolve(saved[s.id]) : Promise.reject(new Error('preview'));
+    const kept = forecasts[s.id];
+    if (kept && Date.now() - kept.at < 36e5) return kept.data;
+    const at = `latitude=${s.lat}&longitude=${s.lng}&timezone=America%2FNew_York&forecast_days=5`, sea = s.type !== 'spring';
+    const data = Promise.all([
+      getJSON(`https://api.open-meteo.com/v1/forecast?${at}&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant&temperature_unit=fahrenheit&wind_speed_unit=kn`),
+      sea ? getJSON(`https://marine-api.open-meteo.com/v1/marine?${at}&daily=wave_height_max&current=sea_surface_temperature`).catch(() => null) : null
+    ]).then(([air, water]) => ({
+      days: air.daily.time.map((t, i) => ({ date: t, sky: sky(air.daily.weather_code[i]), high: air.daily.temperature_2m_max[i], rain: air.daily.precipitation_probability_max[i], wind: air.daily.wind_speed_10m_max[i], dir: air.daily.wind_direction_10m_dominant[i], wave: s.type === 'shore' ? null : water?.daily?.wave_height_max?.[water.daily.time.indexOf(t)] ?? null })),
+      water: water?.current?.sea_surface_temperature ?? null
+    }));
+    forecasts[s.id] = { at: Date.now(), data };
+    data.catch(() => delete forecasts[s.id]);
+    return data;
+  }
+  const day = t => new Date(t + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const feet = m => (m * 3.281).toFixed(1);
+  async function forecast(s) {
+    const box = $('forecast'), draw = f => {
+      const waves = f.days.some(d => d.wave !== null);
+      box.innerHTML = `<h3>5-day forecast</h3>${f.water === null ? '' : `<p>Water at the surface: <b>${Math.round(f.water * 1.8 + 32)}°F</b></p>`}
+        <table><thead><tr><th>Day</th><th>High</th><th>Wind</th>${waves ? '<th>Waves</th>' : '<th>Rain</th>'}</tr></thead><tbody>${f.days.map(d => `<tr><th scope="row">${day(d.date)}<small>${d.sky}</small></th><td>${Math.round(d.high)}°F</td><td>${Math.round(d.wind)} kn ${from(d.dir)}</td><td>${waves ? (d.wave === null ? 'No data' : feet(d.wave) + ' ft') : Math.round(d.rain) + '%'}</td></tr>`).join('')}</tbody></table>
+        <p class="credit">Daily highs from <a href="https://open-meteo.com/">Open-Meteo</a>, units converted (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Less accurate close to shore, so check for warnings before you go.</p>`;
+    };
     try {
-      const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(s.wiki));
-      if (!r.ok) return;
-      const d = await r.json(), src = d.thumbnail?.source;
-      if (!src || current !== s.id) return;
-      const img = new Image(), fig = $('detail').querySelector('figure');
-      img.alt = s.name;
-      img.onload = () => { fig.hidden = false };
-      img.src = src;
-      const a = document.createElement('a');
-      a.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(s.wiki); a.textContent = 'Photo from Wikipedia';
-      const cap = document.createElement('figcaption'); cap.append(a);
-      fig.replaceChildren(img, cap);
-    } catch { /* offline */ }
+      const f = await loadForecast(s);
+      if (current !== s.id) return;
+      draw(f);
+      if (window.SAVED_FORECAST) box.querySelector('h3').insertAdjacentHTML('afterend', `<p class="demo">Preview: a real forecast saved ${esc(window.SAVED_FORECAST.when)}. The live site loads a fresh one.</p>`);
+    } catch {
+      if (current === s.id) box.innerHTML = `<h3>5-day forecast</h3><p>${window.DIVE_DEN.demo ? 'This preview can’t load a forecast for this spot. It works on the live site.' : 'We can’t load the forecast right now. Try again in a few minutes.'}</p>`;
+    }
   }
+
+  // ---- invite a friend ----
+  const two = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  let turn = 0;
+  const community = window.Community({ $, esc, byId, FEATURED, LEVELS });
+  async function invite() {
+    const s = byId.get($('plan-spot').value), date = $('plan-date').value, time = $('plan-time').value, n = ++turn;
+    const when = date ? ' on ' + new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+    const at = time ? ' at ' + new Date('2000-01-01T' + time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+    const text = extra => { $('plan-text').value = [`Want to dive ${s.name} with me${when}${at}?`, `It’s near ${s.near}. Depth: ${depth(s).toLowerCase()}. Best for: ${LEVELS[s.level]}.`, extra, $('plan-note').value.trim(), (window.DIVE_DEN.siteUrl || location.href.split('#')[0]) + '#' + s.id].filter(Boolean).join('\n') };
+    $('plan-msg').textContent = '';
+    text('');
+    try {
+      const d = (await loadForecast(s)).days.find(x => x.date === date);
+      if (n === turn && d) text(`Forecast: ${d.sky.toLowerCase()}, ${Math.round(d.high)}°F, wind up to ${Math.round(d.wind)} knots${d.wave === null ? '' : `, waves up to ${feet(d.wave)} ft`}.`);
+    } catch { /* the invite works without a forecast */ }
+  }
+  $('plan-spot').innerHTML = [...FEATURED].sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.id}">${esc(s.name)}, ${esc(s.near)}</option>`).join('');
+  $('plan-spot').value = 'blue-heron-bridge';
+  const soon = new Date(); soon.setDate(soon.getDate() + ((6 - soon.getDay() + 7) % 7 || 7));
+  $('plan-date').value = local(soon); $('plan-date').min = local(new Date());
+  $('plan').addEventListener('input', e => { if (e.target.id !== 'plan-text') invite() });
+  $('plan').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('plan-text').value;
+    try { await navigator.clipboard.writeText(text); $('plan-msg').textContent = 'Copied. Paste it into a text, email or group chat.' }
+    catch { $('plan-text').select(); $('plan-msg').textContent = 'Press Ctrl+C or ⌘C to copy the selected invite.' }
+  });
+
   function open(id) {
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   function route() {
     const id = location.hash.slice(1);
-    if (SITES.some(s => s.id === id)) {
+    if (byId.has(id)) {
       show(id);
       const app = document.querySelector('.app'), narrow = innerWidth <= 860, target = narrow ? $('side') : app, box = target.getBoundingClientRect();
       if (box.top < 0 || box.top > innerHeight * .5) target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: narrow ? 'center' : 'start' });
       $('detail').focus({ preventScroll: true });
-    } else if (current) close();
+    } else if (current && ['', 'top'].includes(id)) close();
   }
 
-  $('filters').addEventListener('submit', e => { e.preventDefault(); if (shown.length === 1) open(shown[0].id) });
-  ['q', 'region', 'level'].forEach(i => $(i).addEventListener('input', () => { close(); filter() }));
+  $('filters').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); close(); filter(); if (shown.length && $('q').value.trim()) open(shown[0].id) });
+  let typing;
+  ['q', 'region', 'level'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { close(); filter() }, i === 'q' ? 150 : 0) }));
   $('types').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const t = b.dataset.t; on.has(t) ? on.delete(t) : on.add(t);
@@ -125,7 +210,7 @@
   });
 
   // ---- depth chart ----
-  const deep = SITES.filter(s => s.max !== null).sort((a, b) => a.max - b.max || a.name.localeCompare(b.name)).reverse();
+  const deep = FEATURED.filter(s => s.max !== null).sort((a, b) => a.max - b.max || a.name.localeCompare(b.name)).reverse();
   function chart() {
     const wrap = $('chart').parentElement, step = Math.max(30, (wrap.clientWidth - 130) / deep.length), w = 130 + step * deep.length, k = 2, top = 14, h = top + 210 * k + 130;
     const y = d => top + d * k;
@@ -165,5 +250,22 @@
     send.disabled = false;
   });
 
-  gear(); filter(); addEventListener('hashchange', route); route();
+  // ---- Florida's public reef records ----
+  const AREA = { panhandle: 'Escambia,Santa Rosa,Okaloosa,Walton,Bay,Gulf,Franklin,Wakulla', gulf: 'Taylor,Dixie,Levy,Citrus,Hernando,Pasco,Pinellas,Hillsborough,Manatee,Sarasota,Charlotte,Lee,Collier', northeast: 'Nassau,Duval,St. Johns,Flagler,Volusia,Brevard', southeast: 'Indian River,St. Lucie,Martin,Palm Beach,Broward,Miami-Dade', keys: 'Monroe' };
+  const regionOf = c => Object.keys(AREA).find(k => AREA[k].split(',').includes(c));
+  getJSON('assets/data/reefs.json').then(rows => {
+    const extra = rows.map(([id, name, lat, lng, max, relief, kind, county, year, pieces, note]) => ({
+      id: 'fwc-' + id, name, lat, lng, max, min: relief ? max - relief : 0, type: kind === 'w' ? 'wreck' : 'artificial', region: regionOf(county), near: `${county} County`,
+      level: max > 60 ? 'advanced' : 'open',
+      about: `${kind === 'w' ? 'A vessel or barge placed as a reef' : 'Reef material placed on the seabed'}${year ? ` in ${year}` : ''}${pieces > 1 ? `, with ${pieces - 1} more ${pieces === 2 ? 'drop' : 'drops'} close by` : ''}. State record: ${note}`,
+      src: 'https://myfwc.com/fishing/saltwater/artificial-reefs/'
+    }));
+    extra.forEach(s => { byId.set(s.id, s); addMark(s) });
+    SITES = FEATURED.concat(extra);
+    const open = current;
+    filter(!open);
+    if (open) { cluster.removeLayer(marks[open]); marks[open].addTo(map) } else route();
+  }).catch(() => { $('all-note').textContent = 'Only our featured spots loaded. Refresh to try the full list again.' });
+
+  gear(); filter(); invite(); addEventListener('hashchange', route); route();
 })();
