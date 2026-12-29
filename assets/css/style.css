@@ -74,7 +74,7 @@ th,td{text-align:right;padding:8px 0 8px 8px;border-bottom:1px solid var(--line)
 thead th{color:var(--soft);font-size:14px}th:first-child{text-align:left;padding-left:0}tbody th{font-weight:600;white-space:normal}th small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 #forecast .credit{font-size:14px;color:var(--soft)}
 
-.friends{padding-block:clamp(40px,6vw,76px);background:var(--shoal);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px clamp(28px,5vw,72px);align-items:start}
+.friends{padding-block:clamp(40px,6vw,76px);background:var(--shoal);}
 form label{display:block;font-weight:600;margin:14px 0 5px}
 #plan input,#plan select,textarea,dialog input:not([type=checkbox]),.shopbar input,.shopbar select{width:100%;min-height:48px;border:1px solid #7ba3aa;border-radius:6px;background:#fff;padding:0 14px}
 textarea{font:inherit;color:inherit;padding:12px 14px!important;resize:vertical;display:block}
@@ -85,12 +85,12 @@ textarea{font:inherit;color:inherit;padding:12px 14px!important;resize:vertical;
 .plain,#sign,#shop-more{min-height:48px;padding:0 20px;border:1px solid var(--deep);border-radius:6px;background:none;font-weight:600}.plain{margin-top:10px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .demo{background:#fff;padding:8px 12px;font-size:15px;border-radius:4px}#detail .demo{background:#e9f5f6}
-#board,#inbox{list-style:none;padding:0;margin:20px 0 32px}#board li{background:#fff;padding:18px 20px;margin-bottom:12px;border-radius:6px}#board p{margin-top:4px}
+#board,#inbox{list-style:none;padding:0;margin:28px 0 48px}#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}#board li{background:#fff;padding:28px;border-radius:6px;display:flex;flex-direction:column}#board p{margin-top:12px}#board .acts{margin-top:auto;padding-top:24px}
+.planrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px clamp(32px,6vw,88px);align-items:start}.safe{padding-top:32px}.safe p{margin-top:12px}
 .when{font-weight:600}.acts{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin-top:12px!important}
 .acts button:not(.go),.reviews button,#shop-all{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 #inbox button{width:100%;text-align:left;background:#fff;border:0;border-radius:6px;padding:12px 18px;margin-bottom:8px}#inbox span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
-#plan{background:#fff;padding:22px 24px 24px;border-radius:6px;margin-bottom:32px}
-
+#plan{background:#fff;padding:clamp(24px,3vw,40px);border-radius:6px}#plan label{margin:22px 0 8px}#plan .pair{gap:0 24px}#plan #post-trip{margin:32px 0 20px}#plan .plain{margin-top:16px}#plan-text{min-height:210px}.friends .demo{margin-top:16px;width:fit-content}
 .shopband{padding-block:clamp(40px,6vw,72px)}
 .shopbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:18px}
 .shops{list-style:none;padding:0;margin:12px 0 0}.shops.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;align-items:start}
@@ -140,14 +140,14 @@ footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-s
 
 @media(max-width:860px){
   .app{grid-template-columns:minmax(0,1fr);height:auto}#map{height:min(52vh,420px)}
-  .shops.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.friends{grid-template-columns:minmax(0,1fr)}
+  .shops.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.planrow{grid-template-columns:minmax(0,1fr)}.safe{padding-top:0}
   .side{border-left:0;border-top:1px solid var(--deep);max-height:460px}
   #detail{padding-bottom:20px}
 }
 @media(max-width:640px){
   header{flex-wrap:wrap;gap:0;padding-block:10px 2px}nav{width:100%;margin-left:-10px;overflow-x:auto}nav a{padding-inline:9px;font-size:16px}
   #filters{grid-template-columns:repeat(2,minmax(0,1fr))}.search{grid-column:1/-1}
-  .friends,.before,.news,.caves{grid-template-columns:minmax(0,1fr)}.flagcard{max-width:150px}
+  .before,.news,.caves{grid-template-columns:minmax(0,1fr)}.flagcard{max-width:150px}
   .before dl{grid-template-columns:minmax(0,1fr);gap:14px}
   #gear{columns:1}.shops.grid,.shopbar{grid-template-columns:minmax(0,1fr)}
 }
