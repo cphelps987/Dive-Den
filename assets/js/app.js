@@ -508,29 +508,12 @@
     if (wants) openPlan(id === 'plan-hunting');
     if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
-  // ---- the back arrow: returns to the last place on a different page ----
-  const NAMES = { shops: 'Shops', friends: 'Dive friends', hunt: 'Hunting', prep: 'Trip prep', log: 'My log' };
-  const pageOf = id => PAGES[id] || 'map';
-  let past = [];
-  function trail(id) {
-    if (id === 'plan' || id === 'plan-hunting') id = 'friends';
-    if (past.length > 1 && past[past.length - 2] === id) past.pop();
-    else if (past[past.length - 1] !== id) past.push(id);
-    const last = past.findLast(p => pageOf(p) !== page), to = last !== undefined ? last : null;
-    // The menu already leads to the map, so only a dive spot or another page earns a back button.
-    const plain = to === null || pageOf(to) === 'map' && !byId.has(to);
-    $('backbar').hidden = plain;
-    if (plain) return;
-    $('go-back').querySelector('span').textContent = 'Back to ' + (byId.get(to)?.name || NAMES[pageOf(to)]);
-    $('go-back').onclick = () => { past = past.slice(0, past.lastIndexOf(to) + 1); if (!past.length) past = [to]; location.hash = to || 'top' };
-  }
   function route() {
     let id = location.hash.slice(1);
     const away = page && page !== 'map';
     if (away && current && ['', 'top'].includes(id)) { id = current; history.replaceState(null, '', '#' + id) } // back on the map: their spot is still open
     const held = away && current === id;
     goPage(id);
-    trail(id);
     if (byId.has(id)) {
       show(id);
       // The details open under the map, so bring them up while leaving the chosen pin in view
