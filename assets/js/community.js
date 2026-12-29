@@ -52,9 +52,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
     let me = null, n = 0;
     const id = () => 'demo-' + ++n, sample = (host, name, spot, inDays, time, level, spaces, note) => ({ id: id(), host, person: { name }, spot, day: ahead(inDays), time, level, spaces, note });
     let trips = [
-      sample('s1', 'Sample diver Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.'),
-      sample('s2', 'Sample diver Ana', 'ginnie-springs', 4, '10:00', 'open', 2, 'Two or three relaxed dives, then lunch by the river.'),
-      sample('s3', 'Sample diver Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.')];
+      sample('s1', 'Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.'),
+      sample('s2', 'Ana', 'ginnie-springs', 4, '10:00', 'open', 2, 'Two or three relaxed dives, then lunch by the river.'),
+      sample('s3', 'Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.')];
     const msgs = [], reviews = [];
     return {
       ready: Promise.resolve(), me: () => me,
@@ -116,9 +116,10 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
       const s = byId.get(t.spot), own = t.host === mine;
       return `<li data-id="${esc(t.id)}"><p class="when">${longDay(t.day)}<span>${clock(t.time)}</span></p>
         <div><h3><a href="#${esc(t.spot)}">${esc(s ? s.name : 'Dive spot')}</a></h3>
+        <p class="host">With <b>${own ? 'you' : esc(t.person?.name || 'a diver')}</b></p>
         ${t.note ? `<p>${esc(t.note)}</p>` : ''}
-        <p class="meta">${esc(t.person?.name || 'A diver')} has ${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}. Best for: ${LEVELS[t.level]}.</p></div>
-        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message">Message ${esc((t.person?.name || 'diver').split(' ').pop())}</button><button type="button" data-do="report">Report</button>`}</p></li>`;
+        <p class="meta">${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}. Best for: ${LEVELS[t.level]}.</p></div>
+        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message" aria-label="Message ${esc(t.person?.name || 'this diver')} about ${esc(s ? s.name : 'this trip')}">Message</button><button type="button" data-do="report">Report</button>`}</p></li>`;
     }).join('') : '<li>No trips yet. Post the first one.</li>';
   }
   board.onclick = e => {

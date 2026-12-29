@@ -189,4 +189,4 @@ a[href^="tel:"]{white-space:nowrap}
 #areas li{display:grid;grid-row:span 2;grid-template-rows:subgrid}#areas ul{row-gap:0}#areas button{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-content:start;align-items:start;height:auto;margin-bottom:16px}
 #board li[data-id],.towns>li{align-items:baseline}#board .acts{align-self:start}
 @media(max-width:640px){#areas button{margin-bottom:10px}}
-#board .go{min-width:148px}
+#board .go{background:var(--teal)}#board .go:hover{background:var(--deep)}#board .host b{font-weight:600}
