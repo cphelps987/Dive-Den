@@ -1,4 +1,5 @@
-// Wildlife photographed at or near each spot, from iNaturalist. Openly licensed; resized.
+// Photos of each spot ("here") from Wikimedia Commons, and wildlife seen at or near it from iNaturalist.
+// Public domain or openly licensed; resized. Keep the credit with each photo.
 window.PHOTOS = {
  "blue-heron-bridge": [
   {
@@ -190,6 +191,101 @@ window.PHOTOS = {
    "alt": "Florida gar",
    "page": "https://www.inaturalist.org/photos/152103305",
    "by": "Ryan Donnelly",
+   "lic": "CC BY",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "oriskany": [
+  {
+   "file": "oriskany-1.jpg",
+   "alt": "The Oriskany going down in 2006",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:USS_Oriskany_sinking.jpg",
+   "by": "U.S. Navy photo",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "oriskany-2.jpg",
+   "alt": "Seconds before the Oriskany sank",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Oriskany_seconds_to_sink.jpg",
+   "by": "U.S. Navy photo by Jeffrey P. Kraus",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "massachusetts": [
+  {
+   "file": "massachusetts-0.jpg",
+   "alt": "Part of the wreck above the water",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:USS_Massachusetts,_BB-2,_wreck.jpg",
+   "by": "Flowerchild48",
+   "lic": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ ],
+ "vortex-spring": [
+  {
+   "file": "vortex-spring-0.jpg",
+   "alt": "The spring basin and dive platform",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Vortex_Spring.jpg",
+   "by": "Paul Clark",
+   "lic": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0"
+  }
+ ],
+ "madison-blue": [
+  {
+   "file": "madison-blue-0.jpg",
+   "alt": "The park entrance",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Madison_Blue_Spring_State_Park_entrance.JPG",
+   "by": "Michael Rivera",
+   "lic": "CC BY-SA 3.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
+  }
+ ],
+ "peacock-springs": [
+  {
+   "file": "peacock-springs-2.jpg",
+   "alt": "One of the springs in the park",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Peacock_Springs_SP_spring_II_pano01.jpg",
+   "by": "Ebyabe",
+   "lic": "CC BY-SA 2.5",
+   "licurl": "https://creativecommons.org/licenses/by-sa/2.5"
+  }
+ ],
+ "troy-spring": [
+  {
+   "file": "troy-spring-0.jpg",
+   "alt": "Steps down to the spring",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:FlTroySpring.jpg",
+   "by": "State of Florida, photo by T. Scott",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "alligator-reef": [
+  {
+   "file": "58062688.jpg",
+   "alt": "Great barracuda",
+   "page": "https://www.inaturalist.org/photos/58062688",
+   "by": "Ashwin Srinivasan",
+   "lic": "CC BY",
+   "licurl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ ],
+ "alexander-springs": [
+  {
+   "file": "148803836.jpg",
+   "alt": "Bluegill",
+   "page": "https://www.inaturalist.org/photos/148803836",
+   "by": "Lexi Amico",
    "lic": "CC BY",
    "licurl": "https://creativecommons.org/licenses/by/4.0/"
   }

@@ -52,9 +52,23 @@
     if (!pts.length || pts.length === SITES.length) map.fitBounds([[24.3, -87.7], [31, -79.8]], { padding: [8, 8] });
     else map.fitBounds(pts, { padding: [44, 44], maxZoom: 10 });
   }
+  // The list only has the spots you can see on the map right now
+  let here = SITES;
+  function look() {
+    if (!map.getSize().x || onlyTrip) return;
+    const box = map.getBounds(), now = shown.filter(s => box.contains([s.lat, s.lng]));
+    if (now.length === here.length && now.every((s, i) => s === here[i])) return;
+    here = now; limit = 60; count(); list(); if (!current) $('side').scrollTop = 0;
+  }
+  function count() {
+    const n = here.length, part = n < shown.length, spots = `${n.toLocaleString('en-US')} ${part ? '' : 'dive '}${n === 1 ? 'spot' : 'spots'}`;
+    $('count').textContent = !shown.length ? 'No spots match. Try fewer filters.' : !n ? 'No spots here. Move the map or zoom out.' : part ? `${spots} on this part of the map` : spots;
+    $('all-spots').hidden = !part;
+  }
+  map.on('moveend', look);
   function list() {
-    $('list').innerHTML = shown.slice(0, limit).map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span><em>${depth(s)}</em></a></li>`).join('');
-    $('more').hidden = shown.length <= limit; markList();
+    $('list').innerHTML = here.slice(0, limit).map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span><em>${depth(s)}</em></a></li>`).join('');
+    $('more').hidden = here.length <= limit; markList();
   }
   $('more').onclick = () => { const at = limit; limit += 100; list(); $('list').children[at].querySelector('a').focus() };
   const NOTAKE = ['christ-statue', 'molasses-reef', 'alligator-reef', 'sombrero-reef', 'looe-key', 'sand-key']; // sanctuary preservation areas
@@ -63,10 +77,8 @@
     const q = $('q').value.trim().toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean), r = $('region').value, l = $('level').value;
     shown = SITES.filter(s => on.has(s.type) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
     cluster.clearLayers(); cluster.addLayers(shown.filter(s => s.id !== current).map(s => marks[s.id]));
-    $('count').textContent = shown.length ? `${shown.length.toLocaleString('en-US')} dive ${shown.length === 1 ? 'spot' : 'spots'}` : 'No spots match. Try fewer filters.';
-    onlyTrip = false; $('all-spots').hidden = true;
-    list();
-    if (move) fit();
+    onlyTrip = false; here = shown; count(); list();
+    if (move) fit(); else look();
   }
   $('all-spots').onclick = () => filter();
   function close(focus) {
@@ -259,7 +271,7 @@
     if (b.id === 'trip-map') {
       const spots = real();
       shown = spots; onlyTrip = true; cluster.clearLayers(); cluster.addLayers(spots.filter(x => x.id !== current).map(x => marks[x.id]));
-      $('count').textContent = `${spots.length} ${spots.length === 1 ? 'spot' : 'spots'} in your trip`; $('all-spots').hidden = false; list();
+      $('count').textContent = `${spots.length} ${spots.length === 1 ? 'spot' : 'spots'} in your trip`; $('all-spots').hidden = false; here = spots; list();
       map.fitBounds(spots.map(x => [x.lat, x.lng]), { padding: [44, 44], maxZoom: 12 });
       document.querySelector('.app').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     }

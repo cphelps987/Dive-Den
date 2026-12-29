@@ -245,3 +245,4 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 .choose ul{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow-y:auto}.trip-days .choose li{display:block;border:0;padding:0;margin:0}.choose li button{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 8px;border:0;border-radius:6px;background:none;text-align:left;line-height:1.35;cursor:pointer}.choose li button:hover{background:var(--shoal)}.choose b,.choose small{display:block}.choose b{font-weight:600}.choose small{font-size:15px}.choose li p{padding:8px}
 #take-any{min-height:48px;padding:0 22px;margin-bottom:16px;border:0;border-radius:6px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer}#take-any:hover{background:var(--deep)}
 .trip-days .choose .harder{font-weight:600;padding:14px 8px 6px;margin-top:8px;border-top:1px solid var(--line)}.choose .harder:first-child{border:0;margin:0}
+#all-spots{margin-top:14px}
