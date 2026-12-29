@@ -206,7 +206,9 @@
       if (next === 'map') { map.invalidateSize({ animate: false }); chart(); if (!mapSeen) fit(); mapSeen = true }
       if (!first && !byId.has(id)) { const h = document.querySelector(`[data-view="${next}"] h1`); h.tabIndex = -1; h.focus({ preventScroll: true }) }
     }
-    if (moved && ['plan', 'pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
+    $('planbox').open && id !== 'plan' && $('planbox').close();
+    if (id === 'plan' && !$('planbox').open) $('planbox').showModal();
+    if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   function route() {
     const id = location.hash.slice(1);
@@ -273,6 +275,8 @@
     }).join('');
     $('notake').innerHTML = NOTAKE.map(i => `<a href="#${i}">${esc(byId.get(i).name)}</a>`).join(', ');
   }
+  $('plan-open').onclick = () => { $('board-msg').textContent = ''; location.hash = 'plan' };
+  $('planbox').addEventListener('close', () => { if (location.hash === '#plan') history.replaceState(null, '', '#friends') });
   $('hunt').addEventListener('click', e => {
     const b = e.target.closest('[data-trip]'); if (!b) return;
     $('plan-note').value = b.dataset.trip; $('plan-note').dispatchEvent(new Event('input', { bubbles: true })); location.hash = 'plan';

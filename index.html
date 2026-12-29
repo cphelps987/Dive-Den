@@ -49,32 +49,24 @@
     <h1>Dive shops, charters and tours</h1>
     <div class="shopbar"><label><span class="sr">Search shops</span><input id="shop-q" type="search" placeholder="Search by name or town" autocomplete="off"></label>
       <label><span class="sr">Kind of business</span><select id="shop-kind"><option value="">Shops and charters</option><option value="s">Dive shops</option><option value="c">Charters and tours</option></select></label></div>
-    <p><span id="shop-count" role="status">Loading dive shops…</span> <button id="shop-all" type="button" hidden>Show all of Florida</button></p>
-    <ul class="shops grid" id="shop-list"></ul>
+    <div id="areas"><h2>Where are you diving?</h2><ul></ul></div>
+    <div class="bar" id="shop-bar" hidden><h2 id="shop-title" tabindex="-1"></h2><button id="shop-all" type="button" class="plain">All areas</button></div>
+    <p id="shop-count" role="status">Loading dive shops…</p>
+    <ul class="shops" id="shop-list"></ul>
     <button id="shop-more" type="button" hidden>Show more places</button>
+    <p class="fine">Listings come from the Overture Maps Foundation. Call ahead to check hours and trips.</p>
   </section>
 
   <section class="friends" id="friends" data-view="friends">
-      <div class="head"><h1>Find dive friends</h1><button id="sign" type="button">Sign in</button></div>
-      <p>Join a trip, or post your own and let other divers message you here. Your email is never shown.</p>
-      <p class="demo" id="demo-note" hidden>Preview: these trips are samples, and anything you add disappears when you refresh.</p>
-      <ul id="board"><li>Loading trips…</li></ul>
-      <div id="inbox-box" hidden><h3>Your messages</h3><ul id="inbox"></ul></div>
-    <div class="planrow">
-      <form id="plan">
-        <h3>Plan a trip</h3>
-        <label for="plan-spot">Dive spot</label><select id="plan-spot"></select>
-        <div class="pair"><div><label for="plan-date">Day</label><input id="plan-date" type="date"></div><div><label for="plan-time">Time</label><input id="plan-time" type="time" value="09:00"></div>
-        <div><label for="plan-level">Best for</label><select id="plan-level"><option value="snorkel">Beginners</option><option value="open">Open Water</option><option value="advanced">Advanced</option></select></div><div><label for="plan-spaces">Spaces</label><input id="plan-spaces" type="number" min="1" max="20" value="2"></div></div>
-        <label for="plan-note">Note (optional)</label><input id="plan-note" maxlength="200" placeholder="I have a spare tank and two seats">
-        <button type="button" id="post-trip">Post to the board</button>
-        <label for="plan-text">Or send it to someone you know</label><textarea id="plan-text" rows="6"></textarea>
-        <button type="submit" class="plain">Copy the invite</button>
-        <p id="plan-msg" role="status"></p>
-      </form>
-      <div class="safe"><h3>Diving with someone new</h3>
+    <div class="head"><h1>Find dive friends</h1><button id="sign" type="button">Sign in</button></div>
+    <p>Join a trip, or post your own and let other divers message you.</p>
+    <p class="fine" id="demo-note" hidden>Preview: these trips are samples, and anything you add disappears when you refresh.</p>
+    <div class="bar"><h2>Upcoming trips</h2><button type="button" class="go" id="plan-open">Plan a trip</button></div>
+    <p id="board-msg" role="status"></p>
+    <ul id="board"><li>Loading trips…</li></ul>
+    <div id="inbox-box" hidden><h2>Your messages</h2><ul id="inbox"></ul></div>
+    <div class="safe"><h2>Diving with someone new</h2>
       <p>Meet in public first and tell a friend your plan. Check each other’s certification, start with an easy dive, and go over signals and gear before you get in. Either of you can call off the dive for any reason.</p></div>
-    </div>
   </section>
 
   <section class="hunt" id="hunt" data-view="hunt">
@@ -148,6 +140,21 @@
   </section>
 </main>
 
+<dialog id="planbox" aria-labelledby="plan-title">
+  <button type="button" data-close aria-label="Close">×</button><h2 id="plan-title">Plan a trip</h2>
+  <form id="plan">
+        <label for="plan-spot">Dive spot</label><select id="plan-spot"></select>
+        <div class="pair"><div><label for="plan-date">Day</label><input id="plan-date" type="date"></div><div><label for="plan-time">Time</label><input id="plan-time" type="time" value="09:00"></div>
+        <div><label for="plan-level">Best for</label><select id="plan-level"><option value="snorkel">Beginners</option><option value="open">Open Water</option><option value="advanced">Advanced</option></select></div><div><label for="plan-spaces">Spaces</label><input id="plan-spaces" type="number" min="1" max="20" value="2"></div></div>
+        <label for="plan-note">Note (optional)</label><input id="plan-note" maxlength="200" placeholder="I have a spare tank and two seats">
+        <button type="button" id="post-trip">Post to the board</button>
+        <p id="post-note">Other divers see your first name, never your email.</p>
+        <details id="invite"><summary>Send it to someone you know</summary>
+        <label for="plan-text">Your invite</label><textarea id="plan-text" rows="6"></textarea>
+        <button type="submit" class="plain">Copy the invite</button></details>
+        <p id="plan-msg" role="status"></p>
+  </form>
+</dialog>
 <dialog id="account" aria-labelledby="account-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="account-title">Join The Dive Den</h2>
   <form id="step-email"><p>We’ll email you a sign-in link. There’s no password.</p><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" required><button type="submit">Continue</button></form>
