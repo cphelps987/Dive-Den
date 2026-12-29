@@ -196,6 +196,7 @@
       if (!days.flat().length) { msg.textContent = 'Add at least one dive first.'; $('own-0-0').focus(); return }
       trip.days = days; trip.pool = [trip.base, ...tripPool(trip.base, trip.level, 40)];
     }
+    trip.first = trip.days.map(d => [...d]); // so a swapped dive can go back to the original
     trip.planned = true; trip.dated = true;
     drawTrip(); forecast(byId.get(current)); toTop();
   }
@@ -233,7 +234,7 @@
       const gap = Math.max(...k.flatMap(a => k.map(b => miles(a.lat, a.lng, b.lat, b.lng))));
       return gap ? `${gap < .1 ? 'Under 0.1' : gap < 10 ? gap.toFixed(1) : Math.round(gap)} miles apart` : 'Same spot twice';
     };
-    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}<button type="button" data-swap="${i},${j}" aria-expanded="false" aria-label="Swap ${esc(x.name)} for another spot">Swap</button></li>`;
+    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}<button type="button" data-swap="${i},${j}" aria-expanded="false" aria-label="Swap ${esc(x.name)} for another spot">Swap</button>${trip.first[i][j] !== x ? `<div class="back"><button type="button" class="undo" data-undo="${i},${j}">Back to ${esc(trip.first[i][j].name)}</button></div>` : ''}</li>`;
     box.innerHTML = `<p>${us ? `Our picks for ${n > 1 ? n + ' days' : 'one day'} near ${esc(trip.base.name)}` : 'The dives you chose'}. Press Swap to choose a different one.</p><ol class="trip-days">${trip.days.map((d, i) => `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
         ${d.length ? `<ul class="spots">${d.map((x, j) => dive(x, i, j)).join('')}</ul>` : '<p>No dives this day</p>'}<p class="gap">${apart(d)}</p></li>`).join('')}</ol>
       <div class="trip-acts"><button type="button" class="go" id="trip-share">Find dive friends for this trip</button>${real().length ? '<button type="button" id="trip-map">See these on the map</button>' : ''}<button type="button" id="trip-edit">Change my trip</button></div>
@@ -262,6 +263,10 @@
       b.setAttribute('aria-expanded', 'true'); b.textContent = 'Close';
       b.closest('li').insertAdjacentHTML('beforeend', `<div class="choose"><button type="button" id="take-any">Surprise me</button><label for="swap-find">Choose another dive</label><input id="swap-find" maxlength="60" autocomplete="off" placeholder="Search, or type your own"><ul></ul></div>`);
       choices(b.dataset.swap); $('swap-find').focus({ preventScroll: true });
+    }
+    if (b.dataset.undo) {
+      const [i, j] = b.dataset.undo.split(',').map(Number);
+      trip.days[i][j] = trip.first[i][j]; drawTrip(); $('days').querySelector(`[data-swap="${i},${j}"]`).focus();
     }
     if (b.dataset.take || b.id === 'take-own' || b.id === 'take-any') {
       const at = $('days').querySelector('[data-swap][aria-expanded=true]').dataset.swap, [i, j] = at.split(',').map(Number);
