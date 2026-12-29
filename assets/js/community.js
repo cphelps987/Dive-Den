@@ -9,7 +9,7 @@ document.addEventListener('click', e => {
 
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
-window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
+window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText }) => {
   const cfg = window.DIVE_DEN;
   const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return local(d) };
@@ -50,11 +50,11 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
   }
   function demo() {
     let me = null, n = 0;
-    const id = () => 'demo-' + ++n, sample = (host, name, spot, inDays, time, level, spaces, note) => ({ id: id(), host, person: { name }, spot, day: ahead(inDays), time, level, spaces, note });
+    const id = () => 'demo-' + ++n, sample = (host, name, spot, inDays, time, level, spaces, note, cost = null, cost_for = null) => ({ id: id(), host, person: { name }, spot, day: ahead(inDays), time, level, spaces, note, cost, cost_for });
     let trips = [
-      sample('s1', 'Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.'),
+      sample('s1', 'Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.', 0),
       sample('s2', 'Ana', 'ginnie-springs', 4, '10:00', 'open', 2, 'Two or three relaxed dives, then lunch by the river.'),
-      sample('s3', 'Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.')];
+      sample('s3', 'Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.', 45, 'gas')];
     const msgs = [], reviews = [];
     return {
       ready: Promise.resolve(), me: () => me,
@@ -114,6 +114,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
     talk: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
     pin: '<path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     phone: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z"/>',
+    money: '<circle cx="12" cy="12" r="9.5"/><path d="M15 9.2C14.5 8 13.4 7.600 12 7.600c-1.700 0-3 .8-3 2.200 0 3 6 1.500 6 4.500 0 1.400-1.300 2.200-3 2.200-1.500 0-2.600-.5-3.100-1.700M12 5.800v12.400"/>',
     flag: '<path d="M5 21V4M5 4h13l-3 4.5 3 4.5H5"/>',
     web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'
   };
@@ -131,7 +132,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
         <div><h3>${s ? icon(s.type) : ''}<a href="#${esc(t.spot)}">${esc(s ? s.name : 'Dive spot')}</a></h3>
         <p class="host">${line('person')}<span>With <b>${own ? 'you' : esc(t.person?.name || 'a diver')}</b></span></p>
         ${t.note ? `<p>${esc(t.note)}</p>` : ''}
-        <p class="meta"><span>${line('people')}${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}</span><span>${line('card')}Best for: ${LEVELS[t.level]}</span></p></div>
+        <p class="meta"><span>${line('people')}${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}</span><span>${line('card')}Best for: ${LEVELS[t.level]}</span>${t.cost == null ? '' : `<span class="cost">${line('money')}${esc(costText(t))}</span>`}</p></div>
         <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message" aria-label="Message ${esc(t.person?.name || 'this diver')} about ${esc(s ? s.name : 'this trip')}">${line('talk')}Message</button><button type="button" data-do="report" class="report flag" title="Report this trip" aria-label="Report this trip">${line('flag')}</button>`}</p></li>`;
     }).join('') : '<li>No trips yet. Post the first one.</li>';
   }
@@ -186,9 +187,10 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
   $('post-trip').onclick = () => needMe(async () => {
     const b = $('post-trip'), msg = $('plan-msg');
     if (!$('plan-date').value || !$('plan-time').value) { msg.textContent = 'Choose a day and a time first.'; return }
+    if (!$('plan-cost').checkValidity()) { msg.textContent = 'Enter the share in whole dollars, up to 2,000, or leave it blank.'; return }
     b.disabled = true;
     try {
-      await api.post({ spot: $('plan-spot').value, day: $('plan-date').value, time: $('plan-time').value, level: $('plan-level').value, spaces: +$('plan-spaces').value, note: tripNote() });
+      await api.post({ spot: $('plan-spot').value, day: $('plan-date').value, time: $('plan-time').value, level: $('plan-level').value, spaces: +$('plan-spaces').value, note: tripNote(), ...tripCost() });
       $('planbox').close(); $('board-msg').textContent = 'Your trip is on the board.'; showTrips();
     } catch (e) { msg.textContent = oops(e) }
     b.disabled = false;

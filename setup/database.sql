@@ -16,6 +16,8 @@ create table trips (
   time text not null check (time ~ '^\d\d:\d\d$'),
   level text not null check (level in ('snorkel', 'open', 'advanced')),
   spaces int not null check (spaces between 1 and 20),
+  cost int check (cost between 0 and 2000), -- suggested dollars per person, blank if not given
+  cost_for text check (cost_for in ('gas', 'rental', 'charter', 'other')),
   note text not null default '' check (char_length(note) <= 300),
   hidden boolean not null default false,
   created_at timestamptz not null default now()

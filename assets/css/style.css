@@ -199,3 +199,4 @@ a[href^="tel:"]{white-space:nowrap}
 button.flag{min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft)}button.flag:hover{color:var(--deep)}/* Report sits in the bottom right corner of each card */
 #board .acts{align-self:stretch;justify-content:space-between}#board .report{margin-bottom:-11px}.reviews .report{display:flex;align-items:center;margin-left:auto}#board .flag,.reviews .flag{margin-right:-12px}
 @media(max-width:640px){#board .report{margin-bottom:0;margin-left:auto}}
+#cost-note{font-size:15px;color:var(--soft);margin:8px 0 0}#board .meta .cost{flex-basis:100%;color:var(--deep);font-weight:600}

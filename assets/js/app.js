@@ -163,12 +163,12 @@
   // ---- invite a friend ----
   const two = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   let turn = 0;
-  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon });
+  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText });
   async function invite() {
     const s = byId.get($('plan-spot').value), date = $('plan-date').value, time = $('plan-time').value, n = ++turn;
     const when = date ? ' on ' + new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
     const at = time ? ' at ' + new Date('2000-01-01T' + time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
-    const text = extra => { $('plan-text').value = [`Want to dive ${s.name} with me${when}${at}?`, `It’s near ${s.near}. Depth: ${depth(s).toLowerCase()}. Best for: ${LEVELS[s.level]}.`, extra, tripNote(), (window.DIVE_DEN.siteUrl || location.href.split('#')[0]) + '#' + s.id].filter(Boolean).join('\n') };
+    const text = extra => { $('plan-text').value = [`Want to dive ${s.name} with me${when}${at}?`, `It’s near ${s.near}. Depth: ${depth(s).toLowerCase()}. Best for: ${LEVELS[s.level]}.`, extra, costText(tripCost()) && costText(tripCost()) + '.', tripNote(), (window.DIVE_DEN.siteUrl || location.href.split('#')[0]) + '#' + s.id].filter(Boolean).join('\n') };
     $('plan-msg').textContent = '';
     text('');
     try {
@@ -178,6 +178,10 @@
   }
   // The form has two versions: any trip, or a hunting trip with only spots where no ban is known.
   let hunting = false;
+  // Divers split real costs between themselves. The site never takes a payment.
+  const COVERS = { gas: 'boat gas', rental: 'the boat rental', charter: 'a charter seat', other: 'trip costs' };
+  function tripCost() { const v = $('plan-cost').value; return v === '' ? { cost: null, cost_for: null } : { cost: +v, cost_for: +v ? $('plan-for').value : null } }
+  function costText(t) { return t.cost == null ? '' : t.cost ? `About $${t.cost} each for ${COVERS[t.cost_for] || COVERS.other}` : 'No cost to share' }
   function tripNote() { return [hunting && `Hunting trip: ${$('plan-catch').value.toLowerCase()}.`, $('plan-note').value.trim()].filter(Boolean).join(' ') }
   const opt = s => `<option value="${s.id}">${esc(s.name)}, ${esc(s.near)}</option>`, byName = (a, b) => a.name.localeCompare(b.name, 'en', { numeric: true });
   const inBox = (s, a, b, c, d) => s.lat > a && s.lat < b && s.lng > c && s.lng < d;
@@ -210,7 +214,7 @@
   planFor(false);
   const soon = new Date(); soon.setDate(soon.getDate() + ((6 - soon.getDay() + 7) % 7 || 7));
   $('plan-date').value = local(soon); $('plan-date').min = local(new Date());
-  $('plan').addEventListener('input', e => { if (e.target.id === 'plan-area') huntSpots(); if (e.target.id === 'plan-spot') huntLevel(); if (e.target.id !== 'plan-text') invite() });
+  $('plan').addEventListener('input', e => { if (e.target.id === 'plan-cost') $('cost-what').hidden = !(+$('plan-cost').value > 0); if (e.target.id === 'plan-area') huntSpots(); if (e.target.id === 'plan-spot') huntLevel(); if (e.target.id !== 'plan-text') invite() });
   $('plan').addEventListener('submit', async e => {
     e.preventDefault();
     const text = $('plan-text').value;
