@@ -23,3 +23,11 @@ Positions are approximate and for planning only. Do not navigate by them.
 ## Credits
 
 Map by [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster). Coastline from [Natural Earth](https://www.naturalearthdata.com). Type is Barlow and Kaushan Script, both under the SIL Open Font License.
+
+## Pages
+
+The site is one `index.html`. Each section has a `data-view` that says which page it belongs to (map, shops, friends, hunt or prep), and the address after `#` picks the page.
+
+## Lobster and spearfishing rules
+
+The table lives in `CATCH` in `assets/js/app.js`. Rules were checked with Florida Fish and Wildlife on December 28, 2026. After the `RECHECK` date (July 1, 2027) the page stops saying what is open today. Check the rules again, then update the table, that date and the date shown on the page.

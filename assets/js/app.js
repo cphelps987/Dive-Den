@@ -57,6 +57,7 @@
     $('more').hidden = shown.length <= limit;
   }
   $('more').onclick = () => { const at = limit; limit += 100; list(); $('list').children[at].querySelector('a').focus() };
+  const NOTAKE = ['christ-statue', 'molasses-reef', 'alligator-reef', 'sombrero-reef', 'looe-key', 'sand-key']; // sanctuary preservation areas
   function filter(move = true) {
     limit = 60;
     const q = $('q').value.trim().toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean), r = $('region').value, l = $('level').value;
@@ -89,10 +90,10 @@
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
-      <p>${esc(s.about)}</p>
+      <p>${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}
       <section id="forecast"><h3>5-day forecast</h3><p>Loading the forecast…</p></section>
       <div id="local"></div>
-      <p class="links"><a href="#friends" id="ask">Plan a trip here</a><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p>`;
+      <p class="links"><a href="#plan" id="ask">Plan a trip here</a><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p>`;
     $('list-view').hidden = true; $('detail').hidden = false; $('side').scrollTop = 0;
     $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); fit() };
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
@@ -190,8 +191,26 @@
   function open(id) {
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
+  // ---- pages: each section belongs to one, chosen by the address ----
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', hunt: 'hunt', before: 'prep', pack: 'prep' };
+  const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
+  let page = null, mapSeen = false;
+  function goPage(id) {
+    const next = PAGES[id] || 'map', first = page === null, moved = page !== next;
+    page = next;
+    if (moved) {
+      document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== next });
+      document.querySelectorAll('[data-go]').forEach(a => a.dataset.go === next ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+      document.title = next === 'map' ? TITLES.map : `${TITLES[next]} | ${TITLES.map}`;
+      scrollTo({ top: 0, behavior: 'instant' });
+      if (next === 'map') { map.invalidateSize({ animate: false }); chart(); if (!mapSeen) fit(); mapSeen = true }
+      if (!first && !byId.has(id)) { const h = document.querySelector(`[data-view="${next}"] h1`); h.tabIndex = -1; h.focus({ preventScroll: true }) }
+    }
+    if (moved && ['plan', 'pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
+  }
   function route() {
     const id = location.hash.slice(1);
+    goPage(id);
     if (byId.has(id)) {
       show(id);
       const app = document.querySelector('.app'), narrow = innerWidth <= 860, target = narrow ? $('side') : app, box = target.getBoundingClientRect();
@@ -223,6 +242,41 @@
   }
   const ro = new ResizeObserver(() => { chart(); map.invalidateSize() });
   ro.observe($('chart').parentElement);
+
+  // ---- lobster and spearfishing ----
+  // Season ends are [month, day]. Checked with FWC on 2026-12-28; after RECHECK the page stops saying what is open today.
+  const RECHECK = '2027-07-01', LOB = 'More than 3 in. body shell';
+  const CATCH = [
+    ['Spiny lobster', 'All of Florida', 'Aug 6 to Mar 31', [8, 6, 3, 31], '6', LOB],
+    ['Spiny lobster, two-day season', 'All of Florida', 'July 28 and 29, 2027', [7, 28, 7, 29], '12, or 6 in the Keys and Biscayne National Park', LOB],
+    ['Hogfish', 'Gulf', 'All year', true, '5', '14 in. to the fork of the tail'],
+    ['Hogfish', 'Atlantic and Keys', 'May 1 to Oct 31', [5, 1, 10, 31], '1', '16 in. to the fork of the tail'],
+    ['Red grouper', 'Gulf', 'All year', true, '2', '20 in.'],
+    ['Red grouper', 'Atlantic and Keys', 'May 1 to Dec 31', [5, 1, 12, 31], '3', '20 in.'],
+    ['Black grouper', 'Gulf', 'All year', true, '4', '24 in.'],
+    ['Black grouper', 'Atlantic and Keys', 'May 1 to Dec 31', [5, 1, 12, 31], '1 black or gag', '24 in.'],
+    ['Gag grouper', 'Gulf', 'Closed until Sept 1, 2027', false, '2 when open', '24 in.'],
+    ['Gag grouper', 'Atlantic and Keys', 'May 1 to Aug 1', [5, 1, 8, 1], '1 black or gag', '24 in.'],
+    ['Lionfish', 'All of Florida', 'All year', true, 'No limit', 'Any size']
+  ];
+  function season(w, day) { // day is YYYY-MM-DD in Florida
+    if (day >= RECHECK) return null;
+    if (typeof w === 'boolean') return w;
+    const n = +day.slice(5, 7) * 100 + +day.slice(8), a = w[0] * 100 + w[1], b = w[2] * 100 + w[3];
+    return a <= b ? n >= a && n <= b : n >= a || n <= b;
+  }
+  function seasons() {
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    document.querySelector('#catch tbody').innerHTML = CATCH.map(([n, where, when, w, bag, size]) => {
+      const o = season(w, day);
+      return `<tr><th scope="row">${n}</th><td data-th="Where">${where}</td><td data-th="Season">${when}</td><td data-th="Today" class="${o ? 'yes' : ''}">${o === null ? 'Check FWC' : o ? 'Open' : 'Closed'}</td><td data-th="Daily limit">${bag}</td><td data-th="Smallest size">${size}</td></tr>`;
+    }).join('');
+    $('notake').innerHTML = NOTAKE.map(i => `<a href="#${i}">${esc(byId.get(i).name)}</a>`).join(', ');
+  }
+  $('hunt').addEventListener('click', e => {
+    const b = e.target.closest('[data-trip]'); if (!b) return;
+    $('plan-note').value = b.dataset.trip; $('plan-note').dispatchEvent(new Event('input', { bubbles: true })); location.hash = 'plan';
+  });
 
   // ---- packing list ----
   const GEAR = [['Certification card'], ['Mask, snorkel and fins', 'dive mask snorkel fins'], ['Wetsuit', 'scuba wetsuit'], ['Regulator, BCD and computer', 'scuba regulator BCD'], ['Tanks and weights'], ['Divers-down flag', 'divers down flag buoy'], ['Dive light, where allowed', 'dive light'], ['Reef-safe sunscreen, water and a towel']];
@@ -267,5 +321,5 @@
     if (open) { cluster.removeLayer(marks[open]); marks[open].addTo(map) } else route();
   }).catch(() => { $('all-note').textContent = 'Only our featured spots loaded. Refresh to try the full list again.' });
 
-  gear(); filter(); invite(); addEventListener('hashchange', route); route();
+  gear(); seasons(); filter(); invite(); addEventListener('hashchange', route); route();
 })();
