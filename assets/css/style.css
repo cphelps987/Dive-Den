@@ -179,3 +179,4 @@ footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-s
 #hunt-note{font-size:15px;color:var(--soft);margin-top:8px}
 #plan .pair label{margin-top:20px}
 a[href^="tel:"]{white-space:nowrap}
+@media(max-width:760px){.before dl{grid-template-columns:minmax(0,1fr);gap:14px}}
