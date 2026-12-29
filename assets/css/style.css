@@ -136,9 +136,11 @@ blockquote{margin:36px 0 0;font-size:clamp(21px,2.4vw,29px);line-height:1.35;max
 
 .before>h1{grid-column:1/-1}
 .hunt{padding-block:clamp(40px,6vw,76px)}
-#catch{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
-#catch figure{margin:0}#catch img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--shoal)}#catch figcaption{font-size:13px;color:var(--soft);margin-top:6px;padding:0}#catch img[src*=gag]{object-position:85% 50%}
-#catch h2{font-size:25px;margin:14px 0 4px}#catch .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:12px 0;border-top:1px solid var(--line)}#catch h2+.row{border-top:0}#catch h3{margin:0;font-size:17px}#catch .row b{color:var(--soft);font-weight:600}#catch .row .yes{color:#0b6b4a}#catch .row p{grid-column:1/-1;margin-top:2px}
+#catch{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+/* Every card shares the same rows, so headings and divider lines match across. */
+#catch li{display:grid;grid-row:span 4;grid-template-rows:subgrid;padding-bottom:48px}
+#catch figure{margin:0}#catch img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--shoal)}#catch figcaption{font-size:13px;color:var(--soft);margin-top:6px;padding:0}#catch img[src*=gag]{object-position:85% 50%}
+#catch h2{font-size:25px;margin:14px 0 4px}#catch .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;align-content:start;gap:0 12px;padding:12px 0;border-top:1px solid var(--line)}#catch h2+.row{border-top:0}#catch h3{margin:0;font-size:17px}#catch .row b{color:var(--soft);font-weight:600}#catch .row .yes{color:#0b6b4a}#catch .row p{grid-column:1/-1;margin-top:2px}
 .hunt>.fine{margin-top:36px;max-width:80ch}
 .rules{margin-top:64px}.rules>h2{font-size:27px;padding-bottom:18px;border-bottom:1px solid var(--deep)}.rules details{border-bottom:1px solid var(--line)}
 .rules summary{cursor:pointer;list-style:none;position:relative;padding:18px 40px 18px 0;font-size:20px;font-weight:600}.rules summary::-webkit-details-marker{display:none}.rules summary::after{content:'+';position:absolute;right:6px;top:14px;font-size:24px;font-weight:400}.rules [open]>summary::after{content:'−'}
