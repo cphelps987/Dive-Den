@@ -190,3 +190,9 @@ a[href^="tel:"]{white-space:nowrap}
 #board li[data-id],.towns>li{align-items:baseline}#board .acts{align-self:start}
 @media(max-width:640px){#areas button{margin-bottom:10px}}
 #board .go{background:var(--teal)}#board .go:hover{background:var(--deep)}#board .host b{font-weight:600}
+
+/* Small line icons beside text */
+.li{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.go:has(.li),.links a:has(.li){display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.host{display:flex;gap:9px}.host .li{margin-top:3px;color:var(--teal)}
+#board h3{display:flex;gap:9px;align-items:baseline}#board h3 .ic{align-self:center}#board .meta{display:flex;flex-wrap:wrap;gap:4px 22px}#board .meta span{display:flex;align-items:center;gap:8px}#board .meta .li{width:18px;height:18px}

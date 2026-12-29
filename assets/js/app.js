@@ -163,7 +163,7 @@
   // ---- invite a friend ----
   const two = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   let turn = 0;
-  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote });
+  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon });
   async function invite() {
     const s = byId.get($('plan-spot').value), date = $('plan-date').value, time = $('plan-time').value, n = ++turn;
     const when = date ? ' on ' + new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';

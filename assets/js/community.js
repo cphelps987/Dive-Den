@@ -9,7 +9,7 @@ document.addEventListener('click', e => {
 
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
-window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
+window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
   const cfg = window.DIVE_DEN;
   const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return local(d) };
@@ -106,6 +106,18 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
   document.querySelectorAll('dialog [data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   $('sign').onclick = () => api.me()?.name ? api.signOut() : needMe(() => {});
 
+  // Simple line icons. They only decorate text, so screen readers skip them.
+  const LINES = {
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 2.8-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.300.8 3.5 2.700 3.5 5.5"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h4M15 10v4"/>',
+    talk: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+    pin: '<path d="M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    phone: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3C10 21 3 14 3 6a3 3 0 0 1 3-3z"/>',
+    web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>'
+  };
+  const line = n => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${LINES[n]}</svg>`;
+
   // ---- buddy board ----
   const board = $('board');
   let trips = [];
@@ -115,11 +127,11 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
     board.innerHTML = trips.length ? trips.map(t => {
       const s = byId.get(t.spot), own = t.host === mine;
       return `<li data-id="${esc(t.id)}"><p class="when">${longDay(t.day)}<span>${clock(t.time)}</span></p>
-        <div><h3><a href="#${esc(t.spot)}">${esc(s ? s.name : 'Dive spot')}</a></h3>
-        <p class="host">With <b>${own ? 'you' : esc(t.person?.name || 'a diver')}</b></p>
+        <div><h3>${s ? icon(s.type) : ''}<a href="#${esc(t.spot)}">${esc(s ? s.name : 'Dive spot')}</a></h3>
+        <p class="host">${line('person')}<span>With <b>${own ? 'you' : esc(t.person?.name || 'a diver')}</b></span></p>
         ${t.note ? `<p>${esc(t.note)}</p>` : ''}
-        <p class="meta">${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}. Best for: ${LEVELS[t.level]}.</p></div>
-        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message" aria-label="Message ${esc(t.person?.name || 'this diver')} about ${esc(s ? s.name : 'this trip')}">Message</button><button type="button" data-do="report">Report</button>`}</p></li>`;
+        <p class="meta"><span>${line('people')}${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}</span><span>${line('card')}Best for: ${LEVELS[t.level]}</span></p></div>
+        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message" aria-label="Message ${esc(t.person?.name || 'this diver')} about ${esc(s ? s.name : 'this trip')}">${line('talk')}Message</button><button type="button" data-do="report">Report</button>`}</p></li>`;
     }).join('') : '<li>No trips yet. Post the first one.</li>';
   }
   board.onclick = e => {
@@ -208,9 +220,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
   const AREAS = { keys: 'Florida Keys', southeast: 'Southeast coast', gulf: 'Gulf coast', central: 'Central and Space Coast', north: 'North Florida', panhandle: 'Panhandle' };
   let shops = [], cap = 24, near = null, area = '';
   const miles = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)) };
-  const phone = p => p && `<a href="tel:+1${p}">${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}</a>`;
+  const phone = p => p && `<a href="tel:+1${p}">${line('phone')}${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}</a>`;
   const card = (s, away) => `<li><details data-shop="${s.id}"><summary><b>${esc(s.name)}</b><span>${s.kind === 'c' ? 'Charters and tours' : 'Dive shop'}${away === undefined ? '' : `, ${esc(s.city)}, ${away < 10 ? away.toFixed(1) : Math.round(away)} miles away`}</span></summary>
-    <p>${esc(s.address)}, ${esc(s.city)}</p><p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div></details></li>`;
+    <p class="host">${line('pin')}<span>${esc(s.address)}, ${esc(s.city)}</span></p><p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">${line('web')}Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div></details></li>`;
   document.addEventListener('toggle', e => {
     const d = e.target; if (!d.open || !d.dataset?.shop) return;
     const r = d.querySelector('.rev'); if (!r.childElementCount) { r.innerHTML = '<p>Loading reviews…</p>'; reviews(r, 'shop:' + d.dataset.shop) }
