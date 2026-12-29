@@ -161,6 +161,7 @@
   $('detail').addEventListener('click', e => { const o = e.target.closest('.names [role=option]'); if (o) choose(o) });
   $('detail').addEventListener('focusout', e => { if (e.target.dataset.own) shut() });
   $('detail').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && e.target.closest('.choose')) { const b = $('days').querySelector('[data-swap][aria-expanded=true]'); shutSwap(); b.focus() }
     if (!e.target.dataset.own) return;
     const list = e.target.nextElementSibling, now = list.querySelector('[aria-selected=true]');
     if (e.key === 'Escape') shut();
@@ -194,6 +195,21 @@
     if (trip.planned) drawTrip();
     forecast(byId.get(current));
   }
+  // Swap: the closest spots that aren't in the trip yet, or anything they type
+  function shutSwap() { $('days').querySelectorAll('.choose').forEach(x => x.remove()); $('days').querySelectorAll('[data-swap]').forEach(x => { x.textContent = 'Swap'; x.setAttribute('aria-expanded', 'false') }) }
+  function options(i, j) {
+    const taken = new Set(trip.days.flat()), from = trip.days[i].find((x, k) => k !== j && !x.own) || trip.base;
+    return [from, trip.pool.filter(x => !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1])];
+  }
+  // Surprise me: a random spot within 15 miles of the day's other dive, or one of the three closest if none are
+  function pickAny(i, j) { const all = options(i, j)[1], close = all.filter(x => x[1] <= 15), from = close.length ? close : all.slice(0, 3); return from[Math.floor(Math.random() * from.length)][0] }
+  function choices(at) {
+    const [i, j] = at.split(',').map(Number), typed = $('swap-find').value.trim(), q = typed.toLowerCase(), [from, all] = options(i, j);
+    $('take-any').hidden = !all.length;
+    const list = all.filter(([x]) => x.name.toLowerCase().includes(q)).slice(0, 30);
+    $('days').querySelector('.choose ul').innerHTML = list.map(([x, d]) => `<li><button type="button" data-take="${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small><small>${d < .1 ? 'Under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles from ${esc(from.name)}</small></span></button></li>`).join('')
+      + (typed && !list.some(([x]) => x.name.toLowerCase() === q) ? `<li><button type="button" id="take-own"><span><b>Use “${esc(typed)}”</b><small>Add it as your own dive</small></span></button></li>` : '') || '<li><p>No other spots close by. Type your own above.</p></li>';
+  }
   const real = () => [...new Set(trip.days.flat())].filter(x => !x.own); // the dives we have on our map
   function drawTrip() {
     const box = $('trip-plan'), n = trip.days.length, us = trip.mode === 'us', NTH = ['First', 'Second', 'Third', 'Fourth']; face();
@@ -202,8 +218,8 @@
       const gap = Math.max(...k.flatMap(a => k.map(b => miles(a.lat, a.lng, b.lat, b.lng))));
       return gap ? `${gap < .1 ? 'Under 0.1' : gap < 10 ? gap.toFixed(1) : Math.round(gap)} miles apart` : 'Same spot twice';
     };
-    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}<button type="button" data-swap="${i},${j}" aria-label="Swap ${esc(x.name)} for another spot">Swap</button></li>`;
-    box.innerHTML = `<p>${us ? `Our picks for ${n > 1 ? n + ' days' : 'one day'} near ${esc(trip.base.name)}` : 'The dives you chose'}. Want a different one? Press Swap.</p><ol class="trip-days">${trip.days.map((d, i) => `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
+    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}<button type="button" data-swap="${i},${j}" aria-expanded="false" aria-label="Swap ${esc(x.name)} for another spot">Swap</button></li>`;
+    box.innerHTML = `<p>${us ? `Our picks for ${n > 1 ? n + ' days' : 'one day'} near ${esc(trip.base.name)}` : 'The dives you chose'}. Press Swap to choose a different one.</p><ol class="trip-days">${trip.days.map((d, i) => `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
         ${d.length ? `<ul class="spots">${d.map((x, j) => dive(x, i, j)).join('')}</ul>` : '<p>No dives this day</p>'}<p class="gap">${apart(d)}</p></li>`).join('')}</ol>
       <div class="trip-acts"><button type="button" class="go" id="trip-share">Find dive friends for this trip</button>${real().length ? '<button type="button" id="trip-map">See these on the map</button>' : ''}<button type="button" id="trip-edit">Change my trip</button></div>
       <p class="fine">Go over this with your boat or dive shop, who decide what’s safe that day.${n > 1 ? ' Flying home? <a href="https://dan.org/health-medicine/health-resource/health-safety-guidelines/guidelines-for-flying-after-diving/">Divers Alert Network</a> suggests waiting at least 18 hours after several days of diving.' : ''}</p>`;
@@ -212,7 +228,7 @@
       if (!a) return;
       loadForecast(a).then(f => { const w = f.days.find(x => x.date === date); if (mine === trip && el.isConnected) el.textContent = w && w.high !== null ? `${w.sky}, ${Math.round(w.high)}°F, wind ${Math.round(w.wind)} kn${w.wave === null || a.type === 'spring' ? '' : `, waves ${feet(w.wave)} ft`}` : tooFar(date) }).catch(() => { if (el.isConnected) el.textContent = 'No forecast for this spot right now' }) });
   }
-  $('detail').addEventListener('input', e => { if (e.target.dataset.own) { const [i, j] = e.target.dataset.own.split(','); trip.own[i][j] = e.target.value; names(e.target) } });
+  $('detail').addEventListener('input', e => { if (e.target.id === 'swap-find') choices($('days').querySelector('[data-swap][aria-expanded=true]').dataset.swap); if (e.target.dataset.own) { const [i, j] = e.target.dataset.own.split(','); trip.own[i][j] = e.target.value; names(e.target) } });
   $('detail').addEventListener('change', e => {
     if (e.target.id === 'trip-start' && e.target.value) setDates(e.target.value);
     if (e.target.id === 'trip-level') trip.level = e.target.value;
@@ -226,11 +242,16 @@
       trip.own = trip.days.map(d => { const v = d.map(x => x.name); while (v.length < 2) v.push(''); return v });
       trip.planned = false; face(); drawOwn(); toTop();
     }
-    if (b.dataset.swap) { // step to the next spot that isn't in the plan yet
-      const [i, j] = b.dataset.swap.split(',').map(Number), now = trip.days[i][j], other = trip.days[i].find((x, k) => k !== j && !x.own) || trip.base, taken = new Set(trip.days.flat());
-      const from = now === other ? trip.base : other, near = trip.pool.filter(x => miles(from.lat, from.lng, x.lat, x.lng) <= 15), at = near.indexOf(now);
-      const next = [...near.slice(at + 1), ...near.slice(0, at + 1)].find(x => !taken.has(x));
-      if (next) { trip.days[i][j] = next; drawTrip(); $('days').querySelector(`[data-swap="${i},${j}"]`).focus() } else b.textContent = 'No others close';
+    if (b.dataset.swap) { // open the list to choose from, or close it if it's already open
+      const was = b.getAttribute('aria-expanded') === 'true'; shutSwap(); if (was) return;
+      b.setAttribute('aria-expanded', 'true'); b.textContent = 'Close';
+      b.closest('li').insertAdjacentHTML('beforeend', `<div class="choose"><button type="button" id="take-any">Surprise me</button><label for="swap-find">Choose another dive</label><input id="swap-find" maxlength="60" autocomplete="off" placeholder="Search, or type your own"><ul></ul></div>`);
+      choices(b.dataset.swap); $('swap-find').focus({ preventScroll: true });
+    }
+    if (b.dataset.take || b.id === 'take-own' || b.id === 'take-any') {
+      const at = $('days').querySelector('[data-swap][aria-expanded=true]').dataset.swap, [i, j] = at.split(',').map(Number);
+      trip.days[i][j] = b.id === 'take-any' ? pickAny(i, j) : b.dataset.take ? byId.get(b.dataset.take) : { name: $('swap-find').value.trim(), own: true };
+      drawTrip(); $('days').querySelector(`[data-swap="${at}"]`).focus();
     }
     if (b.id === 'trip-map') {
       const spots = real();
