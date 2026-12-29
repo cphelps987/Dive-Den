@@ -192,7 +192,10 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     b.disabled = true;
     try {
       await api.post({ spot: $('plan-spot').value, day: $('plan-date').value, time: $('plan-time').value, level: $('plan-level').value, spaces: +$('plan-spaces').value, note: tripNote(), ...tripCost() });
-      $('planbox').close(); $('board-msg').textContent = 'Your trip is on the board.'; showTrips();
+      // stay where they are: the board itself, or a short note over the page they were planning on
+      if (document.querySelector('#friends').hidden) { $('plan').hidden = true; $('plan-done').hidden = false; $('plan-done').querySelector('button').focus() }
+      else { $('planbox').close(); $('board-msg').textContent = 'Your trip is on the board.' }
+      showTrips();
     } catch (e) { msg.textContent = oops(e) }
     b.disabled = false;
   });

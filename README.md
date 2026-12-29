@@ -35,4 +35,4 @@ The seasons, limits and wildlife photo credits live in `CATCH` in `assets/js/app
 
 ## Trip plans
 
-Each dive spot has "Make it a trip": two dives a day for one day, a weekend (2 days) or a week (5 days). `LENGTHS` in `assets/js/app.js` sets the days and how far a trip reaches in miles. The plan stays at or below the chosen experience level and puts the deeper dive first.
+Each dive spot has "Plan a trip" for one to seven days. People can ask for recommendations (two dives a day near that spot, at or below the chosen experience level, deeper dive first) or type in their own dives. `fillTrip` in `assets/js/app.js` makes the recommendations.

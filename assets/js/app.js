@@ -96,9 +96,10 @@
     const picks = best.concat(rest.slice(0, 5 - best.length)).sort((a, b) => a[1] - b[1]);
     $('close-by').innerHTML = picks.length ? `<h3>Dive spots close by</h3><ul class="spots">${picks.map(([x, d]) => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${d < .1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles away</small></span><em>${depth(x)}</em></a></li>`).join('')}</ul>` : '';
   }
-  // ---- a day, a weekend or a week of diving from one spot ----
-  // Two dives a day, like most boat trips: the second is close to the first, and the deeper one goes first.
-  const LENGTHS = { day: ['One day', 1, 15], weekend: ['Weekend', 2, 30], week: ['Week', 5, 75] }, ORDER = ['snorkel', 'open', 'advanced'];
+  // ---- plan a trip of one to seven days from one spot ----
+  // Either we recommend dives, or people type their own. Recommendations are two dives a day, like most
+  // boat trips: the second is close to the first, and the deeper one goes first.
+  const ORDER = ['snorkel', 'open', 'advanced'];
   let trip = null;
   const deepest = s => s.max ?? s.min;
   function tripPool(s, level, reach) {
@@ -108,7 +109,7 @@
       .filter(x => { const n = x.name.toLowerCase(); return !seen.has(n) && seen.add(n) });
   }
   function fillTrip() {
-    const [, days, reach] = LENGTHS[trip.length], s = trip.base, pool = tripPool(s, trip.level, reach), used = new Set([s]);
+    const days = trip.n, reach = Math.min(75, 15 * days), s = trip.base, pool = tripPool(s, trip.level, reach), used = new Set([s]);
     const near = (from, max) => { // the nearest unused featured spot, or else the nearest wreck or reef
       const free = pool.filter(x => !used.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
       return (free.find(([x]) => FEATURED.includes(x)) || free.find(([x]) => x.type === 'wreck') || free[0])?.[0];
@@ -123,40 +124,79 @@
   const plusDays = (t, n) => { const d = new Date(t + 'T12:00'); d.setDate(d.getDate() + n); return local(d) };
   function tripDays(s) {
     const level = s.level === 'snorkel' ? 'open' : s.level;
-    const keep = trip?.length && trip.days.flat().includes(s); // looking at one of the trip's own spots keeps the plan
-    if (!keep) trip = { base: s, length: null, level, start: trip?.start || local(soon), dated: !!trip?.dated, days: [], pool: [] };
-    $('days').innerHTML = `<h3>Make it a trip</h3><p>See a few dives together, two a day and close to each other.</p>
-      <div class="trip-set"><label for="trip-start">First day</label><input id="trip-start" type="date" value="${trip.start}" min="${local(new Date())}"><label for="trip-level">Dives up to</label><select id="trip-level">${ORDER.slice(1).map(k => `<option value="${k}"${k === trip.level ? ' selected' : ''}>${LEVELS[k]}</option>`).join('')}</select></div>
-      <div class="lengths" role="group" aria-label="Trip length">${Object.entries(LENGTHS).map(([k, [n, days]]) => `<button type="button" data-length="${k}" aria-pressed="false">${n}, ${days * 2} dives</button>`).join('')}</div><div id="trip-plan" hidden></div>`;
+    const keep = trip?.planned && trip.days.flat().includes(s); // looking at one of the trip's own spots keeps the plan
+    if (!keep) trip = { base: s, n: trip?.n || 2, mode: 'us', planned: false, level, start: trip?.start || local(soon), dated: !!trip?.dated, days: [], pool: [], own: [[s.name, '']] };
+    const pick = (v, title, note) => `<label><input type="radio" name="trip-mode" value="${v}"${trip.mode === v ? ' checked' : ''}><span><b>${title}</b>${note}</span></label>`;
+    $('days').innerHTML = `<h3 tabindex="-1">Plan a trip</h3>
+      <form id="trip-form"><div class="modes" role="radiogroup" aria-label="How do you want to choose your dives?">${pick('us', 'Recommend dives for me', `Two a day, close to ${esc(trip.base.name)}`)}${pick('own', 'I’ll add my own', 'Type in the dives you already have in mind')}</div>
+      <div class="trip-set"><div><label for="trip-start">First day</label><input id="trip-start" type="date" value="${trip.start}" min="${local(new Date())}" required></div>
+      <div><label for="trip-n">How long</label><select id="trip-n">${['1 day', 'Weekend, 2 days', '3 days', '4 days', '5 days', '6 days', 'Week, 7 days'].map((t, i) => `<option value="${i + 1}"${i + 1 === trip.n ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div id="trip-hard"><label for="trip-level">Dives up to</label><select id="trip-level">${ORDER.slice(1).map(k => `<option value="${k}"${k === trip.level ? ' selected' : ''}>${LEVELS[k]}</option>`).join('')}</select></div></div>
+      <div id="trip-own"></div><button type="submit" class="go">Plan trip</button><p id="trip-msg" role="status"></p></form><div id="trip-plan" hidden></div>`;
+    $('trip-form').onsubmit = e => { e.preventDefault(); planTrip() };
+    drawOwn();
     if (keep) drawTrip();
+  }
+  // The boxes for typing in dives: any name works, and names we know get their depth, distance and forecast
+  function drawOwn() {
+    const own = trip.mode === 'own', box = $('trip-own');
+    $('trip-hard').hidden = own; box.hidden = !own;
+    if (!own) { box.innerHTML = ''; return }
+    while (trip.own.length < trip.n) trip.own.push(['', '']);
+    const s = trip.base, near = SITES.filter(x => FEATURED.includes(x) || miles(s.lat, s.lng, x.lat, x.lng) <= 40);
+    box.innerHTML = `<datalist id="trip-names">${[...new Map(near.map(x => [x.name, x])).values()].map(x => `<option value="${esc(x.name)}">${esc(x.near)}, ${depth(x).toLowerCase()}</option>`).join('')}</datalist>
+      <ol class="trip-days">${trip.own.slice(0, trip.n).map((dives, i) => `<li><h4>Day ${i + 1}</h4><div>${dives.map((v, j) => `<label for="own-${i}-${j}">Dive ${j + 1}</label><input id="own-${i}-${j}" data-own="${i},${j}" list="trip-names" maxlength="60" autocomplete="off" placeholder="Name of a dive spot" value="${esc(v)}">`).join('')}</div>${dives.length < 4 ? `<button type="button" data-more="${i}">Add another dive</button>` : ''}</li>`).join('')}</ol>`;
+  }
+  function planTrip() {
+    const msg = $('trip-msg'); msg.textContent = '';
+    if (trip.mode === 'us') fillTrip();
+    else {
+      const find = v => { const hits = SITES.filter(x => x.name.toLowerCase().replace(/’/g, "'") === v.toLowerCase().replace(/’/g, "'")); return hits.sort((a, b) => miles(trip.base.lat, trip.base.lng, a.lat, a.lng) - miles(trip.base.lat, trip.base.lng, b.lat, b.lng))[0] || { name: v, own: true } };
+      const days = trip.own.slice(0, trip.n).map(d => d.map(v => v.trim()).filter(Boolean).map(find));
+      if (!days.flat().length) { msg.textContent = 'Add at least one dive first.'; $('own-0-0').focus(); return }
+      trip.days = days; trip.pool = [];
+    }
+    trip.planned = true; trip.dated = true;
+    drawTrip(); forecast(byId.get(current));
   }
   // One set of dates drives the plan, the forecast and the trip form
   function setDates(start) {
     trip.start = start; trip.dated = true;
     if ($('trip-start').value !== start) $('trip-start').value = start;
     $('plan-date').value = start;
-    if (trip.length) drawTrip();
+    if (trip.planned) drawTrip();
     forecast(byId.get(current));
   }
+  const real = () => [...new Set(trip.days.flat())].filter(x => !x.own); // the dives we have on our map
   function drawTrip() {
-    const box = $('trip-plan'), n = trip.days.length; box.hidden = false;
-    $('days').querySelectorAll('[data-length]').forEach(b => b.setAttribute('aria-pressed', b.dataset.length === trip.length));
-    box.innerHTML = `<ol class="trip-days">${trip.days.map(([a, b], i) => { const gap = miles(a.lat, a.lng, b.lat, b.lng); return `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
-        <ul class="spots">${[a, b].map((x, j) => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${j ? 'Second' : 'First'} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a><button type="button" data-swap="${i},${j}" aria-label="Swap ${esc(x.name)} for another spot">Swap</button></li>`).join('')}</ul>
-        <p class="gap">${a === b ? 'Same spot twice' : `${gap < .1 ? 'Under 0.1' : gap < 10 ? gap.toFixed(1) : Math.round(gap)} miles apart`}</p></li>` }).join('')}</ol>
-      <div class="trip-acts"><button type="button" class="go" id="trip-share">Find dive friends for this trip</button><button type="button" id="trip-map">See these on the map</button></div>
-      <p class="fine">Ideas to talk over with your boat or dive shop, who decide what’s safe that day.${n > 1 ? ' Flying home? <a href="https://dan.org/health-medicine/health-resource/health-safety-guidelines/guidelines-for-flying-after-diving/">Divers Alert Network</a> suggests waiting at least 18 hours after several days of diving.' : ''}</p>`;
+    const box = $('trip-plan'), n = trip.days.length, us = trip.mode === 'us', NTH = ['First', 'Second', 'Third', 'Fourth']; box.hidden = false;
+    const apart = d => {
+      const k = d.filter(x => !x.own); if (d.length < 2 || k.length < d.length) return '';
+      const gap = Math.max(...k.flatMap(a => k.map(b => miles(a.lat, a.lng, b.lat, b.lng))));
+      return gap ? `${gap < .1 ? 'Under 0.1' : gap < 10 ? gap.toFixed(1) : Math.round(gap)} miles apart` : 'Same spot twice';
+    };
+    const dive = (x, i, j) => `<li>${x.own ? `<div class="mine"><b>${esc(x.name)}</b><small>${NTH[j]} dive</small></div>` : `<a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${NTH[j]} dive, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small></span></a>`}${us ? `<button type="button" data-swap="${i},${j}" aria-label="Swap ${esc(x.name)} for another spot">Swap</button>` : ''}</li>`;
+    box.innerHTML = `<h4 class="plan-head" tabindex="-1">${us ? 'Our picks for you' : 'Your trip'}</h4><ol class="trip-days">${trip.days.map((d, i) => `<li><h4>${n > 1 ? `Day ${i + 1}<small>${day(plusDays(trip.start, i))}</small>` : day(trip.start)}</h4><p class="trip-sky" data-day="${i}"></p>
+        ${d.length ? `<ul class="spots">${d.map((x, j) => dive(x, i, j)).join('')}</ul>` : '<p>No dives this day</p>'}<p class="gap">${apart(d)}</p></li>`).join('')}</ol>
+      <div class="trip-acts"><button type="button" class="go" id="trip-share">Find dive friends for this trip</button>${real().length ? '<button type="button" id="trip-map">See these on the map</button>' : ''}${us ? '<button type="button" id="trip-edit">Change these myself</button>' : ''}</div>
+      <p class="fine">Go over this with your boat or dive shop, who decide what’s safe that day.${n > 1 ? ' Flying home? <a href="https://dan.org/health-medicine/health-resource/health-safety-guidelines/guidelines-for-flying-after-diving/">Divers Alert Network</a> suggests waiting at least 18 hours after several days of diving.' : ''}</p>`;
     const mine = trip;
-    trip.days.forEach(([a], i) => { const el = box.querySelector(`[data-day="${i}"]`), date = plusDays(trip.start, i);
-      loadForecast(a).then(f => { const d = f.days.find(x => x.date === date); if (mine === trip && el.isConnected) el.textContent = d ? `${d.sky}, ${Math.round(d.high)}°F, wind ${Math.round(d.wind)} kn${d.wave === null || a.type === 'spring' ? '' : `, waves ${feet(d.wave)} ft`}` : tooFar(date) }).catch(() => { if (el.isConnected) el.textContent = 'No forecast for this spot right now' }) });
+    trip.days.forEach((d, i) => { const a = d.find(x => !x.own), el = box.querySelector(`[data-day="${i}"]`), date = plusDays(trip.start, i);
+      if (!a) return;
+      loadForecast(a).then(f => { const w = f.days.find(x => x.date === date); if (mine === trip && el.isConnected) el.textContent = w && w.high !== null ? `${w.sky}, ${Math.round(w.high)}°F, wind ${Math.round(w.wind)} kn${w.wave === null || a.type === 'spring' ? '' : `, waves ${feet(w.wave)} ft`}` : tooFar(date) }).catch(() => { if (el.isConnected) el.textContent = 'No forecast for this spot right now' }) });
   }
+  $('detail').addEventListener('input', e => { if (e.target.dataset.own) { const [i, j] = e.target.dataset.own.split(','); trip.own[i][j] = e.target.value } });
   $('detail').addEventListener('change', e => {
     if (e.target.id === 'trip-start' && e.target.value) setDates(e.target.value);
-    if (e.target.id === 'trip-level') { trip.level = e.target.value; if (trip.length) { fillTrip(); drawTrip() } }
+    const again = () => { if (trip.planned && trip.mode === 'us') planTrip(); else { if (trip.planned) { trip.planned = false; $('trip-plan').hidden = true } if (trip.dated) forecast(byId.get(current)) } };
+    if (e.target.id === 'trip-level') { trip.level = e.target.value; again() }
+    if (e.target.id === 'trip-n') { trip.n = +e.target.value; drawOwn(); again() }
+    if (e.target.name === 'trip-mode') { trip.mode = e.target.value; trip.planned = false; $('trip-plan').hidden = true; $('trip-msg').textContent = ''; drawOwn() }
   });
   $('detail').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.length) { trip.length = b.dataset.length; trip.dated = true; fillTrip(); drawTrip(); forecast(byId.get(current)) }
+    if (b.dataset.more) { const i = +b.dataset.more; trip.own[i].push(''); drawOwn(); $(`own-${i}-${trip.own[i].length - 1}`).focus() }
+    if (b.id === 'trip-edit') { trip.own = trip.days.map(d => d.map(x => x.name)); trip.mode = 'own'; trip.planned = false; $('trip-form').querySelector('[value=own]').checked = true; $('trip-plan').hidden = true; drawOwn(); $('own-0-0').focus() }
     if (b.dataset.swap) { // step to the next spot that isn't in the plan yet
       const [i, j] = b.dataset.swap.split(',').map(Number), now = trip.days[i][j], other = trip.days[i][1 - j], taken = new Set(trip.days.flat());
       const from = now === other ? trip.base : other, near = trip.pool.filter(x => miles(from.lat, from.lng, x.lat, x.lng) <= 15), at = near.indexOf(now);
@@ -164,19 +204,19 @@
       if (next) { trip.days[i][j] = next; drawTrip(); $('days').querySelector(`[data-swap="${i},${j}"]`).focus() } else b.textContent = 'No others close';
     }
     if (b.id === 'trip-map') {
-      const spots = [...new Set(trip.days.flat())];
+      const spots = real();
       shown = spots; onlyTrip = true; cluster.clearLayers(); cluster.addLayers(spots.filter(x => x.id !== current).map(x => marks[x.id]));
       $('count').textContent = `${spots.length} ${spots.length === 1 ? 'spot' : 'spots'} in your trip`; $('all-spots').hidden = false; list();
       map.fitBounds(spots.map(x => [x.lat, x.lng]), { padding: [44, 44], maxZoom: 12 });
       document.querySelector('.app').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     }
     if (b.id === 'trip-share') {
-      const n = trip.days.length, first = trip.days[0][0];
-      pickSpot(first); $('plan-date').value = trip.start; $('plan-level').value = trip.level;
-      let note = `${n > 1 ? n + '-day trip' : 'Two dives'}: `; const names = [...new Set(trip.days.flat())].map(x => x.name);
+      const n = trip.days.length, count = trip.days.flat().length;
+      pickSpot(real()[0] || trip.base); $('plan-date').value = trip.start; if (trip.mode === 'us') $('plan-level').value = trip.level;
+      let note = `${n > 1 ? n + '-day trip' : count > 1 ? 'Dives' : 'Dive'}: `; const names = [...new Set(trip.days.flat().map(x => x.name))];
       while (names.length && note.length + names[0].length + 14 < 200) note += names.shift() + (names.length ? ', ' : '');
       $('plan-note').value = names.length ? note + 'and more' : note;
-      invite(); location.hash = 'plan';
+      openPlan();
     }
   });
   // ---- one dive spot ----
@@ -191,7 +231,7 @@
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
-      <a href="#plan" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</a></div>
+      <button type="button" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</button></div>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
@@ -202,7 +242,7 @@
       <div id="local"></div><p class="fine">Facts about this spot come from <a href="${esc(s.src)}">${sourceName(s.src)}</a>.</p>`;
     $('detail').hidden = false; markList();
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
-    $('ask').onclick = () => { pickSpot(s); invite() };
+    $('ask').onclick = () => { $('days').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); $('days').querySelector('h3').focus({ preventScroll: true }) };
     photos(s); closeBy(s); tripDays(s); forecast(s); warnings(s); community.panel(s, $('local'));
   }
   function pickSpot(s) {
@@ -260,7 +300,7 @@
   const dateAfter = n => plusDays(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), n); // today in Florida
   const tooFar = date => date < dateAfter(0) ? 'That day has passed' : `Forecast starts showing ${day(plusDays(date, 1 - REACH))}`;
   async function forecast(s) {
-    const box = $('forecast'), start = trip.dated ? trip.start : dateAfter(0), n = trip.dated && trip.length ? LENGTHS[trip.length][1] : 5;
+    const box = $('forecast'), start = trip.dated ? trip.start : dateAfter(0), n = trip.dated ? trip.n : 5;
     const dates = Array.from({ length: n }, (_, i) => plusDays(start, i)), short = t => day(t).replace(/^\w+, /, '');
     const title = `<h3>Forecast at ${esc(s.name)}, ${n > 1 ? `${short(dates[0])} to ${short(dates[n - 1])}` : day(dates[0])}</h3>`, mine = box.want = {};
     try {
@@ -362,6 +402,11 @@
   const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
   let page = null, mapSeen = false;
   let mapY = 0; // how far down the map page they were
+  function openPlan(hunt = false) {
+    planFor(hunt); invite(); $('board-msg').textContent = ''; $('plan').hidden = false; $('plan-done').hidden = true;
+    if (!$('planbox').open) $('planbox').showModal();
+    $('planbox').scrollTop = 0;
+  }
   function goPage(id) {
     const next = PAGES[id] || 'map', first = page === null, moved = page !== next;
     if (moved && page === 'map') mapY = scrollY;
@@ -376,7 +421,7 @@
     }
     const wants = id === 'plan' || id === 'plan-hunting';
     if ($('planbox').open && !wants) $('planbox').close();
-    if (wants) { planFor(id === 'plan-hunting'); invite(); if (!$('planbox').open) $('planbox').showModal() }
+    if (wants) openPlan(id === 'plan-hunting');
     if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   // ---- the back arrow: returns to the last place on a different page ----
@@ -471,9 +516,10 @@
       <h2>${name}</h2>${rows.map(([where, when, w, bag, size]) => { const o = season(w, day); return `<div class="row"><h3>${where}</h3><b class="${o ? 'yes' : ''}">${o === null ? 'Check FWC' : o ? 'Open now' : 'Closed'}</b><p>${when}</p><p>${bag}, ${size}.</p></div>` }).join('')}</li>`).join('');
     $('notake').innerHTML = NOTAKE.map(i => `<a href="#${i}">${esc(byId.get(i).name)}</a>`).join(', ');
   }
-  $('plan-open').onclick = () => { $('board-msg').textContent = ''; location.hash = 'plan' };
+  $('plan-open').onclick = () => openPlan();
   $('planbox').addEventListener('close', () => { if (location.hash.startsWith('#plan')) history.replaceState(null, '', '#friends') });
-  $('plan-hunt').onclick = () => { $('board-msg').textContent = ''; location.hash = 'plan-hunting' };
+  $('plan-hunt').onclick = () => openPlan(true);
+  $('plan-done').onclick = e => { if (e.target.closest('a,button')) $('planbox').close() };
 
   // ---- packing list ----
   const GEAR = [['Certification card'], ['Mask, snorkel and fins', 'dive mask snorkel fins'], ['Wetsuit', 'scuba wetsuit'], ['Regulator, BCD and computer', 'scuba regulator BCD'], ['Tanks and weights'], ['Divers-down flag', 'divers down flag buoy'], ['Dive light, where allowed', 'dive light'], ['Reef-safe sunscreen, water and a towel']];
