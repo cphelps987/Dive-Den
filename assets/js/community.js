@@ -1,3 +1,12 @@
+// Some embedded windows block form submission, which would leave the buttons dead.
+// Nothing here needs a real submission, so check the form and tell its own handler directly.
+document.addEventListener('click', e => {
+  const b = e.target.closest('form [type=submit]');
+  if (!b || b.disabled) return;
+  e.preventDefault();
+  if (b.form.noValidate || b.form.reportValidity()) b.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+});
+
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
 window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {

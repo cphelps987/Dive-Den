@@ -105,7 +105,7 @@
     const pics = (window.PHOTOS || {})[s.id];
     if (!pics) return;
     const box = $('detail').querySelector('.photos');
-    box.innerHTML = pics.map(p => `<figure><img src="assets/photos/${p.file}" alt="${esc(p.alt)}" loading="lazy"><figcaption><a href="${esc(p.page)}">Photo: ${esc(p.by)}</a>, ${p.licurl ? `<a href="${esc(p.licurl)}">${esc(p.lic)}</a>` : esc(p.lic)}</figcaption></figure>`).join('');
+    box.innerHTML = pics.map(p => `<figure><img src="assets/photos/${p.file}" alt="${esc(p.alt)}" loading="lazy"><figcaption><b>${esc(p.alt)}, seen near here.</b> <a href="${esc(p.page)}">Photo: ${esc(p.by)}</a>, ${p.licurl ? `<a href="${esc(p.licurl)}">${esc(p.lic)}</a>` : esc(p.lic)}</figcaption></figure>`).join('');
     box.hidden = false;
     if (pics.length < 2) return;
     const nav = $('detail').querySelector('.flip');
