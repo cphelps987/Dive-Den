@@ -239,3 +239,4 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #close-by small,.trip-days small,.trip-days .gap,#areas span{color:var(--deep)}
 .combo{position:relative}.names{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:264px;overflow-y:auto;background:#fff;border:1px solid #7ba3aa;border-radius:6px;box-shadow:0 8px 24px rgb(5 47 61/.18)}
 .names [role=option]{padding:10px 14px;cursor:pointer}.names b,.names small{display:block}.names [role=option]:hover,.names [aria-selected=true]{background:var(--shoal)}
+#trip-plan .trip-days{margin-top:20px}
