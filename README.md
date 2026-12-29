@@ -40,3 +40,7 @@ Each dive spot has "Plan a trip" for one to seven days. People can ask for recom
 ## Spring fees and amenities
 
 `assets/js/springs.js` holds prices, hours and amenities for the 11 springs, checked December 29, 2026. Recheck them a few times a year using the link in each entry, then update `checked`. A `now` notice hides itself after its date. Morrison and Alexander Springs prices come from a spring guide, not the park, so confirm those first. Spots marked `cave: true` in `sites.js` are for certified cave divers only, and the trip planner never suggests them.
+
+## Photos
+
+`assets/js/photos.js` lists every photo with its credit and license. Photos marked ND have to stay unedited and uncropped. Photos marked NC (the Oriskany and one each of Looe Key and Sombrero Reef) can only be used while the site is free with no ads or sales, so take those out if that ever changes. Spots with no photo of their own show an example, always labeled as one.

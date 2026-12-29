@@ -1,7 +1,16 @@
-// Photos of each spot ("here") from Wikimedia Commons, and wildlife seen at or near it from iNaturalist.
-// Public domain or openly licensed; resized. Keep the credit with each photo.
+// Photos taken at each spot ("here"), and wildlife seen at or near it. Keep the credit with each photo.
+// ND photos must stay unedited, and NC photos can't be used if the site ever makes money.
 window.PHOTOS = {
  "blue-heron-bridge": [
+  {
+   "file": "blue-heron-bridge-bhbh.jpg",
+   "alt": "A sunken boat’s helm on the west side",
+   "here": true,
+   "page": "https://www.flickr.com/photos/amanderson/7203763274",
+   "by": "amanderson2",
+   "lic": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0/"
+  },
   {
    "file": "161287236.jpg",
    "alt": "Cushion sea star",
@@ -9,70 +18,31 @@ window.PHOTOS = {
    "by": "Pauline Walsh Jacobson",
    "lic": "CC BY",
    "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-   "file": "168245297.jpg",
-   "alt": "Stoplight parrotfish",
-   "page": "https://www.inaturalist.org/photos/168245297",
-   "by": "Pauline Walsh Jacobson",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-   "file": "161909099.jpg",
-   "alt": "Banded coral shrimp",
-   "page": "https://www.inaturalist.org/photos/161909099",
-   "by": "Pauline Walsh Jacobson",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-   "file": "159647237.jpg",
-   "alt": "Gray angelfish",
-   "page": "https://www.inaturalist.org/photos/159647237",
-   "by": "Pauline Walsh Jacobson",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
   }
  ],
  "looe-key": [
   {
-   "file": "looe-key-5.jpg",
-   "alt": "The reef from the air, in a 1970 infrared photo",
+   "file": "looe-key-looe2.jpg",
+   "alt": "Looe Key Reef from the air",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Looe_Key_1970_6122002009129.jpg",
-   "by": "USGS",
+   "page": "https://floridakeys.noaa.gov/zones/spas/looekey.html",
+   "by": "Shawn Verne, NOAA",
    "lic": "public domain",
    "licurl": ""
+  },
+  {
+   "file": "looe-key-looe1.jpg",
+   "alt": "Coral at Looe Key",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/48614469647",
+   "by": "Adam Gelber, U.S. Department of the Interior",
+   "lic": "CC BY-NC-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nc-nd/2.0/"
   },
   {
    "file": "109580400.jpg",
    "alt": "Gray angelfish",
    "page": "https://www.inaturalist.org/photos/109580400",
-   "by": "Zygy",
-   "lic": "CC0",
-   "licurl": "https://creativecommons.org/publicdomain/zero/1.0/"
-  },
-  {
-   "file": "109602038.jpg",
-   "alt": "Blue parrotfish",
-   "page": "https://www.inaturalist.org/photos/109602038",
-   "by": "Zygy",
-   "lic": "CC0",
-   "licurl": "https://creativecommons.org/publicdomain/zero/1.0/"
-  },
-  {
-   "file": "109596062.jpg",
-   "alt": "Yellowtail snapper",
-   "page": "https://www.inaturalist.org/photos/109596062",
-   "by": "Zygy",
-   "lic": "CC0",
-   "licurl": "https://creativecommons.org/publicdomain/zero/1.0/"
-  },
-  {
-   "file": "109629230.jpg",
-   "alt": "Southern stingray",
-   "page": "https://www.inaturalist.org/photos/109629230",
    "by": "Zygy",
    "lic": "CC0",
    "licurl": "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -115,17 +85,18 @@ window.PHOTOS = {
  ],
  "molasses-reef": [
   {
+   "file": "molasses-reef-gal1.jpg",
+   "alt": "An old ship’s winch on Molasses Reef",
+   "here": true,
+   "page": "https://sanctuaries.noaa.gov/news/aug14/gallery.html",
+   "by": "Hickerson, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
    "file": "36414135.jpg",
    "alt": "Midnight parrotfish",
    "page": "https://www.inaturalist.org/photos/36414135",
-   "by": "Jacob Malcom",
-   "lic": "CC BY-SA",
-   "licurl": "https://creativecommons.org/licenses/by-sa/4.0/"
-  },
-  {
-   "file": "36417732.jpg",
-   "alt": "Blue tang",
-   "page": "https://www.inaturalist.org/photos/36417732",
    "by": "Jacob Malcom",
    "lic": "CC BY-SA",
    "licurl": "https://creativecommons.org/licenses/by-sa/4.0/"
@@ -133,25 +104,27 @@ window.PHOTOS = {
  ],
  "sombrero-reef": [
   {
+   "file": "sombrero-reef-som1.jpg",
+   "alt": "A diver at Sombrero Reef",
+   "here": true,
+   "page": "https://www.flickr.com/photos/symbiosis/54569656664",
+   "by": "Symbiosis",
+   "lic": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+   "file": "sombrero-reef-som2.jpg",
+   "alt": "Fish over the reef",
+   "here": true,
+   "page": "https://www.flickr.com/photos/1stpix_diecast_dioramas/5853663357",
+   "by": "Phil’s 1stPix",
+   "lic": "CC BY-NC-SA 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nc-sa/2.0/"
+  },
+  {
    "file": "140136313.jpg",
    "alt": "Sea fans and soft corals",
    "page": "https://www.inaturalist.org/photos/140136313",
-   "by": "Ryan McMinds",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-   "file": "140135770.jpg",
-   "alt": "Branching fire coral",
-   "page": "https://www.inaturalist.org/photos/140135770",
-   "by": "Ryan McMinds",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-   "file": "140136194.jpg",
-   "alt": "Bluehead wrasse on the reef",
-   "page": "https://www.inaturalist.org/photos/140136194",
    "by": "Ryan McMinds",
    "lic": "CC BY",
    "licurl": "https://creativecommons.org/licenses/by/4.0/"
@@ -177,26 +150,18 @@ window.PHOTOS = {
  ],
  "ginnie-springs": [
   {
-   "file": "ginnie-springs-1.jpg",
-   "alt": "Cypress trees at Ginnie Springs",
+   "file": "ginnie-springs-gin1.jpg",
+   "alt": "The water at Ginnie Springs",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Ginnie_Springs-4.jpg",
-   "by": "Mistoffeles",
-   "lic": "CC BY-SA 4.0",
-   "licurl": "https://creativecommons.org/licenses/by-sa/4.0"
+   "page": "https://www.flickr.com/photos/alachuacounty/13447870715",
+   "by": "Alachua County",
+   "lic": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0/"
   },
   {
    "file": "107676891.jpg",
    "alt": "Largemouth bass",
    "page": "https://www.inaturalist.org/photos/107676891",
-   "by": "desertnaturalist",
-   "lic": "CC BY",
-   "licurl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  {
-   "file": "107678264.jpg",
-   "alt": "Spotted sunfish",
-   "page": "https://www.inaturalist.org/photos/107678264",
    "by": "desertnaturalist",
    "lic": "CC BY",
    "licurl": "https://creativecommons.org/licenses/by/4.0/"
@@ -223,6 +188,15 @@ window.PHOTOS = {
  ],
  "blue-spring": [
   {
+   "file": "blue-spring-4.jpg",
+   "alt": "Blue Spring State Park",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Spring_State_Park_(FL).jpg",
+   "by": "Rizka",
+   "lic": "CC BY-SA 4.0",
+   "licurl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
    "file": "blue-spring-3.jpg",
    "alt": "A manatee in the water at Blue Spring",
    "here": true,
@@ -242,22 +216,40 @@ window.PHOTOS = {
  ],
  "oriskany": [
   {
-   "file": "oriskany-1.jpg",
-   "alt": "The Oriskany going down in 2006",
+   "file": "oriskany-ori1.jpg",
+   "alt": "A diver at the Oriskany’s tower",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:USS_Oriskany_sinking.jpg",
-   "by": "U.S. Navy",
-   "lic": "public domain",
-   "licurl": ""
+   "page": "https://www.flickr.com/photos/myfwcmedia/46153272462",
+   "by": "Keith Mille, Florida Fish and Wildlife",
+   "lic": "CC BY-NC-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nc-nd/2.0/"
   },
   {
-   "file": "oriskany-2.jpg",
-   "alt": "Seconds before the Oriskany sank",
+   "file": "oriskany-ori11.jpg",
+   "alt": "Divers over the deck",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Oriskany_seconds_to_sink.jpg",
-   "by": "U.S. Navy, Jeffrey P. Kraus",
-   "lic": "public domain",
-   "licurl": ""
+   "page": "https://www.flickr.com/photos/myfwcmedia/45291245835",
+   "by": "Keith Mille, Florida Fish and Wildlife",
+   "lic": "CC BY-NC-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nc-nd/2.0/"
+  },
+  {
+   "file": "oriskany-ori9.jpg",
+   "alt": "A diver beside the tower",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/45291246035",
+   "by": "Keith Mille, Florida Fish and Wildlife",
+   "lic": "CC BY-NC-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nc-nd/2.0/"
+  },
+  {
+   "file": "oriskany-ori7.jpg",
+   "alt": "The Oriskany going down in 2006",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/45291246115",
+   "by": "Keith Mille, Florida Fish and Wildlife",
+   "lic": "CC BY-NC-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nc-nd/2.0/"
   }
  ],
  "massachusetts": [
@@ -284,13 +276,22 @@ window.PHOTOS = {
  ],
  "madison-blue": [
   {
-   "file": "madison-blue-0.jpg",
-   "alt": "The park entrance",
+   "file": "madison-blue-mad5.jpg",
+   "alt": "The spring at Madison Blue",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Madison_Blue_Spring_State_Park_entrance.JPG",
-   "by": "Michael Rivera",
-   "lic": "CC BY-SA 3.0",
-   "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
+   "page": "https://www.flickr.com/photos/myfwcmedia/15170486153",
+   "by": "Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+  },
+  {
+   "file": "madison-blue-mad20.jpg",
+   "alt": "Divers in the spring",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/15169957994",
+   "by": "Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
   }
  ],
  "peacock-springs": [
@@ -373,17 +374,6 @@ window.PHOTOS = {
    "licurl": ""
   }
  ],
- "copenhagen": [
-  {
-   "file": "copenhagen-0.jpg",
-   "alt": "The beach at Pompano, looking out to where she sank",
-   "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Pompano_Beach_FL_Copenhagen_ocean_pano01.jpg",
-   "by": "Ebyabe",
-   "lic": "CC BY-SA 3.0",
-   "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
-  }
- ],
  "alexander-springs": [
   {
    "file": "alexander-springs-0.jpg",
@@ -406,24 +396,181 @@ window.PHOTOS = {
  ],
  "devils-den": [
   {
-   "file": "devils-den-0.jpg",
-   "alt": "Inside Devil's Den, under the opening in the rock",
+   "file": "devils-den-den3.jpg",
+   "alt": "Inside the cavern at Devil’s Den",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Devils-Den-Small.JPG",
-   "by": "Eric Beach",
-   "lic": "CC BY-SA 3.0",
-   "licurl": "https://creativecommons.org/licenses/by-sa/3.0"
+   "page": "https://www.flickr.com/photos/myfwcmedia/24350210200",
+   "by": "Shanna Chatraw, Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+  },
+  {
+   "file": "devils-den-den2.jpg",
+   "alt": "The way down to the water",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/24278020479",
+   "by": "Shanna Chatraw, Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+  },
+  {
+   "file": "devils-den-den5.jpg",
+   "alt": "Light from the opening, seen from underwater",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/24645750295",
+   "by": "Alicia Wellman, Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
   }
  ],
  "vandenberg": [
   {
-   "file": "vandenberg-0.jpg",
+   "file": "vandenberg-van6.jpg",
    "alt": "One of the big dishes on the Vandenberg",
    "here": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Diver_at_USNS_General_Hoyt_S._Vandenberg_(T-AGM-10)_wreck_off_Key_West_in_January_2015.JPG",
-   "by": "U.S. Navy, Mass Communication Specialist 2nd Class Nicholas S. Tenorio",
+   "page": "https://www.flickr.com/photos/myfwcmedia/20924902362",
+   "by": "Keith Mille, Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+  },
+  {
+   "file": "vandenberg-van5.jpg",
+   "alt": "A diver on the ship",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/20747896209",
+   "by": "Keith Mille, Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+  },
+  {
+   "file": "vandenberg-van1.jpg",
+   "alt": "The Vandenberg before it was sunk",
+   "here": true,
+   "page": "https://www.flickr.com/photos/myfwcmedia/20746689468",
+   "by": "Tim Donovan, Florida Fish and Wildlife",
+   "lic": "CC BY-ND 2.0",
+   "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+  }
+ ],
+ "duane": [
+  {
+   "file": "duane-duane1.jpg",
+   "alt": "A diver on the Duane",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/duane.html",
+   "by": "Matt Lawrence, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "duane-duane2.jpg",
+   "alt": "A diver behind the upper structure",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/duane.html",
+   "by": "Matt Lawrence, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "duane-duane3.jpg",
+   "alt": "The Duane at sea in World War II",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/duane.html",
+   "by": "U.S. Coast Guard",
    "lic": "public domain",
    "licurl": ""
   }
+ ],
+ "eagle": [
+  {
+   "file": "eagle-eagle1.jpg",
+   "alt": "A diver beside the Eagle",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/eagle.html",
+   "by": "Matt Lawrence, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "eagle-eagle2.jpg",
+   "alt": "The wreck after Hurricane Georges broke it in half",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/eagle.html",
+   "by": "Matthew Lawrence, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "benwood": [
+  {
+   "file": "benwood-benwood1.jpg",
+   "alt": "A diver at the Benwood’s crushed bow",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/benwood.html",
+   "by": "Matthew Lawrence, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  },
+  {
+   "file": "benwood-benwood2.jpg",
+   "alt": "The bow of the Benwood",
+   "here": true,
+   "page": "https://floridakeys.noaa.gov/shipwrecktrail/benwood.html",
+   "by": "Matt Lawrence, NOAA",
+   "lic": "public domain",
+   "licurl": ""
+  }
+ ],
+ "sand-key": [
+  {
+   "file": "sand-key-sand1.jpg",
+   "alt": "A barracuda over the reef at Sand Key",
+   "here": true,
+   "page": "https://www.flickr.com/photos/snorkelingdives/13966029497",
+   "by": "SnorkelingDives.com",
+   "lic": "CC BY 2.0",
+   "licurl": "https://creativecommons.org/licenses/by/2.0/"
+  }
+ ],
+ "alligator-reef": [
+  {
+   "file": "alligator-reef-5.jpg",
+   "alt": "The lighthouse at Alligator Reef",
+   "here": true,
+   "page": "https://commons.wikimedia.org/wiki/File:Alligator_Reef_Lighthouse_20230712.jpg",
+   "by": "Jstuby",
+   "lic": "CC0",
+   "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  }
  ]
+};
+// Stand-ins for spots with no photo of their own, always labeled as examples
+window.EXAMPLES = {
+ "wreck": {
+  "file": "example-wreck.jpg",
+  "alt": "Example of a Florida Keys wreck, not this spot",
+  "here": true,
+  "page": "https://sanctuaries.noaa.gov/news/aug14/gallery.html",
+  "by": "Hickerson, NOAA",
+  "lic": "public domain",
+  "licurl": ""
+ },
+ "reef": {
+  "file": "example-reef.jpg",
+  "alt": "Example of a Florida Keys reef, not this spot",
+  "here": true,
+  "page": "https://sanctuaries.noaa.gov/news/aug14/gallery.html",
+  "by": "Hickerson, NOAA",
+  "lic": "public domain",
+  "licurl": ""
+ },
+ "artificial": {
+  "file": "example-artificial.jpg",
+  "alt": "Example of artificial reefs on their way to be sunk, not this spot",
+  "here": true,
+  "page": "https://www.flickr.com/photos/myfwcmedia/35098875986",
+  "by": "Amy Raker, Florida Fish and Wildlife",
+  "lic": "CC BY-ND 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-nd/2.0/"
+ }
 };
