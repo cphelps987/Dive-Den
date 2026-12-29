@@ -262,3 +262,5 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 @media(max-width:640px){#dives li{grid-template-columns:minmax(0,1fr);gap:12px}}
 #log .bar .go{flex:none;white-space:nowrap}
 #detail figure img.tall{object-fit:contain;background:var(--deep)}
+@media(min-width:900px){.trip-set{grid-template-columns:repeat(4,minmax(0,220px))}}
+.trip-days .spots .add{border:0}.trip-days .add>[data-swap]{padding:0;font-weight:600}.trip-days .none{padding:10px 0}.trip-days .choose #take-any{margin-right:16px}.trip-days .choose #drop-dive{min-height:44px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
