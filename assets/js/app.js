@@ -265,7 +265,8 @@
       b.setAttribute('aria-expanded', 'true'); b.textContent = 'Close';
       b.closest('li').insertAdjacentHTML('beforeend', `<div class="choose"><button type="button" id="take-any">Surprise me</button><label for="swap-find">Choose another dive</label><input id="swap-find" maxlength="60" autocomplete="off" placeholder="Search, or type your own"><ul></ul></div>`);
       choices(b.dataset.swap); $('swap-find').focus({ preventScroll: true });
-      b.closest('li').scrollIntoView({ block: 'nearest', behavior: 'instant' }); // a list opened low on the screen would look like nothing happened
+      // a list opened low on the screen looks like nothing happened; check again in case the page was still gliding
+      const li = b.closest('li'), see = () => li.isConnected && li.scrollIntoView({ block: 'nearest', behavior: 'instant' }); see(); setTimeout(see, 450);
     }
     if (b.dataset.undo) {
       const [i, j] = b.dataset.undo.split(',').map(Number);
