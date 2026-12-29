@@ -76,7 +76,7 @@
     <table id="catch" aria-label="Seasons and limits by catch"><thead><tr><th scope="col">Catch</th><th scope="col">Where</th><th scope="col">Season</th><th scope="col">Today</th><th scope="col">Daily limit per person</th><th scope="col">Smallest size</th></tr></thead><tbody></tbody></table>
     <p>Groupers also share one daily total per person: 4 in the Gulf, or 3 in the Atlantic and Keys.</p>
     <p class="fine">Rules checked with <a href="https://myfwc.com/fishing/saltwater/recreational/">Florida Fish and Wildlife</a> on December 28, 2026. They can change mid-season, so check there on the day you dive.</p>
-    <p class="hunt-go"><button type="button" class="go" data-trip="Lobster trip">Plan a lobster trip</button><button type="button" class="plain" data-trip="Spearfishing trip">Plan a spearfishing trip</button></p>
+    <p class="hunt-go"><button type="button" class="go" id="plan-hunt">Plan a hunting trip</button></p>
 
     <div class="rules">
       <div><h2>Catching lobster</h2><ul>
@@ -144,7 +144,8 @@
 <dialog id="planbox" aria-labelledby="plan-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="plan-title">Plan a trip</h2>
   <form id="plan">
-        <label for="plan-spot">Dive spot</label><select id="plan-spot"></select>
+        <div id="hunt-fields" hidden><div class="pair"><div><label for="plan-catch">Hunting for</label><select id="plan-catch"><option>Lobster</option><option>Fish, by spear</option><option>Lobster and fish</option></select></div><div><label for="plan-area">Area</label><select id="plan-area"></select></div></div></div>
+        <label for="plan-spot">Dive spot</label><select id="plan-spot"></select><p id="hunt-note" hidden>We leave out spots where we know hunting is banned. We can’t confirm every spot, so check the rules before you go.</p>
         <div class="pair"><div><label for="plan-date">Day</label><input id="plan-date" type="date"></div><div><label for="plan-time">Time</label><input id="plan-time" type="time" value="09:00"></div>
         <div><label for="plan-level">Best for</label><select id="plan-level"><option value="snorkel">Beginners</option><option value="open">Open Water</option><option value="advanced">Advanced</option></select></div><div><label for="plan-spaces">Spaces</label><input id="plan-spaces" type="number" min="1" max="20" value="2"></div></div>
         <label for="plan-note">Note (optional)</label><input id="plan-note" maxlength="200" placeholder="I have a spare tank and two seats">

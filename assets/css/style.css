@@ -176,3 +176,5 @@ footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-s
 
 .spotback{position:sticky;top:0;z-index:2;background:#fff;padding:12px 0;margin-bottom:6px}
 #back,#shop-all{background:var(--deep);color:#fff;font-size:18px;min-height:48px}#back:hover,#shop-all:hover{background:var(--teal)}#back .arrow,#shop-all .arrow{width:26px;height:26px;stroke-width:3}
+#hunt-note{font-size:15px;color:var(--soft);margin-top:8px}
+#plan .pair label{margin-top:20px}

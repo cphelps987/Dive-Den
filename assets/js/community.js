@@ -1,6 +1,6 @@
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
-window.Community = ({ $, esc, byId, FEATURED, LEVELS }) => {
+window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote }) => {
   const cfg = window.DIVE_DEN;
   const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return local(d) };
@@ -164,7 +164,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS }) => {
     if (!$('plan-date').value || !$('plan-time').value) { msg.textContent = 'Choose a day and a time first.'; return }
     b.disabled = true;
     try {
-      await api.post({ spot: $('plan-spot').value, day: $('plan-date').value, time: $('plan-time').value, level: $('plan-level').value, spaces: +$('plan-spaces').value, note: $('plan-note').value.trim() });
+      await api.post({ spot: $('plan-spot').value, day: $('plan-date').value, time: $('plan-time').value, level: $('plan-level').value, spaces: +$('plan-spaces').value, note: tripNote() });
       $('planbox').close(); $('board-msg').textContent = 'Your trip is on the board.'; showTrips();
     } catch (e) { msg.textContent = oops(e) }
     b.disabled = false;

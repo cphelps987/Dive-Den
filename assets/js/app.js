@@ -97,7 +97,7 @@
     $('list-view').hidden = true; $('detail').hidden = false; $('side').scrollTop = 0;
     $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); fit() };
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
-    $('ask').onclick = () => { if (!FEATURED.includes(s) && ![...$('plan-spot').options].some(o => o.value === s.id)) $('plan-spot').add(new Option(`${s.name}, ${s.near}`, s.id)); $('plan-spot').value = s.id; $('plan-level').value = s.level; invite() };
+    $('ask').onclick = () => { planFor(false); if (!FEATURED.includes(s) && ![...$('plan-spot').options].some(o => o.value === s.id)) $('plan-spot').add(new Option(`${s.name}, ${s.near}`, s.id)); $('plan-spot').value = s.id; $('plan-level').value = s.level; invite() };
     photos(s); forecast(s); community.panel(s, $('local'));
   }
   // Photos are stored with the site. Each one keeps its author, licence and link.
@@ -163,12 +163,12 @@
   // ---- invite a friend ----
   const two = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   let turn = 0;
-  const community = window.Community({ $, esc, byId, FEATURED, LEVELS });
+  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote });
   async function invite() {
     const s = byId.get($('plan-spot').value), date = $('plan-date').value, time = $('plan-time').value, n = ++turn;
     const when = date ? ' on ' + new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
     const at = time ? ' at ' + new Date('2000-01-01T' + time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
-    const text = extra => { $('plan-text').value = [`Want to dive ${s.name} with me${when}${at}?`, `It’s near ${s.near}. Depth: ${depth(s).toLowerCase()}. Best for: ${LEVELS[s.level]}.`, extra, $('plan-note').value.trim(), (window.DIVE_DEN.siteUrl || location.href.split('#')[0]) + '#' + s.id].filter(Boolean).join('\n') };
+    const text = extra => { $('plan-text').value = [`Want to dive ${s.name} with me${when}${at}?`, `It’s near ${s.near}. Depth: ${depth(s).toLowerCase()}. Best for: ${LEVELS[s.level]}.`, extra, tripNote(), (window.DIVE_DEN.siteUrl || location.href.split('#')[0]) + '#' + s.id].filter(Boolean).join('\n') };
     $('plan-msg').textContent = '';
     text('');
     try {
@@ -176,11 +176,41 @@
       if (n === turn && d) text(`Forecast: ${d.sky.toLowerCase()}, ${Math.round(d.high)}°F, wind up to ${Math.round(d.wind)} knots${d.wave === null ? '' : `, waves up to ${feet(d.wave)} ft`}.`);
     } catch { /* the invite works without a forecast */ }
   }
-  $('plan-spot').innerHTML = [...FEATURED].sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.id}">${esc(s.name)}, ${esc(s.near)}</option>`).join('');
-  $('plan-spot').value = 'blue-heron-bridge';
+  // The form has two versions: any trip, or a hunting trip with only spots where no ban is known.
+  let hunting = false;
+  function tripNote() { return [hunting && `Hunting trip: ${$('plan-catch').value.toLowerCase()}.`, $('plan-note').value.trim()].filter(Boolean).join(' ') }
+  const opt = s => `<option value="${s.id}">${esc(s.name)}, ${esc(s.near)}</option>`, byName = (a, b) => a.name.localeCompare(b.name, 'en', { numeric: true });
+  const inBox = (s, a, b, c, d) => s.lat > a && s.lat < b && s.lng > c && s.lng < d;
+  const LOOE = FEATURED.find(s => s.id === 'looe-key');
+  function canHunt(s) {
+    return !['spring', 'shore'].includes(s.type) && !NOTAKE.includes(s.id)
+      && !inBox(s, 24.75, 25.35, -80.85, -80)        // Keys from Long Key north, and the Key Largo management area
+      && !(Math.hypot((s.lat - LOOE.lat) * 69, (s.lng - LOOE.lng) * 63) < 4) // around the Looe Key management area
+      && !inBox(s, 25.2, 25.9, -80.5, -80.12)        // Biscayne Bay lobster sanctuary
+      && !inBox(s, 24.5, 24.8, -83.2, -82.7);        // Dry Tortugas
+  }
+  // Areas are the featured spots of a region, or one county.
+  const areaOf = s => FEATURED.includes(s) ? '*' + s.region : s.near;
+  function huntSpots() {
+    $('plan-spot').innerHTML = SITES.filter(s => canHunt(s) && areaOf(s) === $('plan-area').value).sort(byName).map(s => `<option value="${s.id}">${esc(s.name)}${FEATURED.includes(s) ? ', ' + esc(s.near) : ''}, ${depth(s).toLowerCase()}</option>`).join('');
+    huntLevel();
+  }
+  const huntLevel = () => { const s = byId.get($('plan-spot').value); if (hunting && s) $('plan-level').value = s.level };
+  function planFor(hunt) {
+    if (hunt === hunting && $('plan-spot').options.length) return;
+    hunting = hunt;
+    $('hunt-fields').hidden = $('hunt-note').hidden = !hunt;
+    $('plan-title').textContent = hunt ? 'Plan a hunting trip' : 'Plan a trip';
+    if (hunt) {
+      const areas = new Map(); SITES.filter(canHunt).forEach(s => areas.set(s.region, (areas.get(s.region) || new Set()).add(areaOf(s))));
+      $('plan-area').innerHTML = [...$('region').options].filter(o => areas.has(o.value)).map(o => `<optgroup label="${o.text}">${[...areas.get(o.value)].sort().map(a => `<option value="${esc(a)}">${a[0] === '*' ? o.text + ' (featured)' : esc(a)}</option>`).join('')}</optgroup>`).join('');
+      $('plan-area').value = '*southeast'; huntSpots();
+    } else { $('plan-spot').innerHTML = [...FEATURED].sort(byName).map(opt).join(''); $('plan-spot').value = 'blue-heron-bridge'; $('plan-level').value = 'snorkel' }
+  }
+  planFor(false);
   const soon = new Date(); soon.setDate(soon.getDate() + ((6 - soon.getDay() + 7) % 7 || 7));
   $('plan-date').value = local(soon); $('plan-date').min = local(new Date());
-  $('plan').addEventListener('input', e => { if (e.target.id !== 'plan-text') invite() });
+  $('plan').addEventListener('input', e => { if (e.target.id === 'plan-area') huntSpots(); if (e.target.id === 'plan-spot') huntLevel(); if (e.target.id !== 'plan-text') invite() });
   $('plan').addEventListener('submit', async e => {
     e.preventDefault();
     const text = $('plan-text').value;
@@ -192,7 +222,7 @@
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   // ---- pages: each section belongs to one, chosen by the address ----
-  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', hunt: 'hunt', before: 'prep', pack: 'prep' };
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep' };
   const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
   let page = null, mapSeen = false;
   function goPage(id) {
@@ -206,8 +236,9 @@
       if (next === 'map') { map.invalidateSize({ animate: false }); chart(); if (!mapSeen) fit(); mapSeen = true }
       if (!first && !byId.has(id)) { const h = document.querySelector(`[data-view="${next}"] h1`); h.tabIndex = -1; h.focus({ preventScroll: true }) }
     }
-    $('planbox').open && id !== 'plan' && $('planbox').close();
-    if (id === 'plan' && !$('planbox').open) $('planbox').showModal();
+    const wants = id === 'plan' || id === 'plan-hunting';
+    if ($('planbox').open && !wants) $('planbox').close();
+    if (wants) { planFor(id === 'plan-hunting'); invite(); if (!$('planbox').open) $('planbox').showModal() }
     if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   // ---- the back arrow: returns to the last place on a different page ----
@@ -215,7 +246,7 @@
   const pageOf = id => PAGES[id] || 'map';
   let past = [];
   function trail(id) {
-    if (id === 'plan') id = 'friends';
+    if (id === 'plan' || id === 'plan-hunting') id = 'friends';
     if (past.length > 1 && past[past.length - 2] === id) past.pop();
     else if (past[past.length - 1] !== id) past.push(id);
     const last = past.findLast(p => pageOf(p) !== page), to = last !== undefined ? last : page === 'map' ? null : 'top';
@@ -291,11 +322,8 @@
     $('notake').innerHTML = NOTAKE.map(i => `<a href="#${i}">${esc(byId.get(i).name)}</a>`).join(', ');
   }
   $('plan-open').onclick = () => { $('board-msg').textContent = ''; location.hash = 'plan' };
-  $('planbox').addEventListener('close', () => { if (location.hash === '#plan') history.replaceState(null, '', '#friends') });
-  $('hunt').addEventListener('click', e => {
-    const b = e.target.closest('[data-trip]'); if (!b) return;
-    $('plan-note').value = b.dataset.trip; $('plan-note').dispatchEvent(new Event('input', { bubbles: true })); location.hash = 'plan';
-  });
+  $('planbox').addEventListener('close', () => { if (location.hash.startsWith('#plan')) history.replaceState(null, '', '#friends') });
+  $('plan-hunt').onclick = () => { $('board-msg').textContent = ''; location.hash = 'plan-hunting' };
 
   // ---- packing list ----
   const GEAR = [['Certification card'], ['Mask, snorkel and fins', 'dive mask snorkel fins'], ['Wetsuit', 'scuba wetsuit'], ['Regulator, BCD and computer', 'scuba regulator BCD'], ['Tanks and weights'], ['Divers-down flag', 'divers down flag buoy'], ['Dive light, where allowed', 'dive light'], ['Reef-safe sunscreen, water and a towel']];
