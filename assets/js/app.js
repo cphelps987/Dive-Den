@@ -246,16 +246,18 @@
     if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   // ---- the back arrow: returns to the last place on a different page ----
-  const NAMES = { map: 'the map', shops: 'Shops', friends: 'Dive friends', hunt: 'Hunting', prep: 'Trip prep' };
+  const NAMES = { shops: 'Shops', friends: 'Dive friends', hunt: 'Hunting', prep: 'Trip prep' };
   const pageOf = id => PAGES[id] || 'map';
   let past = [];
   function trail(id) {
     if (id === 'plan' || id === 'plan-hunting') id = 'friends';
     if (past.length > 1 && past[past.length - 2] === id) past.pop();
     else if (past[past.length - 1] !== id) past.push(id);
-    const last = past.findLast(p => pageOf(p) !== page), to = last !== undefined ? last : page === 'map' ? null : 'top';
-    $('backbar').hidden = to === null;
-    if (to === null) return;
+    const last = past.findLast(p => pageOf(p) !== page), to = last !== undefined ? last : null;
+    // The menu already leads to the map, so only a dive spot or another page earns a back button.
+    const plain = to === null || pageOf(to) === 'map' && !byId.has(to);
+    $('backbar').hidden = plain;
+    if (plain) return;
     $('go-back').querySelector('span').textContent = 'Back to ' + (byId.get(to)?.name || NAMES[pageOf(to)]);
     $('go-back').onclick = () => { past = past.slice(0, past.lastIndexOf(to) + 1); if (!past.length) past = [to]; location.hash = to || 'top' };
   }
@@ -378,4 +380,7 @@
   }).catch(() => { $('all-note').textContent = 'Only our featured spots loaded. Refresh to try the full list again.' });
 
   gear(); seasons(); filter(); invite(); addEventListener('hashchange', route); route();
+  // A direct link to a page would otherwise scroll past the menu
+  const settle = () => { if (Object.hasOwn(PAGES, location.hash.slice(1)) && location.hash !== '#pack') scrollTo({ top: 0, behavior: 'instant' }) };
+  if (document.readyState === 'complete') settle(); else addEventListener('load', () => requestAnimationFrame(settle), { once: true });
 })();
