@@ -56,9 +56,9 @@ nav{display:flex;gap:4px}nav a{padding:12px 10px;text-decoration:none;font-weigh
 #list a:hover,.spots a:hover{background:#e9f5f6}#list a:focus-visible{outline-offset:-3px}
 #list span,.spots span{flex:1;line-height:1.3}#list b,.spots b{font-weight:600;display:block}#list small,.spots small{font-size:15px;color:var(--soft)}
 #list em,.spots em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
-#detail{padding:0 22px 24px;outline:none}
-.photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;scrollbar-width:none}
-figure{margin:0;flex:0 0 100%;scroll-snap-align:start}figure img{width:100%;height:240px;object-fit:cover;display:block}figcaption{font-size:14px;padding:6px 22px 0;color:var(--soft)}
+#detail{padding:0 clamp(16px,3vw,40px) 40px;outline:none;background:#fff;border:1px solid var(--deep);margin-top:16px}
+.photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+figure{margin:0;flex:0 0 100%;scroll-snap-align:start}figure img{width:100%;height:clamp(240px,30vw,360px);border-radius:6px;object-fit:cover;display:block}figcaption{font-size:14px;padding:6px 0 0;color:var(--soft)}
 figcaption a{display:inline}.flip{display:flex;align-items:center;gap:6px;margin:4px 0 0 -8px}.flip button{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
 #detail h2{font-size:32px;margin-top:14px;overflow-wrap:anywhere}
 #more{display:block;width:calc(100% - 36px);min-height:48px;margin:16px 18px;border:1px solid var(--deep);border-radius:6px;background:none;font-weight:600}
@@ -106,7 +106,7 @@ textarea{font:inherit;color:inherit;padding:12px 14px!important;resize:vertical;
 #shop-bar{display:block}#shop-bar h2{margin-top:24px}#shop-count{color:var(--soft)}#shop-count:empty{display:none}.shopband .fine{margin-top:40px;color:var(--soft)}
 #shop-title:focus{outline:none}#shop-list details[open]>*:not(summary){max-width:560px}
 .towns>li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px}.towns h3{margin:16px 0 0;font-size:20px}.towns ul{list-style:none;padding:0;margin:0}.towns li li:last-child{border:0}.towns summary{display:flex;justify-content:space-between;gap:24px;align-items:baseline}
-#local{margin:26px 0 0}#local h3:not(:first-child){margin-top:26px}
+
 .reviews{list-style:none;padding:0;margin:8px 0}.reviews li{padding:10px 0;border-top:1px solid var(--line)}
 .stars{color:#9a5b00;letter-spacing:1px}.stars i{color:#c9d0d2;font-style:normal}
 fieldset{border:0;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}legend{font-weight:600;margin-bottom:5px}
@@ -165,7 +165,6 @@ footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-s
   .app{grid-template-columns:minmax(0,1fr);height:auto}#map{height:min(52vh,420px)}
   
   .side{border-left:0;border-top:1px solid var(--deep);max-height:460px}
-  #detail{padding-bottom:20px}
 }
 @media(max-width:640px){
   .hunt .head{flex-wrap:wrap}
@@ -200,5 +199,10 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #board .acts{align-self:stretch;justify-content:space-between}#board .report{margin-bottom:-11px}.reviews .report{display:flex;align-items:center;margin-left:auto}#board .flag,.reviews .flag{margin-right:-12px}
 @media(max-width:640px){#board .report{margin-bottom:0;margin-left:auto}}
 #cost-note{font-size:15px;color:var(--soft);margin:8px 0 0}#board .meta .cost{flex-basis:100%;color:var(--deep);font-weight:600}
-#close-by{padding:0;margin:26px 0 0}#close-by:empty{display:none}.spots a{padding:10px 0}
+#close-by:empty{display:none}.spots a{padding:10px 0}
 .learn{display:flex;justify-content:space-between;align-items:center;gap:20px 32px;flex-wrap:wrap;margin-top:32px;padding-top:32px;border-top:1px solid var(--line)}.learn p{margin:8px 0 0}#train-note{max-width:65ch}
+/* A chosen spot opens full width under the map */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px);margin-top:24px}.cols+.cols{margin-top:40px;padding-top:36px;border-top:1px solid var(--line)}
+#detail .cols>section{padding:0;margin:0}#detail h2{font-size:clamp(32px,4vw,44px)}#detail dl{margin-top:0}#detail .about{margin-top:16px}#detail .photos[hidden]~.about{margin-top:0}
+#ask{display:inline-flex;text-decoration:none}#detail .links{margin-top:12px}#list a[aria-current]{background:var(--shoal)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:32px}.cols+.cols{margin-top:32px;padding-top:28px}.cols>section:empty{display:none}.app.picked{border-bottom-width:1px}.app.picked .side{display:none}}

@@ -54,7 +54,7 @@
   }
   function list() {
     $('list').innerHTML = shown.slice(0, limit).map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span><em>${depth(s)}</em></a></li>`).join('');
-    $('more').hidden = shown.length <= limit;
+    $('more').hidden = shown.length <= limit; markList();
   }
   $('more').onclick = () => { const at = limit; limit += 100; list(); $('list').children[at].querySelector('a').focus() };
   const NOTAKE = ['christ-statue', 'molasses-reef', 'alligator-reef', 'sombrero-reef', 'looe-key', 'sand-key']; // sanctuary preservation areas
@@ -73,8 +73,15 @@
       m.remove(); m.setIcon(pin(s)); if (shown.includes(s)) cluster.addLayer(m);
     }
     const was = current; current = null;
-    $('detail').hidden = true; $('list-view').hidden = false;
-    if (focus && was) document.querySelector(`#list a[href="#${was}"]`)?.focus();
+    $('detail').hidden = true; document.querySelector('.app').classList.remove('picked'); markList();
+    if (focus && was) document.querySelector(`#list a[href="#${was}"]`)?.focus({ preventScroll: true });
+  }
+  // Show which spot is open in the list beside the map
+  function markList() {
+    $('list').querySelector('[aria-current]')?.removeAttribute('aria-current');
+    const a = current && $('list').querySelector(`a[href="#${current}"]`); if (!a) return;
+    a.setAttribute('aria-current', 'true');
+    const box = $('side'), top = a.offsetTop - box.offsetTop; if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - a.offsetHeight) box.scrollTop = top - box.clientHeight / 3;
   }
 
   const miles = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)) };
@@ -96,16 +103,16 @@
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spotback"><button type="button" class="backbtn" id="back"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m7-7-7 7 7 7"/></svg>Back to all dive spots</button></div>
-      <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p>
-      <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
-      <p>${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}
-      <section id="forecast"><h3>5-day forecast</h3><p>Loading the forecast…</p></section>
-      <section id="close-by"></section>
-      <div id="local"></div>
-      <p class="links"><a href="#plan" id="ask">Plan a trip here</a><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p>`;
-    $('list-view').hidden = true; $('detail').hidden = false; $('side').scrollTop = 0;
-    $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); fit() };
+      <div class="cols"><div><div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
+      <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}</div>
+      <div><dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
+      <a href="#plan" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</a>
+      <p class="links"><a href="https://forecast.weather.gov/MapClick.php?lat=${s.lat}&lon=${s.lng}">${boat ? 'Marine warnings' : 'Weather warnings'}</a>${boat ? '' : `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a>`}<a href="${esc(s.src)}">Source</a></p></div></div>
+      <div class="cols"><section id="forecast"><h3>5-day forecast</h3><p>Loading the forecast…</p></section><section id="close-by"></section></div>
+      <div id="local" class="cols"></div>`;
+    $('detail').hidden = false; document.querySelector('.app').classList.add('picked'); markList();
+    $('back').onclick = () => { history.pushState(null, '', '#top'); close(true); map.invalidateSize({ animate: false }); fit(); document.querySelector('.app').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }) };
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
     $('ask').onclick = () => { planFor(false); if (!FEATURED.includes(s) && ![...$('plan-spot').options].some(o => o.value === s.id)) $('plan-spot').add(new Option(`${s.name}, ${s.near}`, s.id)); $('plan-spot').value = s.id; $('plan-level').value = s.level; invite() };
     photos(s); forecast(s); closeBy(s); community.panel(s, $('local'));
@@ -277,8 +284,9 @@
     trail(id);
     if (byId.has(id)) {
       show(id);
-      const app = document.querySelector('.app'), narrow = innerWidth <= 860, target = narrow ? $('side') : app, box = target.getBoundingClientRect();
-      if (box.top < 0 || box.top > innerHeight * .5) target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: narrow ? 'center' : 'start' });
+      // The details open under the map, so bring them up while leaving the chosen pin in view
+      const top = $('detail').getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * .5) scrollTo({ top: scrollY + top - Math.round(innerHeight * .4), behavior: calm ? 'auto' : 'smooth' });
       $('detail').focus({ preventScroll: true });
     } else if (current && ['', 'top'].includes(id)) close();
   }

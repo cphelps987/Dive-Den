@@ -262,7 +262,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
 
   // ---- called when a dive spot opens ----
   function panel(s, el) {
-    el.innerHTML = `<h3>Dive shops and charters nearby</h3><ul class="shops"></ul><p><a href="#shops">See everything near ${esc(s.name)}</a></p><h3>Diver reviews</h3><div class="spot-rev"></div>`;
+    el.innerHTML = `<section><h3>Dive shops and charters nearby</h3><ul class="shops"></ul><p><a href="#shops">See everything near ${esc(s.name)}</a></p></section><section><h3>Diver reviews</h3><div class="spot-rev"></div></section>`;
     el.querySelector('a[href="#shops"]').onclick = () => { near = s; area = ''; cap = 24; $('shop-q').value = ''; $('shop-kind').value = ''; showShops() };
     loaded.then(() => { const c = closest(s, 60).slice(0, 3); el.querySelector('.shops').innerHTML = c.length ? c.map(([x, d]) => card(x, d)).join('') : '<li>None listed within 60 miles.</li>' }).catch(() => {});
     reviews(el.querySelector('.spot-rev'), 'spot:' + s.id);
