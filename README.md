@@ -30,4 +30,4 @@ The site is one `index.html`. Each section has a `data-view` that says which pag
 
 ## Lobster and spearfishing rules
 
-The table lives in `CATCH` in `assets/js/app.js`. Rules were checked with Florida Fish and Wildlife on December 28, 2026. After the `RECHECK` date (July 1, 2027) the page stops saying what is open today. Check the rules again, then update the table, that date and the date shown on the page.
+The seasons, limits and wildlife photo credits live in `CATCH` in `assets/js/app.js`. Rules were checked with Florida Fish and Wildlife on December 28, 2026. After the `RECHECK` date (July 1, 2027) the page stops saying what is open today. Check the rules again, then update the table, that date and the date shown on the page.

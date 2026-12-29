@@ -71,34 +71,29 @@
   </section>
 
   <section class="hunt" id="hunt" data-view="hunt">
-    <h1>Lobster and spearfishing</h1>
-    <p>Seasons and limits for Florida state waters, which reach 9 miles out in the Gulf and 3 miles in the Atlantic. Federal waters can differ.</p>
-    <table id="catch" aria-label="Seasons and limits by catch"><thead><tr><th scope="col">Catch</th><th scope="col">Where</th><th scope="col">Season</th><th scope="col">Today</th><th scope="col">Daily limit per person</th><th scope="col">Smallest size</th></tr></thead><tbody></tbody></table>
-    <p>Groupers also share one daily total per person: 4 in the Gulf, or 3 in the Atlantic and Keys.</p>
-    <p class="fine">Rules checked with <a href="https://myfwc.com/fishing/saltwater/recreational/">Florida Fish and Wildlife</a> on December 28, 2026. They can change mid-season, so check there on the day you dive.</p>
-    <p class="hunt-go"><button type="button" class="go" id="plan-hunt">Plan a hunting trip</button></p>
+    <div class="head"><h1>Lobster and spearfishing</h1><button type="button" class="go" id="plan-hunt">Plan a hunting trip</button></div>
+    <p>Seasons and daily limits per person in Florida state waters.</p>
+    <ul id="catch"></ul>
+    <p class="fine">Groupers also share one daily total: 4 in the Gulf, or 3 in the Atlantic and Keys. State waters reach 9 miles out in the Gulf and 3 miles in the Atlantic, and federal rules can differ. Checked with <a href="https://myfwc.com/fishing/saltwater/recreational/">Florida Fish and Wildlife</a> on December 28, 2026. Seasons can change, so check there on the day you dive.</p>
 
-    <div class="rules">
-      <div><h2>Catching lobster</h2><ul>
+    <div class="rules"><h2>Know the rules</h2>
+      <details><summary>Catching lobster</summary><div><ul>
         <li>You need a saltwater fishing license and a lobster permit, unless you’re exempt.</li>
         <li>Carry a gauge and measure in the water. The body shell must be longer than 3 inches.</li>
         <li>Use your hands or a net. Spears, hooks and anything else that can pierce the shell are illegal.</li>
         <li>Put back any lobster carrying eggs, and keep your catch whole until you’re on land.</li>
-        <li>In the Keys, there’s no night diving for lobster during the two-day sport season.</li></ul></div>
-      <div><h2>Spearfishing</h2><ul>
+        <li>In the Keys, there’s no night diving for lobster during the two-day sport season.</li></ul></div></details>
+      <details><summary>Spearfishing</summary><div><ul>
         <li>Stay 100 yards from public swimming beaches, fishing piers and bridges where fishing is allowed.</li>
         <li>Stay 100 feet from jetties that show above the water. The last 500 yards of a very long jetty can be an exception.</li>
         <li>No spearing in state waters of the Keys from Long Key north to the Miami-Dade line.</li>
         <li>No spearing in fresh water, including springs, or in state park waters.</li>
-        <li>Rebreathers are only allowed for lionfish. Powerheads aren’t allowed for spearing.</li></ul></div>
-      <div><h2>Never spear these</h2>
-        <p>Lobster, stone crab, blue crab, snook, red drum, spotted seatrout, weakfish, tarpon, bonefish, permit, pompano, African pompano, tripletail, goliath grouper, Nassau grouper, sharks, manta rays, spotted eagle rays, sturgeon, billfish and ornamental reef fish such as angelfish and butterflyfish.</p></div>
-      <div><h2>Good first catch: lionfish</h2>
-        <p>Lionfish are invasive, so there’s no season, size or limit. You don’t need a license if you use a pole spear, Hawaiian sling, handheld net or a spear made only for lionfish.</p>
-        <p>Their spines are venomous. If you’re stung, soak the wound in hot, not scalding, water for 30 to 90 minutes and get medical help if you need it.</p></div>
-      <div class="wide"><h2>Look, but don’t take</h2>
-        <p>These spots on our map are protected reefs where you can’t spear or take lobster: <span id="notake"></span>.</p>
-        <p>Spearfishing is also banned in the Key Largo and Looe Key management areas. Everglades and Dry Tortugas national parks are closed to lobster all year, and John Pennekamp park is closed during the two-day season.</p></div>
+        <li>Rebreathers are only allowed for lionfish. Powerheads aren’t allowed for spearing.</li></ul></div></details>
+      <details><summary>Where hunting is banned</summary><div><p>These spots on our map are protected reefs where you can’t spear or take lobster: <span id="notake"></span>.</p>
+        <p>Spearfishing is also banned in the Key Largo and Looe Key management areas. Everglades and Dry Tortugas national parks are closed to lobster all year, and John Pennekamp park is closed during the two-day season.</p></div></details>
+      <details><summary>What you can’t spear</summary><div><p>Lobster, stone crab, blue crab, snook, red drum, spotted seatrout, weakfish, tarpon, bonefish, permit, pompano, African pompano, tripletail, goliath grouper, Nassau grouper, sharks, manta rays, spotted eagle rays, sturgeon, billfish and ornamental reef fish such as angelfish and butterflyfish.</p></div></details>
+      <details><summary>Lionfish: licenses and stings</summary><div><p>Lionfish are invasive, so there’s no season, size or limit. You don’t need a license if you use a pole spear, Hawaiian sling, handheld net or a spear made only for lionfish.</p>
+        <p>Their spines are venomous. If you’re stung, soak the wound in hot, not scalding, water for 30 to 90 minutes and get medical help if you need it.</p></div></details>
     </div>
   </section>
 
@@ -172,7 +167,7 @@
 <footer>
   <a class="logo" href="#top">The Dive Den</a>
   <p>Started in 2017 as a group project by Courtney Phelps and classmates. Rebuilt in 2026.</p>
-  <p>Reef records from Florida Fish and Wildlife. Dive shops from the Overture Maps Foundation. Coastline from Natural Earth. Weather from Open-Meteo. Each spot links to its source.</p>
+  <p>Reef records from Florida Fish and Wildlife. Dive shops from the Overture Maps Foundation. Coastline from Natural Earth. Weather from Open-Meteo. Wildlife photos from iNaturalist, resized and cropped. Each spot links to its source.</p>
 </footer>
 
 <script src="vendor/leaflet/leaflet.js"></script>

@@ -293,19 +293,26 @@
 
   // ---- lobster and spearfishing ----
   // Season ends are [month, day]. Checked with FWC on 2026-12-28; after RECHECK the page stops saying what is open today.
-  const RECHECK = '2027-07-01', LOB = 'More than 3 in. body shell';
+  const RECHECK = '2027-07-01', SA = 'https://creativecommons.org/licenses/by-sa/4.0/', BY = 'https://creativecommons.org/licenses/by/4.0/', CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+  // name, photo, what the photo shows, [iNaturalist photo id, author, licence, link], [where, season, open dates, limit, size]...
   const CATCH = [
-    ['Spiny lobster', 'All of Florida', 'Aug 6 to Mar 31', [8, 6, 3, 31], '6', LOB],
-    ['Spiny lobster, two-day season', 'All of Florida', 'July 28 and 29, 2027', [7, 28, 7, 29], '12, or 6 in the Keys and Biscayne National Park', LOB],
-    ['Hogfish', 'Gulf', 'All year', true, '5', '14 in. to the fork of the tail'],
-    ['Hogfish', 'Atlantic and Keys', 'May 1 to Oct 31', [5, 1, 10, 31], '1', '16 in. to the fork of the tail'],
-    ['Red grouper', 'Gulf', 'All year', true, '2', '20 in.'],
-    ['Red grouper', 'Atlantic and Keys', 'May 1 to Dec 31', [5, 1, 12, 31], '3', '20 in.'],
-    ['Black grouper', 'Gulf', 'All year', true, '4', '24 in.'],
-    ['Black grouper', 'Atlantic and Keys', 'May 1 to Dec 31', [5, 1, 12, 31], '1 black or gag', '24 in.'],
-    ['Gag grouper', 'Gulf', 'Closed until Sept 1, 2027', false, '2 when open', '24 in.'],
-    ['Gag grouper', 'Atlantic and Keys', 'May 1 to Aug 1', [5, 1, 8, 1], '1 black or gag', '24 in.'],
-    ['Lionfish', 'All of Florida', 'All year', true, 'No limit', 'Any size']
+    ['Spiny lobster', 'lobster', 'A spiny lobster on a reef, long antennae spread', ['72788779', 'TheMongrelKoi', 'CC0', CC0],
+      ['Regular season', 'Aug 6 to Mar 31', [8, 6, 3, 31], '6 a day', 'body shell over 3 inches'],
+      ['Two-day season', 'July 28 and 29, 2027', [7, 28, 7, 29], '12 a day, or 6 in the Keys and Biscayne National Park', 'body shell over 3 inches']],
+    ['Hogfish', 'hogfish', 'A hogfish with a long snout and tall fin spines', ['58838322', 'Matteo Cassella', 'CC BY-SA', SA],
+      ['Gulf', 'All year', true, '5 a day', 'at least 14 inches to the fork of the tail'],
+      ['Atlantic and Keys', 'May 1 to Oct 31', [5, 1, 10, 31], '1 a day', 'at least 16 inches to the fork of the tail']],
+    ['Lionfish', 'lionfish', 'A striped lionfish with its spines fanned out', ['44494384', 'Dan Schofield', 'CC BY', BY],
+      ['All of Florida', 'All year', true, 'No limit', 'any size. Invasive, so take all you can. The spines are venomous']],
+    ['Red grouper', 'red', 'A red grouper swimming over a reef', ['62223123', 'Robert Webster', 'CC BY-SA', SA],
+      ['Gulf', 'All year', true, '2 a day', 'at least 20 inches'],
+      ['Atlantic and Keys', 'May 1 to Dec 31', [5, 1, 12, 31], '3 a day', 'at least 20 inches']],
+    ['Black grouper', 'black', 'A large black grouper with two divers behind it', ['58963183', 'Matteo Cassella', 'CC BY-SA', SA],
+      ['Gulf', 'All year', true, '4 a day', 'at least 24 inches'],
+      ['Atlantic and Keys', 'May 1 to Dec 31', [5, 1, 12, 31], '1 black or gag a day', 'at least 24 inches']],
+    ['Gag grouper', 'gag', 'A young gag grouper held above the water', ['133709895', 'naokitakebayashi', 'CC BY-SA', SA],
+      ['Gulf', 'Closed until Sept 1, 2027', false, '2 a day when open', 'at least 24 inches'],
+      ['Atlantic and Keys', 'May 1 to Aug 1', [5, 1, 8, 1], '1 black or gag a day', 'at least 24 inches']]
   ];
   function season(w, day) { // day is YYYY-MM-DD in Florida
     if (day >= RECHECK) return null;
@@ -315,10 +322,8 @@
   }
   function seasons() {
     const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-    document.querySelector('#catch tbody').innerHTML = CATCH.map(([n, where, when, w, bag, size]) => {
-      const o = season(w, day);
-      return `<tr><th scope="row">${n}</th><td data-th="Where">${where}</td><td data-th="Season">${when}</td><td data-th="Today" class="${o ? 'yes' : ''}">${o === null ? 'Check FWC' : o ? 'Open' : 'Closed'}</td><td data-th="Daily limit">${bag}</td><td data-th="Smallest size">${size}</td></tr>`;
-    }).join('');
+    $('catch').innerHTML = CATCH.map(([name, file, alt, [id, by, lic, link], ...rows]) => `<li><figure><img src="assets/photos/catch-${file}.jpg" alt="${alt}" loading="lazy"><figcaption><a href="https://www.inaturalist.org/photos/${id}">Photo: ${esc(by)}</a>, <a href="${link}">${lic}</a></figcaption></figure>
+      <h2>${name}</h2>${rows.map(([where, when, w, bag, size]) => { const o = season(w, day); return `<div class="row"><h3>${where}</h3><b class="${o ? 'yes' : ''}">${o === null ? 'Check FWC' : o ? 'Open now' : 'Closed'}</b><p>${when}</p><p>${bag}, ${size}.</p></div>` }).join('')}</li>`).join('');
     $('notake').innerHTML = NOTAKE.map(i => `<a href="#${i}">${esc(byId.get(i).name)}</a>`).join(', ');
   }
   $('plan-open').onclick = () => { $('board-msg').textContent = ''; location.hash = 'plan' };

@@ -136,11 +136,13 @@ blockquote{margin:36px 0 0;font-size:clamp(21px,2.4vw,29px);line-height:1.35;max
 
 .before>h1{grid-column:1/-1}
 .hunt{padding-block:clamp(40px,6vw,76px)}
-#catch{width:100%;border-collapse:collapse;margin-top:32px;text-align:left}#catch thead th{font-size:15px;color:var(--soft);padding:0 16px 10px 0;vertical-align:bottom;font-weight:500}
-#catch tbody tr{border-top:1px solid var(--line)}#catch td,#catch th{text-align:left;white-space:normal;border:0}#catch td,#catch tbody th{padding:16px 24px 16px 0;vertical-align:top}#catch tbody th{font-weight:600}#catch .yes{font-weight:700;color:#0b6b4a}
-.hunt-go{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.hunt-go .plain{margin:0}
-.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px clamp(32px,6vw,88px);margin-top:64px}.rules .wide{grid-column:1/-1}.rules h2{font-size:27px}
-.rules ul{padding-left:20px;margin:16px 0 0}.rules li{margin-bottom:12px}
+#catch{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
+#catch figure{margin:0}#catch img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--shoal)}#catch figcaption{font-size:13px;color:var(--soft);margin-top:6px;padding:0}#catch img[src*=gag]{object-position:85% 50%}
+#catch h2{font-size:25px;margin:14px 0 4px}#catch .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:12px 0;border-top:1px solid var(--line)}#catch h2+.row{border-top:0}#catch h3{margin:0;font-size:17px}#catch .row b{color:var(--soft);font-weight:600}#catch .row .yes{color:#0b6b4a}#catch .row p{grid-column:1/-1;margin-top:2px}
+.hunt>.fine{margin-top:36px;max-width:80ch}
+.rules{margin-top:64px}.rules>h2{font-size:27px;padding-bottom:18px;border-bottom:1px solid var(--deep)}.rules details{border-bottom:1px solid var(--line)}
+.rules summary{cursor:pointer;list-style:none;position:relative;padding:18px 40px 18px 0;font-size:20px;font-weight:600}.rules summary::-webkit-details-marker{display:none}.rules summary::after{content:'+';position:absolute;right:6px;top:14px;font-size:24px;font-weight:400}.rules [open]>summary::after{content:'−'}
+.rules details>div{padding-bottom:26px;max-width:72ch}.rules ul{padding-left:20px;margin:0}.rules li{margin-bottom:10px}.rules details p:first-child{margin-top:0}
 
 .pack{background:var(--land);padding-block:clamp(40px,6vw,72px)}
 #gear{list-style:none;padding:0;margin:24px 0;columns:2;column-gap:clamp(24px,4vw,56px)}
@@ -157,18 +159,19 @@ blockquote{margin:36px 0 0;font-size:clamp(21px,2.4vw,29px);line-height:1.35;max
 footer{background:var(--deep);color:#fff;padding-block:32px 40px}footer p{font-size:15px}
 
 @media(max-width:860px){
-  #catch thead{display:none}#catch,#catch tbody,#catch tr,#catch td,#catch tbody th{display:block}#catch tbody tr{padding:18px 0}#catch tbody th{padding:0 0 8px;font-size:20px}#catch td{padding:4px 0;display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px}#catch td::before{content:attr(data-th);color:var(--soft);font-weight:400}
+  #catch{grid-template-columns:repeat(2,minmax(0,1fr))}
   .app{grid-template-columns:minmax(0,1fr);height:auto}#map{height:min(52vh,420px)}
   
   .side{border-left:0;border-top:1px solid var(--deep);max-height:460px}
   #detail{padding-bottom:20px}
 }
 @media(max-width:640px){
+  .hunt .head{flex-wrap:wrap}
   #areas ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#areas button{padding:16px;min-height:104px}.towns>li{grid-template-columns:minmax(0,1fr)}.towns h3{margin-top:24px}.towns summary{display:block}
   #board li{grid-template-columns:minmax(0,1fr);gap:12px}#board li h3{margin:0}.when span{display:inline;margin-left:8px}#board .acts{flex-direction:row;align-items:center;gap:20px;margin-top:8px!important}
   header{flex-wrap:wrap;gap:0;padding-block:10px 2px}nav{width:100%;margin-left:-10px;overflow-x:auto}nav a{padding-inline:9px;font-size:16px}
   #filters{grid-template-columns:repeat(2,minmax(0,1fr))}.search{grid-column:1/-1}
-  .before,.rules,.news,.caves{grid-template-columns:minmax(0,1fr)}.flagcard{max-width:150px}
+  .before,.news,.caves,#catch{grid-template-columns:minmax(0,1fr)}.flagcard{max-width:150px}
   .before dl{grid-template-columns:minmax(0,1fr);gap:14px}
   #gear{columns:1}.shopbar{grid-template-columns:minmax(0,1fr)}
 }
