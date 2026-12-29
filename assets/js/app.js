@@ -192,13 +192,14 @@
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
       <a href="#plan" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</a></div>
-      <div class="cols"><div><div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
-      <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}</div>
-      <div><dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
-      <section id="alerts"><h3>Weather warnings</h3><p>Checking for warnings…</p></section>${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}</div></div>
+      <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
+      <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
+      <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
       <section id="days"></section>
-      <div class="cols"><section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section><section id="close-by"></section></div>
-      <div id="local" class="cols"></div><p class="fine">Facts about this spot come from <a href="${esc(s.src)}">${sourceName(s.src)}</a>.</p>`;
+      <section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section>
+      <section id="alerts"><h3>Weather warnings</h3><p>Checking for warnings…</p></section>
+      <section id="close-by"></section>
+      <div id="local"></div><p class="fine">Facts about this spot come from <a href="${esc(s.src)}">${sourceName(s.src)}</a>.</p>`;
     $('detail').hidden = false; markList();
     map.setView([s.lat, s.lng], Math.max(map.getZoom(), s.region === 'keys' || s.region === 'southeast' ? 10 : 8), { animate: !calm });
     $('ask').onclick = () => { pickSpot(s); invite() };
@@ -269,7 +270,7 @@
       const now = dates[0] === dateAfter(0);
       box.innerHTML = `${title}${window.SAVED_FORECAST ? `<p class="demo">Preview: a real forecast saved ${esc(window.SAVED_FORECAST.when)}${f.from ? ` for ${esc(f.from)}, close by` : ''}. The live site loads a fresh one.</p>` : ''}
         ${now && f.water !== null ? `<p>Water at the surface: <b>${Math.round(f.water * 1.8 + 32)}°F</b></p>` : ''}
-        ${days.length ? `<table><thead><tr><th>Day</th><th>High</th><th>Wind</th>${sea ? '<th>Waves</th>' : '<th>Rain</th>'}</tr></thead><tbody>${days.map(d => `<tr><th scope="row">${day(d.date)}<small>${d.sky}</small></th><td>${Math.round(d.high)}°F</td><td>${Math.round(d.wind)} kn ${from(d.dir)}</td><td>${sea ? (d.wave === null ? 'Not yet' : feet(d.wave) + ' ft') : Math.round(d.rain) + '%'}</td></tr>`).join('')}</tbody></table>` : ''}
+        ${days.length ? `<ul class="sky">${days.map(d => `<li><b>${day(d.date)}</b><span>${d.sky}</span><dl><div><dt>High</dt><dd>${Math.round(d.high)}°F</dd></div><div><dt>Wind</dt><dd>${Math.round(d.wind)} kn ${from(d.dir)}</dd></div><div>${sea ? `<dt>Waves</dt><dd>${d.wave === null ? 'Not yet' : feet(d.wave) + ' ft'}</dd>` : `<dt>Rain</dt><dd>${Math.round(d.rain)}%</dd>`}</div></dl></li>`).join('')}</ul>` : ''}
         ${missing.length ? `<p>${missing[0] < dateAfter(0) ? 'Pick a day from today on.' : missing[0] < dateAfter(REACH) ? 'Some of these days have no forecast right now.' : `The forecast only reaches ${REACH} days ahead. ${days.length ? 'The rest of your dates start' : 'Your dates start'} showing here on ${day(plusDays(missing[0], 1 - REACH))}.`}</p>` : ''}
         ${days.some(d => d.date > dateAfter(6)) ? '<p>Anything more than a week out can change a lot, so check again before you go.</p>' : ''}
         <p class="credit">Daily highs from <a href="https://open-meteo.com/">Open-Meteo</a>, units converted (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Less accurate close to shore.</p>`;

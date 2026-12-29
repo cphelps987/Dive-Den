@@ -201,12 +201,10 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #close-by:empty{display:none}.spots a{padding:10px 0}
 .learn{display:flex;justify-content:space-between;align-items:center;gap:20px 32px;flex-wrap:wrap;margin-top:32px;padding-top:32px;border-top:1px solid var(--line)}.learn p{margin:8px 0 0}#train-note{max-width:65ch}
 /* A chosen spot opens full width under the map */
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px);margin-top:24px}.cols+.cols{margin-top:40px;padding-top:36px;border-top:1px solid var(--line)}
-#detail .cols>section{padding:0;margin:0}#detail h2{font-size:clamp(32px,4vw,44px)}#detail dl{margin-top:0}#detail .about{margin-top:16px}#detail .photos[hidden]~.about{margin-top:0}
+#detail h2{font-size:clamp(32px,4vw,44px)}#detail .about{margin-top:16px}#detail .photos[hidden]~.about{margin-top:0}
 #ask{display:inline-flex;text-decoration:none}#detail .links{margin-top:12px}#list a[aria-current]{background:var(--shoal)}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:32px}.cols+.cols{margin-top:32px;padding-top:28px}.cols>section:empty{display:none}}
 /* Day, weekend and week plans */
-#detail #days{padding:36px 0 0;margin:40px 0 0;border-top:1px solid var(--line)}#days>p{margin-top:8px}#days+.cols{margin-top:40px;padding-top:36px;border-top:1px solid var(--line)}
+#detail #days{padding:36px 0 0;margin:40px 0 0;border-top:1px solid var(--line)}#days>p{margin-top:8px}
 .lengths{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.lengths button,#trip-map{min-height:48px;padding:0 22px;border:1px solid var(--deep);border-radius:6px;background:#fff;font-weight:600}.lengths [aria-pressed=true]{background:var(--deep);color:#fff}
 .trip-set{display:grid;grid-template-columns:repeat(2,minmax(0,220px));grid-auto-flow:column;grid-template-rows:auto auto;gap:6px 16px;margin-top:26px}.trip-set label{font-weight:600}.trip-set input,.trip-set select{width:100%;min-height:48px;border:1px solid #7ba3aa;border-radius:6px;background:#fff;padding:0 12px}
 .trip-days{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}.trip-days>li{background:#e9f5f6;border-radius:6px;padding:20px;display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:0}
@@ -214,5 +212,14 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 .trip-days [data-swap]{background:none;border:0;min-height:44px;padding:0 0 0 8px;text-decoration:underline;text-underline-offset:3px;font-size:15px}.trip-days .gap{margin-top:12px;color:var(--soft)}.trip-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 /* Top of a dive spot */
 .spot-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;padding-top:28px}.spot-top h2{margin-top:0}#detail>.fine{margin-top:32px}
-#detail #alerts{padding:0;margin-top:24px}#alerts p{margin-top:8px}.alerts{list-style:none;padding:0;margin:10px 0 0}.alerts li{background:#fff3d6;border-radius:6px;padding:12px 16px;margin-top:8px}
+#alerts p{margin-top:8px}.alerts{list-style:none;padding:0;margin:10px 0 0}.alerts li{background:#fff3d6;border-radius:6px;padding:12px 16px;margin-top:8px}
 #all-spots{margin:0 18px 14px;min-height:44px;padding:0 16px;border:1px solid var(--deep);border-radius:6px;background:#fff;font-weight:600}#plan-sky{font-size:15px;margin:14px 0 0}#plan-sky:empty{display:none}
+/* One full-width flow: facts, photos, trip, forecast, warnings, then what's nearby */
+#detail>section,#local>section{padding:36px 0 0;margin:40px 0 0;border-top:1px solid var(--line)}#detail>#close-by:empty{display:none}
+#detail>dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:24px 0 0;border:0;background:var(--line)}#detail>dl div{display:block;padding:14px 0 14px 20px;border:0;background:#fff}#detail>dl div:first-child{padding-left:0}#detail>dl dd{text-align:left;font-size:19px;margin-top:2px}
+#detail .photos{margin-top:24px}#detail .about{margin-top:24px}#detail .photos[hidden]~.about{margin-top:24px}
+.sky,#close-by .spots{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.sky li{background:#e9f5f6;border-radius:6px;padding:16px 18px}.sky b,.sky span{display:block}.sky span{font-size:15px}
+#detail .sky dl{margin:10px 0 0;border:0}#detail .sky dl div{padding:3px 0;border:0;gap:8px}#forecast>p{margin-top:12px}
+#close-by .spots li{display:grid}#close-by .spots a{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-content:start;align-items:start}#close-by .spots .ic{margin-top:2px}#close-by .spots em{grid-column:2;font-size:15px}
+@media(max-width:640px){.sky,#close-by .spots{grid-template-columns:minmax(0,1fr)}#detail>dl dd{font-size:16px}#detail>dl div{padding-left:12px}#detail>dl dt{font-size:15px}.lengths button{flex:1 1 100%}.sky li{display:grid;grid-template-columns:1fr auto;gap:0 12px}#detail .sky dl{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:6px}#detail .sky dl div{display:block}#detail .sky dd{text-align:left}}
+#detail figure img{height:clamp(240px,38vw,480px)}#detail p{max-width:75ch;text-wrap:pretty}
