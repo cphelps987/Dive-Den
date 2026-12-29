@@ -196,5 +196,6 @@ a[href^="tel:"]{white-space:nowrap}
 .go:has(.li),.links a:has(.li){display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .host{display:flex;gap:9px}.host .li{margin-top:3px;color:var(--teal)}
 #board h3{display:flex;gap:9px;align-items:baseline}#board h3 .ic{align-self:center}#board .meta{display:flex;flex-wrap:wrap;gap:4px 22px}#board .meta span{display:flex;align-items:center;gap:8px}#board .meta .li{width:18px;height:18px}
-button.flag{min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft)}button.flag:hover{color:var(--deep)}#board .flag{margin-right:-12px}.reviews .flag{margin-left:-12px}
-@media(max-width:640px){#board .flag{margin:0}}
+button.flag{min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft)}button.flag:hover{color:var(--deep)}/* Report sits in the bottom right corner of each card */
+#board .acts{align-self:stretch;justify-content:space-between}#board .report{margin-bottom:-11px}.reviews .report{display:flex;align-items:center;margin-left:auto}#board .flag,.reviews .flag{margin-right:-12px}
+@media(max-width:640px){#board .report{margin-bottom:0;margin-left:auto}}

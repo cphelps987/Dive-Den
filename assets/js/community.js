@@ -132,7 +132,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
         <p class="host">${line('person')}<span>With <b>${own ? 'you' : esc(t.person?.name || 'a diver')}</b></span></p>
         ${t.note ? `<p>${esc(t.note)}</p>` : ''}
         <p class="meta"><span>${line('people')}${t.spaces} ${t.spaces === 1 ? 'space' : 'spaces'}</span><span>${line('card')}Best for: ${LEVELS[t.level]}</span></p></div>
-        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message" aria-label="Message ${esc(t.person?.name || 'this diver')} about ${esc(s ? s.name : 'this trip')}">${line('talk')}Message</button><button type="button" data-do="report" class="flag" title="Report this trip" aria-label="Report this trip">${line('flag')}</button>`}</p></li>`;
+        <p class="acts">${own ? '<button type="button" data-do="unpost">Remove my trip</button>' : `<button type="button" class="go" data-do="message" aria-label="Message ${esc(t.person?.name || 'this diver')} about ${esc(s ? s.name : 'this trip')}">${line('talk')}Message</button><button type="button" data-do="report" class="report flag" title="Report this trip" aria-label="Report this trip">${line('flag')}</button>`}</p></li>`;
     }).join('') : '<li>No trips yet. Post the first one.</li>';
   }
   board.onclick = e => {
@@ -202,7 +202,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon }) => {
     try { list = await api.reviews(target) } catch { el.innerHTML = '<p>We can’t load reviews right now.</p>'; return }
     const me = api.me()?.id, avg = list.length ? (list.reduce((a, r) => a + r.stars, 0) / list.length).toFixed(1) : null;
     el.innerHTML = `${avg ? `<p>${stars(Math.round(avg))} <b>${avg}</b> from ${list.length} ${list.length === 1 ? 'review' : 'reviews'}</p>` : '<p>No reviews yet. Been here? Write the first one.</p>'}
-      <ul class="reviews">${list.map(r => `<li data-id="${esc(r.id)}">${stars(r.stars)} <b>${esc(r.person?.name || 'Diver')}</b><p>${esc(r.body)}</p>${r.author === me ? '<button type="button">Remove my review</button>' : `<button type="button" class="flag" title="Report this review" aria-label="Report this review">${line('flag')}</button>`}</li>`).join('')}</ul>
+      <ul class="reviews">${list.map(r => `<li data-id="${esc(r.id)}">${stars(r.stars)} <b>${esc(r.person?.name || 'Diver')}</b><p>${esc(r.body)}</p>${r.author === me ? '<button type="button">Remove my review</button>' : `<button type="button" class="report flag" title="Report this review" aria-label="Report this review">${line('flag')}</button>`}</li>`).join('')}</ul>
       <form><fieldset><legend>Your rating</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset>
       <label>Your review<textarea name="body" rows="3" minlength="10" maxlength="1000" required></textarea></label><button type="submit">Post review</button><p role="status"></p></form>`;
     el.querySelector('ul').onclick = e => {
