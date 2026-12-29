@@ -246,3 +246,6 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #take-any{min-height:48px;padding:0 22px;margin-bottom:16px;border:0;border-radius:6px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer}#take-any:hover{background:var(--deep)}
 .trip-days .choose .harder{font-weight:600;padding:14px 8px 6px;margin-top:8px;border-top:1px solid var(--line)}.choose .harder:first-child{border:0;margin:0}
 #all-spots{margin-top:14px}
+#visit .visit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:18px}#visit .visit>div{background:#e1f1df;border-radius:6px;padding:20px}#visit h4{margin:0;font-size:19px}#visit .has+h4,#visit p+h4{margin-top:22px}#visit .visit p{margin-top:12px;font-size:16px}
+.fees,.has{list-style:none;margin:10px 0 0;padding:0}.fees li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #b9d6b8}.fees b{white-space:nowrap;font-weight:600}.has{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}.has li{display:flex;gap:8px;line-height:1.35}.has .li{flex:none;margin-top:1px;color:var(--teal)}
+#visit .now{background:#fddfd2;border-radius:6px;padding:14px 18px;margin-top:14px}

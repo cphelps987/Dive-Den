@@ -116,7 +116,7 @@
   const deepest = s => s.max ?? s.min;
   function tripPool(s, level, reach) {
     const wet = s.type === 'spring', seen = new Set([s.name.toLowerCase()]);
-    return SITES.filter(x => x !== s && (x.type === 'spring') === wet && ORDER.indexOf(x.level) <= ORDER.indexOf(level) && (FEATURED.includes(x) || !/unnamed|^[a-z]{2} ?-?\d/i.test(x.name)))
+    return SITES.filter(x => x !== s && !x.cave && (x.type === 'spring') === wet && ORDER.indexOf(x.level) <= ORDER.indexOf(level) && (FEATURED.includes(x) || !/unnamed|^[a-z]{2} ?-?\d/i.test(x.name)))
       .map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= reach).sort((a, b) => a[1] - b[1]).map(x => x[0])
       .filter(x => { const n = x.name.toLowerCase(); return !seen.has(n) && seen.add(n) });
   }
@@ -287,6 +287,15 @@
   // ---- one dive spot ----
   const SOURCES = { 'en.wikipedia.org': 'Wikipedia', 'dan.org': 'Divers Alert Network', 'visitfloridakeys.com': 'the Florida Keys Wreck Trek', 'fla-keys.com': 'the Florida Keys tourism council', 'www.scubadiversworld.com': 'Scuba Divers World', 'myfwc.com': 'Florida Fish and Wildlife', 'myescambia.com': 'Escambia County', 'www.floridastateparks.org': 'Florida State Parks', 'www.mywaltonfl.gov': 'Walton County', 'www.nps.gov': 'the National Park Service', 'www.scubadiving.com': 'Scuba Diving magazine', 'www.visitflorida.com': 'Visit Florida' };
   const sourceName = u => { const h = new URL(u).hostname; return SOURCES[h] || h };
+  // Springs: what it costs, when it's open and what's there
+  function visit(s) {
+    const v = (window.SPRINGS || {})[s.id]; if (!v) return '';
+    const tick = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+    return `<section id="visit"><h3>Fees and amenities</h3>${v.now && local(new Date()) <= v.now[0] ? `<p class="now"><b>Right now:</b> ${esc(v.now[1])}</p>` : ''}
+      <div class="visit"><div><h4>What it costs</h4><ul class="fees">${v.fees.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('')}</ul><p>${esc(v.note)}</p></div>
+      <div><h4>What’s there</h4><ul class="has">${v.has.map(a => `<li>${tick}${esc(a)}</li>`).join('')}</ul>${v.none ? `<p>${esc(v.none)}</p>` : ''}<h4>Hours</h4><p>${esc(v.hours)}</p></div></div>
+      <p class="fine">Prices from <a href="${esc(v.url)}">${esc(v.from)}</a>, checked ${SPRINGS.checked}. They can change, so check before you go.</p></section>`;
+  }
   function show(id) {
     const s = byId.get(id);
     if (!s || current === id) return; // already open, so keep their dates, plan and anything they typed
@@ -297,9 +306,10 @@
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
       <button type="button" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</button></div>
-      <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
+      <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${s.cave ? 'Certified cave divers' : LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
+      ${visit(s)}
       <section id="days"></section>
       <section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section>
       <section id="alerts"><h3>Weather warnings</h3><p>Checking for warnings…</p></section>

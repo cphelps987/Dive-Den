@@ -36,3 +36,7 @@ The seasons, limits and wildlife photo credits live in `CATCH` in `assets/js/app
 ## Trip plans
 
 Each dive spot has "Plan a trip" for one to seven days. People can ask for recommendations (two dives a day near that spot, at or below the chosen experience level, deeper dive first) or type in their own dives. `fillTrip` in `assets/js/app.js` makes the recommendations.
+
+## Spring fees and amenities
+
+`assets/js/springs.js` holds prices, hours and amenities for the 11 springs, checked December 29, 2026. Recheck them a few times a year using the link in each entry, then update `checked`. A `now` notice hides itself after its date. Morrison and Alexander Springs prices come from a spring guide, not the park, so confirm those first. Spots marked `cave: true` in `sites.js` are for certified cave divers only, and the trip planner never suggests them.
