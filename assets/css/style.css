@@ -253,7 +253,7 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #detail .demo{background:none;padding:0;font-size:14px;color:var(--soft);margin-top:6px}#alerts .fine{font-size:14px;margin-top:10px}.alerts{margin-top:16px}.alerts li{margin-top:0;padding:14px 18px}.alerts li+li{margin-top:8px}.alerts b{font-weight:600}
 .trip-days .spots>li{scroll-margin:16px}
 /* dive log */
-#log-sign,#dives .acts button{min-height:48px}#log-sign{padding:0 20px;border:1px solid var(--deep);border-radius:6px;background:none;font-weight:600}
+#dives .acts button{min-height:48px}
 #log .bar{margin-top:36px}#log-sum span{display:block;font-weight:400}#log-sum:empty::before{content:"Your dives";font-weight:600}
 #dives{list-style:none;padding:0;margin:0}#dives li{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:8px 32px;padding:28px 0;border-bottom:1px solid var(--line);align-items:start}#dives li.none{display:block}#dives p{margin:0}#dives h3{margin:0;display:flex;gap:9px;align-items:baseline}#dives h3 .ic{align-self:center}#dives h3~p{margin-top:8px;max-width:70ch;overflow-wrap:anywhere}#dives .acts{margin:0!important}
 #log-form label{display:block;font-weight:600;margin-top:14px}#log-form fieldset{margin-top:18px}#log-form fieldset label{margin:0;font-weight:400}#log-form .check{font-weight:400;margin-top:16px}#log-form select{width:100%;min-height:48px;border:1px solid #7ba3aa;border-radius:6px;background:#fff;padding:0 14px}#log-form [type=submit]{width:100%;margin-top:18px}
@@ -274,3 +274,5 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 
 .limit{background:#fff4d6;color:#4d3900;border-left:4px solid #d99a00;border-radius:6px;padding:14px 18px;margin:16px 0}.limit a{color:inherit}.limit p{margin:0}.limit-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px!important}.limit-acts button{min-height:44px;padding:8px 16px;border:1px solid #4d3900;border-radius:6px;background:#fff;color:#4d3900;font-weight:600}.limit-acts button:hover{background:#4d3900;color:#fff}#trip-limit:empty{display:none}
 #caves .limit{margin:12px 0 16px}.caves h3{margin:20px 0 6px}.caves>.fine{grid-column:1/-1}.before .zones{grid-template-columns:minmax(0,1fr);gap:14px;margin:12px 0 0}.before .zones dt{font-size:19px;color:inherit;white-space:normal}
+
+header #sign{min-height:44px;padding:0 18px;border-color:#fff;color:#fff;white-space:nowrap;margin-left:auto;flex:none}header #sign:hover{background:#fff;color:var(--deep)}header nav{margin-left:auto}header nav+#sign{margin-left:8px}@media(max-width:860px){header{flex-wrap:wrap;gap:0;padding-block:10px 2px}header nav{order:3;margin-left:-10px;width:100%;overflow-x:auto}header #sign,header nav+#sign{margin-left:auto}}

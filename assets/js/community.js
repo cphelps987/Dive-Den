@@ -239,7 +239,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   const span = m => m < 60 ? `${m} minutes` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
   async function showLog() {
     const list = $('dives'), me = api.me();
-    $('log-sign').textContent = me?.name ? 'Sign out' : 'Sign in'; $('log-sum').textContent = '';
+    $('log-sum').textContent = '';
     if (!me?.name) { dives = []; list.innerHTML = '<li class="none"><p>Sign in to start your log. It’s free, and there’s no password.</p></li>'; return }
     try { dives = await api.dives() } catch { list.innerHTML = '<li class="none"><p>We can’t load your log right now. Refresh to try again.</p></li>'; return }
     const mins = dives.reduce((a, d) => a + (d.minutes || 0), 0), deep = Math.max(0, ...dives.map(d => d.depth || 0));
@@ -268,7 +268,6 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   function logSpot() { const other = !$('log-spot').value; $('log-other').hidden = !other; $('log-place').required = other; $('log-share').hidden = other || editing !== null; if (other) $('log-review').checked = false }
   $('log-spot').onchange = logSpot;
   $('log-new').onclick = () => needMe(() => openLog());
-  $('log-sign').onclick = () => $('sign').click();
   logForm.onsubmit = e => { e.preventDefault(); busy(logForm, $('log-msg'), async () => {
     const spot = $('log-spot').value || null, stars = +logForm.elements.stars.value || null, notes = $('log-notes').value.trim(), share = $('log-review').checked;
     if (share && (!stars || notes.length < 10)) { $('log-msg').textContent = 'To post a review, pick a rating and write at least 10 characters in your notes.'; return }
@@ -349,6 +348,6 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     api.ready.then(() => { if (!api.me()) { step('email'); $('account-msg').textContent = 'That sign-in link is too old or was already used. Enter your email for a new one.'; if (!box.open) box.showModal() } }).catch(() => {});
   }
   if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = $('log-demo').hidden = !cfg.demo }
-  else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-sign').hidden = $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
+  else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
   return { panel };
 };
