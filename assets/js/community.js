@@ -343,6 +343,11 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     showTrips().then(showInbox); showLog();
     if (api.me() && !api.me().name) { step('name'); if (!box.open) box.showModal() }
   }
+  // A sign-in link that is old or already used comes back with an error in the address
+  if (api && /[#&]error(_code)?=/.test(location.hash)) {
+    history.replaceState(null, '', location.pathname);
+    api.ready.then(() => { if (!api.me()) { step('email'); $('account-msg').textContent = 'That sign-in link is too old or was already used. Enter your email for a new one.'; if (!box.open) box.showModal() } }).catch(() => {});
+  }
   if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = $('log-demo').hidden = !cfg.demo }
   else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-sign').hidden = $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
   return { panel };
