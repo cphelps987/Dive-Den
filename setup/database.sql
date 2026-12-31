@@ -156,6 +156,8 @@ create policy "remove from my log" on dives for delete to authenticated using (d
 create policy "report" on reports for insert to authenticated with check (reporter = auth.uid());
 create policy "report a closed shop" on shop_reports for insert to authenticated with check (reporter = auth.uid());
 
+-- Some projects open every new table to visitors by default, so close them all first, then allow only what the site needs.
+revoke all on all tables in schema public from anon, authenticated;
 grant usage on schema public to anon, authenticated;
 grant select on profiles, trips, reviews to anon, authenticated;
 grant select on messages, dives to authenticated;
