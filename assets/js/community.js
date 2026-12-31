@@ -76,7 +76,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
         if (t.host !== 'me') msgs.push({ ...base, id: id(), author: t.host, from: t.person, body: 'This is a sample reply. On the live site, a real diver answers here.' });
       },
       reviews: async t => reviews.filter(r => r.target === t),
-      async review(r) { reviews.unshift({ ...r, id: id(), author: 'me', person: { name: me.name } }) },
+      async review(r) { if (reviews.some(x => x.target === r.target && x.author === 'me')) throw new Error('duplicate'); reviews.unshift({ ...r, id: id(), author: 'me', person: { name: me.name } }) },
       async unreview(x) { reviews.splice(reviews.findIndex(r => r.id === x), 1) },
       dives: async () => [...dives].sort((a, b) => b.day.localeCompare(a.day)),
       async logDive(d, x) { if (x) Object.assign(dives.find(v => v.id === x), d); else dives.unshift({ ...d, id: id() }) },
@@ -228,8 +228,8 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     const me = api.me()?.id, avg = list.length ? (list.reduce((a, r) => a + r.stars, 0) / list.length).toFixed(1) : null;
     el.innerHTML = `${avg ? `<p>${stars(Math.round(avg))} <b>${avg}</b> from ${list.length} ${list.length === 1 ? 'review' : 'reviews'}</p>` : '<p>No reviews yet. Been here? Write the first one.</p>'}
       <ul class="reviews">${list.map(r => `<li data-id="${esc(r.id)}">${stars(r.stars)} <b>${esc(r.person?.name || 'Diver')}</b><p>${esc(r.body)}</p>${r.author === me ? '<button type="button">Remove my review</button>' : `<button type="button" class="report flag" title="Report this review" aria-label="Report this review">${line('flag')}</button>`}</li>`).join('')}</ul>
-      <form><fieldset><legend>Your rating</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset>
-      <label>Your review<textarea name="body" rows="3" minlength="10" maxlength="1000" required></textarea></label><button type="submit">Post review</button><p role="status"></p></form>`;
+      ${me && list.some(r => r.author === me) ? '<p class="mine">You’ve reviewed this place. To change your review, remove it and write a new one.</p>' : `<form><fieldset><legend>Your rating</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" required><span>${n}</span></label>`).join('')}</fieldset>
+      <label>Your review<textarea name="body" rows="3" minlength="10" maxlength="1000" required></textarea></label><button type="submit">Post review</button><p role="status"></p></form>`}`;
     el.querySelector('ul').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       const r = list.find(x => x.id === b.closest('li').dataset.id);
@@ -237,8 +237,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       else needMe(() => report(b, r.id, 'review'));
     };
     const form = el.querySelector('form');
-    form.onsubmit = e => { e.preventDefault(); needMe(() => busy(form, form.querySelector('[role=status]'), async () => {
-      await api.review({ target, stars: +form.elements.stars.value, body: form.elements.body.value.trim() });
+    if (form) form.onsubmit = e => { e.preventDefault(); needMe(() => busy(form, form.querySelector('[role=status]'), async () => {
+      try { await api.review({ target, stars: +form.elements.stars.value, body: form.elements.body.value.trim() }) }
+      catch (x) { if (!/duplicate|unique/i.test(x.message)) throw x; form.querySelector('[role=status]').textContent = 'You already reviewed this place. Remove that review first to write a new one.'; return }
       reviews(el, target);
     })) };
   }
