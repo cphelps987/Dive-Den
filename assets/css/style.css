@@ -282,3 +282,7 @@ header #sign{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 1
 #messages,#log{min-height:62vh}
 #only-note{grid-column:1/-1}#only-note:empty{display:none}#only-note p{background:#fff4d6;color:#4d3900;border-radius:6px;padding:10px 14px;margin:0}#only-note p+p{margin-top:8px}#only-note a{color:inherit}
 #only{align-items:center}#only-label{font-weight:600;margin-right:4px}.head-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.head-acts .plain{margin:0}
+/* One arrow for every drop-down, clear of the edge. Browsers put their own arrow too close to it. */
+select{-webkit-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2307303d' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:18px!important;padding-right:42px!important;text-overflow:ellipsis}
+@media(forced-colors:active){select{-webkit-appearance:auto!important;appearance:auto!important;background-image:none!important}}
+@media(max-width:380px){select{padding-left:12px!important;padding-right:32px!important;background-position:right 9px center!important}}
