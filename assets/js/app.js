@@ -43,9 +43,9 @@
 
   // ---- filters and list ----
   const on = new Set(Object.keys(TYPES));
-  $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('');
-  let shown = SITES, current = null, limit = 60, onlyTrip = false;
-  const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.about].join(' ').toLowerCase().replace(/’/g, "'");
+  $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('') + '<button type="button" id="drift-only" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9V4l6 4.500-6 4.500v-3H3zM6 16h9v-2l5 3.500-5 3.500v-2H6z"/></svg>Drift dives only</button>';
+  let shown = SITES, current = null, limit = 60, onlyTrip = false, drift = false;
+  const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.drift ? 'drift dive' : '', s.about].join(' ').toLowerCase().replace(/’/g, "'");
 
   function fit() {
     const pts = shown.map(s => [s.lat, s.lng]);
@@ -75,7 +75,7 @@
   function filter(move = true) {
     limit = 60;
     const q = $('q').value.trim().toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean), r = $('region').value, l = $('level').value;
-    shown = SITES.filter(s => on.has(s.type) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
+    shown = SITES.filter(s => on.has(s.type) && (!drift || s.drift) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
     cluster.clearLayers(); cluster.addLayers(shown.filter(s => s.id !== current).map(s => marks[s.id]));
     onlyTrip = false; here = shown; count(); list();
     if (move) fit(); else look();
@@ -309,7 +309,7 @@
     }
   });
   // ---- one dive spot ----
-  const SOURCES = { 'en.wikipedia.org': 'Wikipedia', 'dan.org': 'Divers Alert Network', 'visitfloridakeys.com': 'the Florida Keys Wreck Trek', 'fla-keys.com': 'the Florida Keys tourism council', 'www.scubadiversworld.com': 'Scuba Divers World', 'myfwc.com': 'Florida Fish and Wildlife', 'myescambia.com': 'Escambia County', 'www.floridastateparks.org': 'Florida State Parks', 'www.mywaltonfl.gov': 'Walton County', 'www.nps.gov': 'the National Park Service', 'www.scubadiving.com': 'Scuba Diving magazine', 'www.visitflorida.com': 'Visit Florida' };
+  const SOURCES = { 'en.wikipedia.org': 'Wikipedia', 'dan.org': 'Divers Alert Network', 'visitfloridakeys.com': 'the Florida Keys Wreck Trek', 'fla-keys.com': 'the Florida Keys tourism council', 'www.scubadiversworld.com': 'Scuba Divers World', 'myfwc.com': 'Florida Fish and Wildlife', 'myescambia.com': 'Escambia County', 'www.floridastateparks.org': 'Florida State Parks', 'www.mywaltonfl.gov': 'Walton County', 'www.nps.gov': 'the National Park Service', 'www.scubadiving.com': 'Scuba Diving magazine', 'www.visitflorida.com': 'Visit Florida', 'www.puravidadivers.com': 'Pura Vida Divers' };
   const sourceName = u => { const h = new URL(u).hostname; return SOURCES[h] || h };
   // Springs: what it costs, when it's open and what's there
   function visit(s) {
@@ -325,14 +325,14 @@
     if (!s || current === id) return; // already open, so keep their dates, plan and anything they typed
     close();
     current = id;
-    if (!shown.includes(s)) { $('filters').reset(); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
+    if (!shown.includes(s)) { $('filters').reset(); drift = false; $('drift-only').setAttribute('aria-pressed', false); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
       <button type="button" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</button></div>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${s.cave ? 'Certified cave divers' : LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
-      <p class="about">${esc(s.about)}</p>${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
+      <p class="about">${esc(s.about)}</p>${s.drift ? '<p>Drift dive: the current carries you along while the boat follows. <a href="#drift">How drift diving works</a></p>' : ''}${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
       ${visit(s)}
       <section id="days"></section>
       <section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section>
@@ -499,7 +499,7 @@
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   // ---- pages: each section belongs to one, chosen by the address ----
-  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', log: 'log' };
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', log: 'log' };
   const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
   let page = null, mapSeen = false;
   let mapY = 0; // how far down the map page they were
@@ -523,7 +523,7 @@
     const wants = id === 'plan' || id === 'plan-hunting';
     if ($('planbox').open && !wants) $('planbox').close();
     if (wants) openPlan(id === 'plan-hunting');
-    if (moved && ['pack', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
+    if (moved && ['pack', 'drift', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   function route() {
     let id = location.hash.slice(1);
@@ -544,8 +544,10 @@
   $('filters').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); close(); filter(); if (shown.length && $('q').value.trim()) open(shown[0].id) });
   let typing;
   ['q', 'region', 'level'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { close(); filter() }, i === 'q' ? 150 : 0) }));
+  $('see-drift').onclick = () => { location.hash = 'top'; setTimeout(() => { if (!drift) $('drift-only').click(); $('drift-only').focus() }, 60) };
   $('types').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'drift-only') { drift = !drift; b.setAttribute('aria-pressed', drift); close(); return filter() }
     const t = b.dataset.t; on.has(t) ? on.delete(t) : on.add(t);
     b.setAttribute('aria-pressed', on.has(t)); close(); filter();
   });
@@ -556,6 +558,7 @@
     const wrap = $('chart').parentElement, step = Math.max(30, (wrap.clientWidth - 130) / deep.length), w = 130 + step * deep.length, k = 2, top = 14, h = top + 210 * k + 130;
     const y = d => top + d * k;
     const rule = (d, t) => `<line x1="0" x2="${w}" y1="${y(d)}" y2="${y(d)}" class="rule"/><text x="0" y="${y(d) - 28}" class="ruletext"><tspan class="ft">${d} ft</tspan><tspan x="0" dy="19">${t}</tspan></text>`;
+    $('key').innerHTML = Object.entries(TYPES).filter(([t]) => deep.some(s => s.type === t)).map(([t, [many]]) => `<li><i class="${t}"></i>${many}</li>`).join('');
     $('chart').innerHTML = `<svg width="${w}" height="${h}" role="group" aria-label="Depth of each dive spot"><line x1="0" x2="${w}" y1="${top}" y2="${top}" class="surface"/>${rule(60, 'Open Water limit')}${rule(130, 'Recreational limit')}` +
       deep.map((s, i) => {
         const x = 130 + step * (i + .5), from = s.min || (s.type === 'wreck' && s.max > 10 ? s.max - 8 : 0); // wreck tops we don't know show as a short mark
@@ -650,6 +653,6 @@
 
   gear(); seasons(); filter(); invite(); addEventListener('hashchange', route); route();
   // A direct link to a page would otherwise scroll past the menu
-  const settle = () => { if (Object.hasOwn(PAGES, location.hash.slice(1)) && location.hash !== '#pack') scrollTo({ top: 0, behavior: 'instant' }) };
+  const settle = () => { if (Object.hasOwn(PAGES, location.hash.slice(1)) && !['#pack', '#drift'].includes(location.hash)) scrollTo({ top: 0, behavior: 'instant' }) };
   if (document.readyState === 'complete') settle(); else addEventListener('load', () => requestAnimationFrame(settle), { once: true });
 })();

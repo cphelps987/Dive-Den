@@ -44,3 +44,7 @@ Each dive spot has "Plan a trip" for one to seven days. People can ask for recom
 ## Photos
 
 `assets/js/photos.js` lists every photo with its credit and license. Photos marked ND have to stay unedited and uncropped. Photos marked NC (the Oriskany and one each of Looe Key and Sombrero Reef) can only be used while the site is free with no ads or sales, so take those out if that ever changes. Spots with no photo of their own show an example, always labeled as one.
+
+## Drift dives
+
+Spots with `drift: true` in `assets/js/sites.js` show up under "Drift dives only" and link to the drift diving section on Trip prep. The Juno Ledge and Breakers Reef positions are estimated from descriptions, so check them with a local charter.
