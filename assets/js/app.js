@@ -729,6 +729,22 @@
     send.disabled = false;
   });
 
+  // The unsubscribe link in our emails. It asks first, because mail scanners open links on their own.
+  const leaving = /^#unsubscribe=([0-9a-f-]{36})$/.exec(location.hash)?.[1];
+  if (leaving && base) {
+    history.replaceState(null, '', location.pathname);
+    $('leave').showModal();
+    $('leave-form').onsubmit = async e => {
+      e.preventDefault();
+      const b = e.target.querySelector('[type=submit]'); b.disabled = true; $('leave-msg').textContent = '';
+      try {
+        const r = await fetch(`${base}/rest/v1/rpc/leave_list`, { method: 'POST', headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ link: leaving }) });
+        if (!r.ok) throw new Error(r.status);
+        e.target.hidden = true; $('leave-title').textContent = 'You’re off the list'; $('leave-msg').textContent = 'We’ve deleted your address, and we won’t email you about new spots.';
+      } catch { b.disabled = false; $('leave-msg').textContent = 'That didn’t go through. Check your connection and try again.' }
+    };
+  }
+
   // ---- Florida's public reef records ----
   const AREA = { panhandle: 'Escambia,Santa Rosa,Okaloosa,Walton,Bay,Gulf,Franklin,Wakulla', gulf: 'Taylor,Dixie,Levy,Citrus,Hernando,Pasco,Pinellas,Hillsborough,Manatee,Sarasota,Charlotte,Lee,Collier', northeast: 'Nassau,Duval,St. Johns,Flagler,Volusia,Brevard', southeast: 'Indian River,St. Lucie,Martin,Palm Beach,Broward,Miami-Dade', keys: 'Monroe' };
   const regionOf = c => Object.keys(AREA).find(k => AREA[k].split(',').includes(c));

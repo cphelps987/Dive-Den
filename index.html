@@ -224,6 +224,10 @@
   <form id="step-name" hidden><label for="account-name">First name or nickname</label><input id="account-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers will see this name, so please leave out your last name.</p><label class="check"><input id="account-adult" type="checkbox" required><span>I’m 18 or older</span></label><button type="submit">Finish</button></form>
   <p id="account-msg" role="status"></p>
 </dialog>
+<dialog id="leave" aria-labelledby="leave-title">
+  <button type="button" data-close aria-label="Close">×</button><h2 id="leave-title">Leave the email list?</h2>
+  <form id="leave-form"><p>We’ll delete your address from the list for new dive spots. If you have an account, it stays as it is.</p><button type="submit">Unsubscribe</button></form><p id="leave-msg" role="status"></p>
+</dialog>
 <dialog id="settings" aria-labelledby="set-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="set-title">Settings</h2>
   <form id="set-form"><label for="set-name">First name or nickname</label><input id="set-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers see this name on your trips, reviews and messages. Please leave out your last name.</p><button type="submit">Save</button></form>
@@ -264,6 +268,6 @@
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
 <script src="assets/js/community.js?v=618c0e8c"></script>
-<script src="assets/js/app.js?v=dd5bf14f"></script>
+<script src="assets/js/app.js?v=7ecca3ab"></script>
 </body>
 </html>

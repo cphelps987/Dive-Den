@@ -29,7 +29,7 @@ Serve the folder with any web server, for example `npx serve`, and open the addr
 Before publishing a change to any script or style, run `python3 tools/stamp.py` so that visitors get the new files right away.
 
 - **Dive spots:** edit `assets/js/sites.js`. Each spot has a position, depth range, experience level, short description and source link.
-- **Email sign-ups:** addresses land in the private `subscribers` table in Supabase. To send a note, import them into a service such as Resend, which adds the unsubscribe link.
+- **Email sign-ups:** addresses land in the private `subscribers` table in Supabase. To send a note, import them into a service such as Resend, which adds the unsubscribe link. `setup/welcome-email.sql` sends each new person one welcome email with an unsubscribe link, up to 40 a day. Its steps are at the top of the file.
 - **Forecast:** [Open-Meteo](https://open-meteo.com) for the dates a visitor picks, up to 16 days ahead (waves about 9). It needs no key.
 - **Warnings:** active alerts from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), also without a key.
 - **Moving to a new Supabase project:** create one at [Supabase](https://supabase.com), run `setup/database.sql`, `setup/email-list.sql` and `setup/saved-dives.sql` in its SQL editor, then put the project address and publishable key in `assets/js/config.js`.
