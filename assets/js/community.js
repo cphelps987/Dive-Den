@@ -7,6 +7,12 @@ document.addEventListener('click', e => {
   if (b.form.noValidate || b.form.reportValidity()) b.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 });
 
+// Links to other websites open in a new tab, so people don't lose their place here.
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]');
+  if (a && /^https?:$/.test(a.protocol) && a.host !== location.host) { a.target = '_blank'; a.rel = 'noopener' }
+}, true);
+
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
 window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles }) => {
