@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a7837102">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=614dea0a">
-<link rel="stylesheet" href="assets/css/style.css?v=2e7878ac">
+<link rel="stylesheet" href="assets/css/style.css?v=e5e03999">
 </head>
 <body>
 <header>
@@ -31,6 +31,8 @@
       <label><span class="sr">Experience</span><select id="level">
         <option value="">Any experience</option><option value="snorkel">Snorkelers and beginners</option><option value="open">Open Water divers</option><option value="advanced">Advanced divers</option></select></label>
       <div class="types" role="group" aria-label="Type of dive" id="types"></div>
+      <div class="types" role="group" aria-labelledby="only-label" id="only"></div>
+      <div id="only-note" role="status"></div>
     </form>
     <div class="app">
       <div id="map" role="region" aria-label="Map of Florida dive spots"></div>
@@ -77,7 +79,7 @@
   </section>
 
   <section class="hunt" id="hunt" data-view="hunt">
-    <div class="head"><h1>Lobster and spearfishing</h1><button type="button" class="go" id="plan-hunt"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a hunting trip</button></div>
+    <div class="head"><h1>Lobster and spearfishing</h1><div class="head-acts"><button type="button" class="go" id="plan-hunt"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a hunting trip</button><button type="button" class="plain" data-see="hunt">See hunting spots on the map</button></div></div>
     <p>Seasons and daily limits per person in Florida state waters.</p>
     <ul id="catch"></ul>
     <p class="fine">Groupers also share one daily total: 4 in the Gulf, or 3 in the Atlantic and Keys. State waters reach 9 miles out in the Gulf and 3 miles in the Atlantic, and federal rules can differ. Checked with <a href="https://myfwc.com/fishing/saltwater/recreational/">Florida Fish and Wildlife</a> on December 28, 2026. Seasons can change, so check there on the day you dive.</p>
@@ -141,6 +143,7 @@
         <div><dt>Cave</dt><dd>Past the sunlight. You need full cave certification, with no exceptions.</dd></div></dl>
       <div><h3>If you aren’t cave certified</h3><ul><li>Stay where you can see sunlight and swim straight up.</li><li>Turn back at any warning sign, gate or grate.</li><li>Follow the park’s rule on lights. Many springs don’t let open-water divers carry them, so nobody is tempted into the dark.</li><li>Don’t follow someone in, even if they’re certified or an instructor.</li></ul></div>
       <div><h3>What cave divers train to do</h3><ul><li>Get trained, and stay within that training.</li><li>Run one continuous line all the way out.</li><li>Use a third of your air going in, and save the rest.</li><li>Stay within the safe depth for the gas you’re breathing.</li><li>Carry three lights each.</li></ul><p>Knowing these rules doesn’t replace a course.</p></div>
+      <p class="fine"><button type="button" class="go" data-see="cavern">See caverns and caves on the map</button></p>
       <p class="fine">From a <a href="https://www.dhmjournal.com/images/IndividArticles/46Sept/Potts_dhm.46.3.150-154.pdf">30-year study of cave diving deaths</a> and <a href="https://dan.org/?p=59067">Divers Alert Network’s guide to Florida springs</a>.</p>
     </div>
     <div class="caves sos">
@@ -154,7 +157,7 @@
       <p>In the ocean, go with a local charter. The captain knows the current that day, and someone stays at the wheel while you’re down.</p></div>
       <ul><li>Get training first, and don’t dive a current faster than 1 knot without it.</li><li>Carry a surface marker buoy and reel, plus a whistle and a mirror.</li><li>Go down with your buddy and stay together the whole way.</li><li>If you get separated, don’t fight the current. Send up your buoy so the boat can see you.</li></ul>
       <p class="fine">Safety advice from <a href="https://dan.org/alert-diver/article/current-dives/">Divers Alert Network</a>.</p>
-      <p><button type="button" class="go" id="see-drift">See drift dives on the map</button></p>
+      <p><button type="button" class="go" data-see="drift">See drift dives on the map</button></p>
     </div>
   </section>
 
@@ -235,10 +238,10 @@
 <script src="vendor/markercluster/leaflet.markercluster.js?v=1e4e1d22"></script>
 <script src="assets/js/config.js?v=96e7e994"></script>
 <script src="assets/js/coast.js?v=ead5b067"></script>
-<script src="assets/js/sites.js?v=c845ff85"></script>
+<script src="assets/js/sites.js?v=e5325ffd"></script>
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
 <script src="assets/js/community.js?v=af23cfde"></script>
-<script src="assets/js/app.js?v=cf8486b5"></script>
+<script src="assets/js/app.js?v=e24db55d"></script>
 </body>
 </html>

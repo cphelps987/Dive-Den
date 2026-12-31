@@ -265,7 +265,7 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 @media(min-width:900px){.trip-set{grid-template-columns:repeat(4,minmax(0,220px))}}
 .trip-days .spots .add{border:0}.trip-days .add>[data-swap]{padding:0;font-weight:600}.trip-days .none{padding:10px 0}.trip-days .choose #take-any{margin-right:16px}.trip-days .choose #drop-dive{min-height:44px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 #key{list-style:none;display:flex;flex-wrap:wrap;gap:10px 24px;margin:20px 0 0;padding:0}#key li{display:flex;align-items:center;gap:9px;font-weight:500}#key i{width:9px;height:24px;background:#fff}#key .spring{background:#8be0ea}#key .reef{background:#ff9a6b}#key .shore{background:var(--land)}
-.types #drift-only{color:var(--deep);text-decoration:none;border-color:var(--deep);background:#fff}.types #drift-only[aria-pressed=true]{background:var(--deep);color:#fff}
+.types button[data-only]{color:var(--deep);text-decoration:none;border-color:var(--deep);background:#fff}.types button[data-only][aria-pressed=true]{background:var(--deep);color:#fff}
 #drift ul{margin:0;padding-left:20px}#drift li+li{margin-top:8px}#drift>p{margin-top:16px;grid-column:1/-1}nav a{flex:none}
 @media(max-width:860px){#drift ul{margin-top:14px}}
 
@@ -280,3 +280,5 @@ header #sign{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 1
 #inbox-link{margin-top:24px}#set-email{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;overflow-wrap:anywhere}
 @media(max-width:860px){header{flex-wrap:wrap;gap:0;padding-block:10px 2px}header nav{order:3;margin-left:-10px;width:100%;overflow-x:auto}#me{margin-left:auto}}
 #messages,#log{min-height:62vh}
+#only-note{grid-column:1/-1}#only-note:empty{display:none}#only-note p{background:#fff4d6;color:#4d3900;border-radius:6px;padding:10px 14px;margin:0}#only-note p+p{margin-top:8px}#only-note a{color:inherit}
+#only{align-items:center}#only-label{font-weight:600;margin-right:4px}.head-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.head-acts .plain{margin:0}

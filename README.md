@@ -68,8 +68,8 @@ Each dive spot has "Plan a trip" for one to seven days. People can ask for recom
 
 ## Caves
 
-Spots marked `overhead: true` in `sites.js` show a cave warning that links to the caves section on Trip prep. If the spot a trip starts from is past the level someone picked, or is a cave dive, the planner asks before it plans anything.
+Spots marked `overhead: true` in `sites.js` show up under "Show only: Caverns and caves", with a cave warning that links to the caves section on Trip prep. If the spot a trip starts from is past the level someone picked, or is a cave dive, the planner asks before it plans anything.
 
 ## Drift dives
 
-Spots with `drift: true` in `assets/js/sites.js` show up under "Drift dives only" and link to the drift diving section on Trip prep. Positions come from public dive guides (linked on each spot) and are approximate. Juno Ledge is estimated from a description, and sources disagree on The Tunnels, so check with a local charter.
+Spots with `drift: true` in `assets/js/sites.js` show up under "Show only: Drift dives" and link to the drift diving section on Trip prep. Positions come from public dive guides (linked on each spot) and are approximate. Juno Ledge is estimated from a description, and sources disagree on The Tunnels, so check with a local charter.

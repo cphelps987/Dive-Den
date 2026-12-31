@@ -43,9 +43,21 @@
 
   // ---- filters and list ----
   const on = new Set(Object.keys(TYPES));
-  $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('') + '<button type="button" id="drift-only" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9V4l6 4.500-6 4.500v-3H3zM6 16h9v-2l5 3.500-5 3.500v-2H6z"/></svg>Drift dives only</button>';
-  let shown = SITES, current = null, limit = 60, onlyTrip = false, drift = false;
-  const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.drift ? 'drift dive' : '', s.about].join(' ').toLowerCase().replace(/’/g, "'");
+  // Buttons that narrow the map to one kind of dive, whatever type of spot it is
+  const ONLY = {
+    drift: { label: 'Drift dives', test: s => s.drift, icon: '<path d="M3 7h9V4l6 4.500-6 4.500v-3H3zM6 16h9v-2l5 3.500-5 3.500v-2H6z"/>' },
+    cavern: { label: 'Caverns and caves', test: s => s.overhead, icon: '<path fill-rule="evenodd" d="M2 21V11a10 9 0 0 1 20 0v10h-5v-7a5 5 0 0 0-10 0v7z"/>', note: 'Caves need special training, and so do most caverns. An Open Water card isn’t enough. <a href="#caves">Read this first</a>' },
+    hunt: { label: 'Hunting spots', test: s => canHunt(s), icon: '<path d="M4.500 21L3 19.500 14.500 8 13 6.500 21 3l-3.500 8L16 9.500z"/>', note: 'These are spots where we don’t know of a hunting ban. We can’t confirm every one, so <a href="#hunt">check the seasons and rules</a> before you go.' }
+  };
+  const only = new Set();
+  function setOnly(k, yes) {
+    yes ? only.add(k) : only.delete(k); $(k + '-only').setAttribute('aria-pressed', yes);
+    $('only-note').innerHTML = [...only].map(x => ONLY[x].note && `<p>${ONLY[x].note}</p>`).filter(Boolean).join('');
+  }
+  $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('');
+  $('only').innerHTML = '<span id="only-label">Show only</span>' + Object.entries(ONLY).map(([k, o]) => `<button type="button" id="${k}-only" data-only="${k}" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${o.icon}</svg>${o.label}</button>`).join('');
+  let shown = SITES, current = null, limit = 60, onlyTrip = false;
+  const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.drift ? 'drift dive' : '', s.overhead ? 'cavern cave' : '', s.about].join(' ').toLowerCase().replace(/’/g, "'");
 
   function fit() {
     const pts = shown.map(s => [s.lat, s.lng]);
@@ -75,7 +87,7 @@
   function filter(move = true) {
     limit = 60;
     const q = $('q').value.trim().toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean), r = $('region').value, l = $('level').value;
-    shown = SITES.filter(s => on.has(s.type) && (!drift || s.drift) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
+    shown = SITES.filter(s => on.has(s.type) && [...only].every(k => ONLY[k].test(s)) && (!r || s.region === r) && (!l || s.level === l) && q.every(w => words(s).includes(w)));
     cluster.clearLayers(); cluster.addLayers(shown.filter(s => s.id !== current).map(s => marks[s.id]));
     onlyTrip = false; here = shown; count(); list();
     if (move) fit(); else look();
@@ -338,7 +350,7 @@
     if (!s || current === id) return; // already open, so keep their dates, plan and anything they typed
     close();
     current = id;
-    if (!shown.includes(s)) { $('filters').reset(); drift = false; $('drift-only').setAttribute('aria-pressed', false); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
+    if (!shown.includes(s)) { $('filters').reset(); [...only].forEach(k => setOnly(k, false)); Object.keys(TYPES).forEach(t => { on.add(t); $('type-' + t).setAttribute('aria-pressed', true) }); filter(false) }
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
@@ -557,13 +569,16 @@
   $('filters').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); close(); filter(); if (shown.length && $('q').value.trim()) open(shown[0].id) });
   let typing;
   ['q', 'region', 'level'].forEach(i => $(i).addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { close(); filter() }, i === 'q' ? 150 : 0) }));
-  $('see-drift').onclick = () => { location.hash = 'top'; setTimeout(() => { if (!drift) $('drift-only').click(); $('drift-only').focus() }, 60) };
-  $('types').addEventListener('click', e => {
+  document.querySelectorAll('[data-see]').forEach(b => b.onclick = () => {
+    location.hash = 'top';
+    setTimeout(() => { Object.keys(ONLY).forEach(k => setOnly(k, k === b.dataset.see)); close(); filter(); $(b.dataset.see + '-only').focus() }, 60);
+  });
+  $('types').onclick = $('only').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'drift-only') { drift = !drift; b.setAttribute('aria-pressed', drift); close(); return filter() }
+    if (b.dataset.only) { setOnly(b.dataset.only, !only.has(b.dataset.only)); close(); return filter() }
     const t = b.dataset.t; on.has(t) ? on.delete(t) : on.add(t);
     b.setAttribute('aria-pressed', on.has(t)); close(); filter();
-  });
+  };
 
   // ---- depth chart ----
   const deep = FEATURED.filter(s => s.max !== null).sort((a, b) => a.max - b.max || a.name.localeCompare(b.name)).reverse();
