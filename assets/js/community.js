@@ -121,7 +121,6 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('#me')) showMenu(false) });
   $('me').onkeydown = e => { if (e.key === 'Escape' && !menu.hidden) { showMenu(false); sign.focus() } };
   $('me').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#me')) showMenu(false) });
-  $('me-dive').onclick = () => { location.hash = 'log'; openLog() };
   $('me-out').onclick = async () => { try { await api.signOut(); sign.focus() } catch { sign.textContent = 'Try again' } };
   $('me-set').onclick = () => { const me = api.me(); $('set-name').value = me.name; $('set-email').textContent = me.email ? `Signed in as ${me.email}. Only you can see this.` : ''; $('set-msg').textContent = ''; $('settings').showModal() };
   $('set-form').onsubmit = e => { e.preventDefault(); busy(e.target, $('set-msg'), async () => { await api.rename($('set-name').value.trim()); refresh(); $('set-msg').textContent = 'Saved.' }) };
