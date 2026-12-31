@@ -269,3 +269,5 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 #drift ul{margin:0;padding-left:20px}#drift li+li{margin-top:8px}#drift>p{margin-top:16px;grid-column:1/-1}nav a{flex:none}
 @media(max-width:640px){.types #drift-only{margin-left:0}}
 @media(max-width:860px){#drift ul{margin-top:14px}}
+
+.unsure{background:#fff4d6;color:#5a4300;padding:10px 14px;border-radius:6px;margin:0 0 10px;font-size:15px}.gone{display:flex;justify-content:flex-end}.gone button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;background:none;border:0;color:var(--soft);font-size:15px}.gone button:hover{color:var(--deep)}

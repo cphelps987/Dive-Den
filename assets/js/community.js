@@ -48,7 +48,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       dives: () => run(() => db.from('dives').select('*').order('day', { ascending: false }).order('created_at', { ascending: false }).limit(1000)),
       logDive: (d, id) => run(() => id ? db.from('dives').update(d).eq('id', id) : db.from('dives').insert(d)),
       unlog: id => run(() => db.from('dives').delete().eq('id', id)),
-      report: (item, kind) => run(() => db.from('reports').insert({ item, kind }))
+      report: (item, kind) => run(() => db.from('reports').insert({ item, kind })),
+      reportShop: shop => run(() => db.from('shop_reports').insert({ shop })),
+      closedShops: () => run(() => db.rpc('closed_shops'))
     };
   }
   function demo() {
@@ -78,7 +80,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       dives: async () => [...dives].sort((a, b) => b.day.localeCompare(a.day)),
       async logDive(d, x) { if (x) Object.assign(dives.find(v => v.id === x), d); else dives.unshift({ ...d, id: id() }) },
       async unlog(x) { dives = dives.filter(d => d.id !== x) },
-      async report() {}
+      async report() {}, async reportShop() {}, closedShops: async () => []
     };
   }
   const api = cfg.supabaseUrl ? shared() : cfg.demo ? demo() : null;
@@ -282,16 +284,24 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
 
   // ---- dive shops and charters ----
   const AREAS = { keys: 'Florida Keys', southeast: 'Southeast coast', gulf: 'Gulf coast', central: 'Central and Space Coast', north: 'North Florida', panhandle: 'Panhandle' };
-  let shops = [], cap = 24, near = null, area = '';
+  let shops = [], cap = 24, near = null, area = '', said = new Set();
   const phone = p => p && `<a href="tel:+1${p}">${line('phone')}${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}</a>`;
   const card = (s, away) => `<li><details data-shop="${s.id}"><summary><b>${esc(s.name)}</b><span>${s.kind === 'c' ? 'Charters and tours' : 'Dive shop'}${s.teaches ? ' with training' : ''}${away === undefined ? '' : `, ${esc(s.city)}, ${away < 10 ? away.toFixed(1) : Math.round(away)} miles away`}</span></summary>
-    <p class="host">${line('pin')}<span>${esc(s.address)}, ${esc(s.city)}</span></p>${s.teaches ? `<p class="host">${line('cap')}<span>Listed as teaching scuba. Ask about courses and prices.</span></p>` : ''}<p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">${line('web')}Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div></details></li>`;
+    ${said.has(s.id) ? '<p class="unsure">Divers say this place may have closed. Call before you go.</p>' : s.unsure ? '<p class="unsure">We couldn’t confirm this place is still open. Call before you go.</p>' : ''}<p class="host">${line('pin')}<span>${esc(s.address)}, ${esc(s.city)}</span></p>${s.teaches ? `<p class="host">${line('cap')}<span>Listed as teaching scuba. Ask about courses and prices.</span></p>` : ''}<p class="links">${[phone(s.phone), s.web && `<a href="${esc(s.web)}">${line('web')}Website</a>`].filter(Boolean).join('')}</p><div class="rev"></div>${api ? `<p class="gone"><button type="button" class="report" data-gone="${s.id}">${line('flag')}<span>Report as closed</span></button></p>` : ''}</details></li>`;
   document.addEventListener('toggle', e => {
     const d = e.target; if (!d.open || !d.dataset?.shop) return;
     const r = d.querySelector('.rev'); if (!r.childElementCount) { r.innerHTML = '<p>Loading reviews…</p>'; reviews(r, 'shop:' + d.dataset.shop) }
   }, true);
-  const loaded = fetch('assets/data/shops.json').then(r => r.json()).then(rows => { shops = rows.map(([id, name, lat, lng, address, city, phone, web, kind, area, teaches]) => ({ id, name, lat, lng, address, city, phone, web, kind, area, teaches, text: `${name} ${city} ${kind === 'c' ? 'charter tour boat' : 'shop'}${teaches ? ' training lessons classes courses certification school' : ''}`.toLowerCase() })) });
+  const loaded = fetch('assets/data/shops.json').then(r => r.json()).then(rows => { shops = rows.map(([id, name, lat, lng, address, city, phone, web, kind, area, teaches, unsure]) => ({ id, name, lat, lng, address, city, phone, web, kind, area, teaches, unsure, text: `${name} ${city} ${kind === 'c' ? 'charter tour boat' : 'shop'}${teaches ? ' training lessons classes courses certification school' : ''}`.toLowerCase() })) });
   loaded.then(() => showShops()).catch(() => { $('shop-count').textContent = 'We can’t load dive shops right now. Refresh to try again.' });
+  fetch('assets/data/shops-checked.json').then(r => r.json()).then(({ date }) => { $('shop-date').textContent = `This list matches their ${new Date(date + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} update. ` }).catch(() => {});
+  // Two different divers have to say a place closed before the note shows.
+  api?.closedShops().then(ids => { if (ids?.length) { said = new Set(ids); loaded.then(() => { if (!document.querySelector('#shop-list details[open]')) showShops() }) } }).catch(() => {});
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-gone]'); if (!b) return;
+    const t = b.querySelector('span') || b;
+    needMe(() => { if (b.dataset.sure) { b.disabled = true; api.reportShop(b.dataset.gone).then(() => { t.textContent = 'Reported. Thank you.' }, x => { t.textContent = oops(x); b.disabled = false }) } else { b.dataset.sure = 1; t.textContent = 'Tap again to report as closed' } });
+  });
   const closest = (s, max) => shops.map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
   function showShops() {
     const q = $('shop-q').value.toLowerCase().trim(), kind = $('shop-kind').value, learn = kind === 't', pick = !near && !area && !q && !learn;

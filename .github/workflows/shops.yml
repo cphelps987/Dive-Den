@@ -1,0 +1,25 @@
+# Checks once a month which dive shops have closed, then updates the site.
+name: Check dive shops
+on:
+  schedule: [{ cron: '0 13 25 * *' }]
+  workflow_dispatch:
+permissions: { contents: write, pages: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyarrow
+      - run: python tools/check_shops.py | tee "$GITHUB_STEP_SUMMARY"
+      - name: Save and republish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git diff --quiet && [ -z "$(git status --porcelain)" ] && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data && git commit -m "Monthly dive shop check" -m "$(cat "$GITHUB_STEP_SUMMARY")"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

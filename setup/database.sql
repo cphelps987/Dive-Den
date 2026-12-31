@@ -72,6 +72,16 @@ create table reports (
   primary key (item, reporter)
 );
 
+-- A diver says a shop has closed. The site shows a note once two people agree within six months.
+create table shop_reports (
+  shop text not null check (shop ~ '^[0-9a-f]{12}$'),
+  reporter uuid not null references profiles on delete cascade default auth.uid(),
+  created_at timestamptz not null default now(),
+  primary key (shop, reporter)
+);
+create function closed_shops() returns setof text language sql stable security definer set search_path = public as
+  $$ select shop from shop_reports where created_at > now() - interval '6 months' group by shop having count(*) >= 2 $$;
+
 create function is_host(t uuid) returns boolean language sql stable security definer set search_path = public as
   $$ select exists (select 1 from trips where id = t and host = auth.uid()) $$;
 create function has_thread(t uuid, d uuid) returns boolean language sql stable security definer set search_path = public as
@@ -100,6 +110,8 @@ begin
     if n >= 40 then raise exception 'You have sent a lot of messages. Try again in an hour.'; end if;
   elsif tg_table_name = 'dives' then select count(*) into n from dives where diver = auth.uid() and created_at > now() - interval '1 day';
     if n >= 200 then raise exception 'You can log 200 dives a day.'; end if;
+  elsif tg_table_name = 'shop_reports' then select count(*) into n from shop_reports where reporter = auth.uid() and created_at > now() - interval '1 day';
+    if n >= 10 then raise exception 'You can report 10 places a day.'; end if;
   else select count(*) into n from reviews where author = auth.uid() and created_at > now() - interval '1 day';
     if n >= 10 then raise exception 'You can write 10 reviews a day.'; end if;
   end if;
@@ -108,6 +120,7 @@ end $$;
 create trigger slow_trips before insert on trips for each row execute function slow_down();
 create trigger slow_messages before insert on messages for each row execute function slow_down();
 create trigger slow_dives before insert on dives for each row execute function slow_down();
+create trigger slow_shops before insert on shop_reports for each row execute function slow_down();
 create trigger slow_reviews before insert on reviews for each row execute function slow_down();
 
 alter table profiles enable row level security;
@@ -115,6 +128,7 @@ alter table trips enable row level security;
 alter table messages enable row level security;
 alter table reviews enable row level security;
 alter table reports enable row level security;
+alter table shop_reports enable row level security;
 alter table dives enable row level security;
 
 create policy "names are public" on profiles for select using (true);
@@ -140,11 +154,14 @@ create policy "fix my log" on dives for update to authenticated using (diver = a
 create policy "remove from my log" on dives for delete to authenticated using (diver = auth.uid());
 
 create policy "report" on reports for insert to authenticated with check (reporter = auth.uid());
+create policy "report a closed shop" on shop_reports for insert to authenticated with check (reporter = auth.uid());
 
 grant usage on schema public to anon, authenticated;
 grant select on profiles, trips, reviews to anon, authenticated;
 grant select on messages, dives to authenticated;
 grant insert on profiles, trips, messages, reviews, reports, dives to authenticated;
+grant insert (shop) on shop_reports to authenticated;
+grant execute on function closed_shops() to anon, authenticated;
 grant update (spot, place, day, depth, minutes, buddy, notes, stars) on dives to authenticated;
 grant update (name) on profiles to authenticated;
 grant delete on trips, reviews, dives to authenticated;

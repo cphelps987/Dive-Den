@@ -15,7 +15,8 @@ Serve the folder with any web server, for example `npx serve`, and open the addr
 - **Forecast:** [Open-Meteo](https://open-meteo.com) for the dates a visitor picks, up to 16 days ahead (waves about 9). It needs no key.
 - **Warnings:** active alerts from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), also without a key.
 - **Dive friends and reviews:** create a free [Supabase](https://supabase.com) project, run `setup/database.sql` in its SQL editor, then put the project address and publishable key in `assets/js/config.js`. Until then the board and reviews say they open soon.
-- **Dive shops:** `assets/data/shops.json`, from the Overture Maps Foundation. A final `1` marks a place listed as teaching scuba (59 of 368, from the same data or the business name). Many others teach too, so add the `1` when you confirm one.
+- **Dive shops:** `assets/data/shops.json`, from the Overture Maps Foundation. A final `1` marks a place listed as teaching scuba (59 of 368, from the same data or the business name). Many others teach too, so add the `1` when you confirm one. A second `1` after it means the data couldn't confirm the place is open.
+- **Closed shops:** on the 25th of each month GitHub runs `tools/check_shops.py`, which takes out places Overture marks permanently closed and updates the date on the Shops page. It starts once this is on the main branch. It finds closures, not new shops. Overture can lag, so divers can also press "Report as closed", and a note shows once two people agree.
 - **State reef records:** `assets/data/reefs.json`, from Florida Fish and Wildlife's Artificial Reef Program (deployments through May 2025, 8 to 130 feet).
 - **Photos:** stored in `assets/photos`, with credits in `assets/js/photos.js`.
 
@@ -47,4 +48,4 @@ Each dive spot has "Plan a trip" for one to seven days. People can ask for recom
 
 ## Drift dives
 
-Spots with `drift: true` in `assets/js/sites.js` show up under "Drift dives only" and link to the drift diving section on Trip prep. The Juno Ledge and Breakers Reef positions are estimated from descriptions, so check them with a local charter.
+Spots with `drift: true` in `assets/js/sites.js` show up under "Drift dives only" and link to the drift diving section on Trip prep. Positions come from public dive guides (linked on each spot) and are approximate. Juno Ledge is estimated from a description, and sources disagree on The Tunnels, so check with a local charter.
