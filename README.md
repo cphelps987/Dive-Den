@@ -10,6 +10,8 @@ Serve the folder with any web server, for example `npx serve`, and open the addr
 
 ## Change it
 
+Before publishing a change to any script or style, run `python3 tools/stamp.py` so that visitors get the new files right away.
+
 - **Dive spots:** edit `assets/js/sites.js`. Each spot has a position, depth range, experience level, short description and source link.
 - **Email sign-ups:** run `setup/email-list.sql` once in Supabase. Addresses land in its private `subscribers` table. To send a note, import them into a service such as Resend, which adds the unsubscribe link.
 - **Forecast:** [Open-Meteo](https://open-meteo.com) for the dates a visitor picks, up to 16 days ahead (waves about 9). It needs no key.
