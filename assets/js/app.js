@@ -47,12 +47,34 @@
   const ONLY = {
     drift: { label: 'Drift dives', test: s => s.drift, icon: '<path d="M3 7h9V4l6 4.500-6 4.500v-3H3zM6 16h9v-2l5 3.500-5 3.500v-2H6z"/>' },
     cavern: { label: 'Caverns and caves', test: s => s.overhead, icon: '<path fill-rule="evenodd" d="M2 21V11a10 9 0 0 1 20 0v10h-5v-7a5 5 0 0 0-10 0v7z"/>', note: 'Caves need special training, and so do most caverns. An Open Water card isn’t enough. <a href="#caves">Read this first</a>' },
-    hunt: { label: 'Hunting spots', test: s => canHunt(s), icon: '<path d="M4.500 21L3 19.500 14.500 8 13 6.500 21 3l-3.500 8L16 9.500z"/>', note: 'These are spots where we don’t know of a hunting ban. We can’t confirm every one, so <a href="#hunt">check the seasons and rules</a> before you go.' }
+    hunt: { label: 'Hunting spots', test: s => canHunt(s) && inSeason(s), icon: '<path d="M4.500 21L3 19.500 14.500 8 13 6.500 21 3l-3.500 8L16 9.500z"/>', note: huntNote }
   };
   const only = new Set();
+  // Narrow hunting spots to one catch: only places where its season is open today
+  let quarry = '';
+  const florida = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const rowsFor = (c, s) => c.slice(4).filter(([where]) => where === 'Gulf' ? ['gulf', 'panhandle'].includes(s.region) : where === 'Atlantic and Keys' ? !['gulf', 'panhandle'].includes(s.region) : true);
+  function inSeason(s) {
+    const c = CATCH.find(x => x[0] === quarry);
+    return !c || rowsFor(c, s).some(r => season(r[2], today) !== false);
+  }
+  let today = florida();
+  function huntNote() {
+    const rules = 'We can’t confirm every spot, so <a href="#hunt">check the seasons and rules</a> before you go.', c = CATCH.find(x => x[0] === quarry);
+    if (!c) return `These are spots where we don’t know of a hunting ban. ${rules}`;
+    const rows = c.slice(4), open = r => season(r[2], today);
+    if (rows.some(r => open(r) === null)) return `Our ${c[0].toLowerCase()} season dates need checking, so this shows every spot. ${rules}`;
+    const when = r => r[1].startsWith('Closed') ? r[1].toLowerCase().replace('sept', 'Sept') : r[1] === 'All year' ? 'open all year' : open(r) ? `open now, ${r[1]}` : `closed now, season is ${r[1]}`;
+    return `<b>${c[0]}.</b> ${rows.map(r => `${r[0]}: ${when(r)}.`).join(' ')} ${rows.some(open) ? 'The map shows spots open today in state waters.' : 'It’s closed all over Florida today, so no spots show.'} Bans and federal seasons can differ, so <a href="#hunt">check the rules</a>.`;
+  }
+  function onlyNote() {
+    today = florida();
+    $('only-note').innerHTML = [...only].map(x => ONLY[x].note).filter(Boolean).map(n => `<p>${typeof n === 'function' ? n() : n}</p>`).join('');
+  }
   function setOnly(k, yes) {
     yes ? only.add(k) : only.delete(k); $(k + '-only').setAttribute('aria-pressed', yes);
-    $('only-note').innerHTML = [...only].map(x => ONLY[x].note && `<p>${ONLY[x].note}</p>`).filter(Boolean).join('');
+    if (k === 'hunt') { $('hunt-for').hidden = !yes; if (!yes) $('quarry').value = quarry = '' }
+    onlyNote();
   }
   $('types').innerHTML = Object.entries(TYPES).map(([k, [many]]) => `<button type="button" id="type-${k}" data-t="${k}" aria-pressed="true">${icon(k)}${many}</button>`).join('');
   $('only').innerHTML = '<span id="only-label">Show only</span>' + Object.entries(ONLY).map(([k, o]) => `<button type="button" id="${k}-only" data-only="${k}" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${o.icon}</svg>${o.label}</button>`).join('');
@@ -631,6 +653,8 @@
       <h2>${name}</h2>${rows.map(([where, when, w, bag, size]) => { const o = season(w, day); return `<div class="row"><h3>${where}</h3><b class="${o ? 'yes' : ''}">${o === null ? 'Check FWC' : o ? 'Open now' : 'Closed'}</b><p>${when}</p><p>${bag}, ${size}.</p></div>` }).join('')}</li>`).join('');
     $('notake').innerHTML = NOTAKE.map(i => `<a href="#${i}">${esc(byId.get(i).name)}</a>`).join(', ');
   }
+  $('quarry').innerHTML = '<option value="">Anything</option>' + CATCH.map(c => `<option>${c[0]}</option>`).join('');
+  $('quarry').oninput = e => { e.stopPropagation(); quarry = e.target.value; onlyNote(); close(); filter() };
   $('plan-open').onclick = () => openPlan();
   $('planbox').addEventListener('close', () => { if (location.hash.startsWith('#plan')) history.replaceState(null, '', '#friends') });
   $('plan-hunt').onclick = () => openPlan(true);

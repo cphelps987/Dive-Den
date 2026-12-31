@@ -54,6 +54,8 @@ Signed out, the top of the site shows **Sign in**. Signed in, it shows the diver
 
 The seasons, limits and wildlife photo credits live in `CATCH` in `assets/js/app.js`. Rules were checked with Florida Fish and Wildlife on December 28, 2026. After the `RECHECK` date (July 1, 2027) the page stops saying what is open today. Check the rules again, then update the table, that date and the date shown on the page.
 
+The map's "Hunting for" list uses the same table. It shows only spots where that catch is open today, counting the Panhandle and Gulf coast as Gulf, and everything else as Atlantic and Keys.
+
 ## Trip plans
 
 Each dive spot has "Plan a trip" for one to seven days. People can ask for recommendations (one to four dives a day near that spot, two to start with, at or below the chosen experience level, deeper dive first) or type in their own dives. They can also add, swap or remove dives in the finished plan. `fillTrip` in `assets/js/app.js` makes the recommendations.
