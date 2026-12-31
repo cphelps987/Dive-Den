@@ -264,8 +264,8 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
 
   // ---- wish list and favorites: the list is private, the totals are public ----
   const MARKS = {
-    favorite: { add: 'Favorite', added: 'Favorited', path: '<path d="M12 20.5S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/>' },
-    wish: { add: 'Add to wish list', added: 'On my wish list', path: '<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>' }
+    favorite: { add: 'Favorite', done: 'Added to your favorites.', undone: 'Removed from your favorites.', path: '<path d="M12 20.5S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/>' },
+    wish: { add: 'Wish list', done: 'Added to your wish list.', undone: 'Removed from your wish list.', path: '<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>' }
   };
   let saves = [];
   const isSaved = (spot, kind) => saves.some(x => x.spot === spot && x.kind === kind);
@@ -274,7 +274,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     let n; try { n = await api.saveCounts(spot) } catch { return } // setup/saved-dives.sql hasn't been run yet
     if (!n || !el.isConnected) return;
     const people = x => `${x} ${x === 1 ? 'person' : 'people'}`;
-    el.innerHTML = Object.entries(MARKS).map(([k, m]) => { const on = isSaved(spot, k); return `<button type="button" data-kind="${k}" aria-pressed="${on}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true">${m.path}</svg>${on ? m.added : m.add}<span class="n" aria-label="${people(n[k])}">${n[k]}</span></button>` }).join('') + '<p role="status"></p>';
+    el.innerHTML = Object.entries(MARKS).map(([k, m]) => { const on = isSaved(spot, k); return `<button type="button" data-kind="${k}" aria-pressed="${on}" aria-label="${m.add}, saved by ${people(n[k])}" data-tip="${m.add}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true">${m.path}</svg><span class="n">${n[k]}</span></button>` }).join('') + '<p role="status"></p>';
     el.hidden = false;
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -283,7 +283,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
         const was = isSaved(spot, k); b.disabled = true;
         try { await (was ? api.unsave(spot, k) : api.save(spot, k)) }
         catch (x) { if (!/duplicate|unique/i.test(x.message)) { b.disabled = false; el.querySelector('p').textContent = oops(x); return } }
-        await showSaved(); if ($('save') === el) { await saveBar(spot); el.querySelector(`[data-kind=${k}]`)?.focus() }
+        await showSaved(); if ($('save') === el) { await saveBar(spot); el.querySelector(`[data-kind=${k}]`)?.focus({ focusVisible: false }); el.querySelector('p').textContent = was ? MARKS[k].undone : MARKS[k].done }
       });
     };
   }
