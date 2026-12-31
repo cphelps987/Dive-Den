@@ -6,6 +6,6 @@
 window.DIVE_DEN = {
   signupUrl: '',
   siteUrl: 'https://divedenfl.com/',
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://mlbyvgmetaoegdirosfg.supabase.co',
+  supabaseKey: 'sb_publishable_pz6T16dwlM5F5kapdqMrsg_JKrACODR'
 };
