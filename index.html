@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a7837102">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=614dea0a">
-<link rel="stylesheet" href="assets/css/style.css?v=7bda6291">
+<link rel="stylesheet" href="assets/css/style.css?v=b61de6b1">
 </head>
 <body>
 <header>
@@ -218,15 +218,18 @@
   <div id="plan-done" hidden><p>Your trip is on the board. Other divers can message you about it now.</p><div class="trip-acts"><button type="button" class="go">Back to my plan</button><a href="#friends">See it on Dive friends</a></div></div>
 </dialog>
 <dialog id="account" aria-labelledby="account-title">
-  <button type="button" data-close aria-label="Close">×</button><h2 id="account-title">Join The Dive Den</h2>
-  <form id="step-email"><p>We’ll email you a sign-in link. There’s no password.</p><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" required><button type="submit">Continue</button></form>
+  <button type="button" data-close aria-label="Close">×</button><h2 id="account-title">Sign in</h2>
+  <form id="step-email"><p id="account-lead"></p><label for="account-email">Email address</label><input id="account-email" type="email" autocomplete="email" required><div id="pass-row"><label for="account-pass">Password</label><input id="account-pass" type="password" autocomplete="current-password" required aria-describedby="pass-hint"><p class="fine" id="pass-hint" hidden>Use at least 8 characters.</p><label class="check"><input type="checkbox" data-show="account-pass"><span>Show password</span></label></div><button type="submit">Sign in</button><div class="swaps"><button type="button" id="to-join">New here? Create an account</button><button type="button" id="to-forgot">Forgot your password?</button><button type="button" id="to-signin">Back to sign in</button></div></form>
+  <form id="step-pass" hidden><label for="new-pass">New password</label><input id="new-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="new-hint"><p class="fine" id="new-hint">Use at least 8 characters.</p><label class="check"><input type="checkbox" data-show="new-pass"><span>Show password</span></label><button type="submit">Save password</button></form>
   <form id="step-name" hidden><label for="account-name">First name or nickname</label><input id="account-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers will see this name, so please leave out your last name.</p><label class="check"><input id="account-adult" type="checkbox" required><span>I’m 18 or older</span></label><button type="submit">Finish</button></form>
   <p id="account-msg" role="status"></p>
 </dialog>
 <dialog id="settings" aria-labelledby="set-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="set-title">Settings</h2>
   <form id="set-form"><label for="set-name">First name or nickname</label><input id="set-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers see this name on your trips, reviews and messages. Please leave out your last name.</p><button type="submit">Save</button></form>
-  <p id="set-msg" role="status"></p><p id="set-email"></p>
+  <p id="set-msg" role="status"></p>
+  <form id="set-email-form"><h3>Email</h3><label for="set-email">Email address</label><input id="set-email" type="email" autocomplete="email" required><p>Only you can see this. We’ll send a link to confirm a new address.</p><button type="submit">Change email</button><p id="set-email-msg" role="status"></p></form>
+  <form id="set-pass-form"><h3>Password</h3><label for="set-old">Current password</label><input id="set-old" type="password" autocomplete="current-password" aria-describedby="old-hint"><p class="fine" id="old-hint">Leave this blank if you’ve never made one.</p><label for="set-new">New password</label><input id="set-new" type="password" autocomplete="new-password" minlength="8" required aria-describedby="set-hint"><p class="fine" id="set-hint">Use at least 8 characters.</p><label class="check"><input type="checkbox" data-show="set-old set-new"><span>Show passwords</span></label><button type="submit">Change password</button><p id="set-pass-msg" role="status"></p></form>
 </dialog>
 <dialog id="logbox" aria-labelledby="log-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="log-title">Log a dive</h2>
@@ -260,7 +263,7 @@
 <script src="assets/js/sites.js?v=e5325ffd"></script>
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
-<script src="assets/js/community.js?v=d21908bf"></script>
+<script src="assets/js/community.js?v=618c0e8c"></script>
 <script src="assets/js/app.js?v=dd5bf14f"></script>
 </body>
 </html>

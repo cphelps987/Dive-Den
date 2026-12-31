@@ -22,6 +22,10 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   const longDay = t => new Date(t + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const clock = t => new Date('2000-01-01T' + t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
+  // A link from one of our emails puts its details in the address. Read them before sign-in clears them.
+  const link = new URLSearchParams(location.hash.slice(1));
+  let choosing = link.get('type') === 'recovery' && link.has('access_token');
+
   // ---- storage: the same small set of calls, shared or demo ----
   function shared() {
     let db, me = null;
@@ -32,7 +36,8 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       document.head.append(s);
     });
     ready.catch(() => {});
-    const run = async q => { await ready; const { data, error } = await q(); if (error) throw new Error(error.message); return data };
+    const run = async q => { await ready; const { data, error } = await q(); if (error) throw Object.assign(new Error(error.message), { code: error.code }); return data };
+    const back = () => location.href.split('#')[0];
     async function load(session) {
       if (!session) { me = null; return }
       const { data } = await db.from('profiles').select('name').eq('id', session.user.id).maybeSingle();
@@ -45,7 +50,14 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !me?.name) recheck().catch(() => {}) });
     return {
       ready, me: () => me,
-      async signIn(email) { await run(() => db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })); return 'email' },
+      async signIn(email, password) {
+        try { await load((await run(() => db.auth.signInWithPassword({ email, password }))).session) }
+        catch (e) { if (e.code === 'email_not_confirmed') await run(() => db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: back() } })); throw e }
+      },
+      async join(email, password) { const d = await run(() => db.auth.signUp({ email, password, options: { emailRedirectTo: back() } })); if (d.session) await load(d.session) },
+      forgot: email => run(() => db.auth.resetPasswordForEmail(email, { redirectTo: back() })),
+      password: (password, old) => run(() => db.auth.updateUser(old ? { password, current_password: old } : { password })),
+      email: email => run(() => db.auth.updateUser({ email }, { emailRedirectTo: back() })),
       async profile(name) { await run(() => db.from('profiles').insert({ name, adult: true })); me.name = name; tabs?.postMessage(1) },
       async rename(name) { await run(() => db.from('profiles').update({ name }).eq('id', me.id)); me.name = name; tabs?.postMessage(1) },
       signOut: () => run(() => db.auth.signOut()),
@@ -79,7 +91,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     const msgs = [], reviews = []; let dives = [], saves = [];
     return {
       ready: Promise.resolve(), me: () => me,
-      async signIn(email) { me = { id: 'me', email, name: null }; return 'in' },
+      async signIn(email) { me = { id: 'me', email, name: null } }, async join(email) { me = { id: 'me', email, name: null } }, async forgot() {}, async password() {}, async email() {},
       async profile(name) { me.name = name }, async rename(name) { me.name = name; trips.forEach(t => { if (t.host === 'me') t.person.name = name }) }, async signOut() { me = null; refresh() },
       trips: async () => [...trips].sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time)),
       async post(t) { trips.push({ ...t, id: id(), host: 'me', person: { name: me.name } }) },
@@ -103,7 +115,21 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     };
   }
   const api = cfg.supabaseUrl ? shared() : cfg.demo ? demo() : null;
-  const oops = e => /duplicate|unique/i.test(e.message) ? 'You already did that.' : /^You (can|have)/.test(e.message) ? e.message : 'That didn’t go through. Try again in a moment.';
+  const SORRY = {
+    invalid_credentials: 'That email and password don’t match. If you joined without a password, press “Forgot your password?” to make one.',
+    email_not_confirmed: 'Confirm your email first. We just sent you a new link.',
+    weak_password: 'Please pick a stronger password. Longer is better.',
+    same_password: 'That’s already your password. Pick a different one.',
+    email_exists: 'That email address can’t be used. Try another one.',
+    email_address_invalid: 'That email address doesn’t look right.',
+    over_email_send_rate_limit: 'We’ve sent a few emails already. Wait a minute, then try again.',
+    over_request_rate_limit: 'Too many tries. Wait a few minutes, then try again.',
+    reauthentication_needed: 'To keep your account safe, sign out, sign back in, then change your password.',
+    current_password_required: 'Enter your current password too.',
+    current_password_mismatch: 'Your current password isn’t right.',
+    current_password_invalid: 'Your current password isn’t right.'
+  };
+  const oops = e => SORRY[e.code] || (/current password/i.test(e.message) ? 'Check your current password and try again.' : '') || (/duplicate|unique/i.test(e.message) ? 'You already did that.' : /^You (can|have)/.test(e.message) ? e.message : 'That didn’t go through. Try again in a moment.');
 
   // ---- account ----
   const box = $('account');
@@ -111,11 +137,21 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   function needMe(next) {
     const me = api.me();
     if (me?.name) return next();
-    after = next; step(me ? 'name' : 'email'); box.showModal();
+    after = next; step(me ? 'name' : 'signin'); box.showModal();
   }
+  // signin, join and forgot share one form. pass chooses a new password, name finishes joining, note only shows a message.
   function step(s) {
-    $('account-msg').textContent = '';
-    $('step-email').hidden = s !== 'email'; $('step-name').hidden = s !== 'name';
+    const T = { signin: ['Sign in', 'Sign in'], join: ['Create an account', 'Create account', 'It’s free. We’ll email you a link to confirm your address.'], forgot: ['Forgot your password?', 'Email me a link', 'We’ll email you a link to choose a new one.'], pass: ['Choose a new password'], name: ['One last step'], note: ['Your account'] }[s];
+    const form = s in { signin: 1, join: 1, forgot: 1 };
+    $('step-email').dataset.mode = s; $('account-title').textContent = T[0]; $('account-msg').textContent = '';
+    $('step-email').hidden = !form; $('step-name').hidden = s !== 'name'; $('step-pass').hidden = s !== 'pass';
+    if (!form) return;
+    $('account-lead').textContent = T[2] || ''; $('account-lead').hidden = !T[2];
+    $('step-email').querySelector('[type=submit]').textContent = T[1];
+    const p = $('account-pass'); p.required = s !== 'forgot'; $('pass-row').hidden = s === 'forgot'; p.value = '';
+    if (s === 'join') p.minLength = 8; else p.removeAttribute('minlength');
+    p.autocomplete = s === 'join' ? 'new-password' : 'current-password'; $('pass-hint').hidden = s !== 'join';
+    $('to-join').hidden = $('to-forgot').hidden = s !== 'signin'; $('to-signin').hidden = s === 'signin';
   }
   async function busy(form, msg, work) {
     const b = form.querySelector('[type=submit]'); b.disabled = true; msg.textContent = '';
@@ -123,8 +159,22 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     b.disabled = false;
   }
   $('step-email').onsubmit = e => { e.preventDefault(); busy(e.target, $('account-msg'), async () => {
-    if (await api.signIn($('account-email').value.trim()) === 'email') $('account-msg').textContent = 'Check your email for a sign-in link. You can close this.';
-    else step('name');
+    const mode = e.target.dataset.mode, email = $('account-email').value.trim(), pass = $('account-pass').value, next = after;
+    if (mode === 'forgot') { await api.forgot(email); $('account-msg').textContent = 'If you have an account, a link is on its way. Press it to choose a new password.'; return }
+    await (mode === 'join' ? api.join(email, pass) : api.signIn(email, pass));
+    const me = api.me();
+    if (!me) { $('account-msg').textContent = 'Check your email and press the link to finish. If nothing comes, you may already have an account, so try signing in.'; return }
+    if (!me.name) return step('name');
+    after = null; box.close(); refresh(); next?.();
+  }) };
+  $('to-join').onclick = () => { step('join'); $('account-email').focus() };
+  $('to-forgot').onclick = () => { step('forgot'); $('account-email').focus() };
+  $('to-signin').onclick = () => { step('signin'); $('account-email').focus() };
+  document.querySelectorAll('[data-show]').forEach(c => c.onchange = () => c.dataset.show.split(' ').forEach(id => { $(id).type = c.checked ? 'text' : 'password' }));
+  $('step-pass').onsubmit = e => { e.preventDefault(); busy(e.target, $('account-msg'), async () => {
+    await api.password($('new-pass').value); choosing = false; e.target.reset();
+    if (!api.me()?.name) return step('name');
+    step('note'); $('account-msg').textContent = 'Your new password is saved, and you’re signed in.';
   }) };
   $('step-name').onsubmit = e => { e.preventDefault(); busy(e.target, $('account-msg'), async () => {
     await api.profile($('account-name').value.trim());
@@ -140,8 +190,16 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   $('me').onkeydown = e => { if (e.key === 'Escape' && !menu.hidden) { showMenu(false); sign.focus() } };
   $('me').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#me')) showMenu(false) });
   $('me-out').onclick = async () => { try { await api.signOut(); sign.focus() } catch { sign.textContent = 'Try again' } };
-  $('me-set').onclick = () => { const me = api.me(); $('set-name').value = me.name; $('set-email').textContent = me.email ? `Signed in as ${me.email}. Only you can see this.` : ''; $('set-msg').textContent = ''; $('settings').showModal() };
+  $('me-set').onclick = () => { const me = api.me(); $('set-name').value = me.name; $('set-pass-form').reset(); $('set-email').value = me.email || ''; $('set-old').type = $('set-new').type = 'password'; ['set-msg', 'set-email-msg', 'set-pass-msg'].forEach(i => { $(i).textContent = '' }); $('settings').showModal() };
   $('set-form').onsubmit = e => { e.preventDefault(); busy(e.target, $('set-msg'), async () => { await api.rename($('set-name').value.trim()); refresh(); $('set-msg').textContent = 'Saved.' }) };
+  $('set-email-form').onsubmit = e => { e.preventDefault(); busy(e.target, $('set-email-msg'), async () => {
+    const to = $('set-email').value.trim();
+    if (to.toLowerCase() === api.me().email?.toLowerCase()) { $('set-email-msg').textContent = 'That’s already your email.'; return }
+    await api.email(to); $('set-email-msg').textContent = `Check ${to} for a link to confirm. If your old address gets one too, press both. Until then, keep signing in with your old email.`;
+  }) };
+  $('set-pass-form').onsubmit = e => { e.preventDefault(); busy(e.target, $('set-pass-msg'), async () => {
+    await api.password($('set-new').value, $('set-old').value); e.target.reset(); $('set-old').type = $('set-new').type = 'password'; $('set-pass-msg').textContent = 'Your password is changed.';
+  }) };
 
   // Simple line icons. They only decorate text, so screen readers skip them.
   const LINES = {
@@ -289,7 +347,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   }
   async function showSaved() {
     const el = $('saved-list');
-    if (!api.me()?.name) { saves = []; el.innerHTML = '<p>Sign in to save dives. It’s free, and there’s no password.</p>'; return }
+    if (!api.me()?.name) { saves = []; el.innerHTML = '<p>Sign in or create a free account to save dives.</p>'; return }
     try { saves = await api.saves(); $('saved-link').hidden = false } catch { el.innerHTML = '<p>We can’t load your saved dives right now. Try again later.</p>'; return }
     el.innerHTML = [['favorite', 'Favorites', 'No favorites yet. Open a dive spot and pick the heart.'], ['wish', 'Wish list', 'Nothing here yet. Open a dive spot and add it to your wish list.']].map(([k, title, none]) => {
       const list = saves.filter(x => x.kind === k).map(x => byId.get(x.spot)).filter(Boolean);
@@ -319,7 +377,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   async function fillLog() {
     const list = $('dives'), me = api.me();
     $('log-sum').textContent = '';
-    if (!me?.name) { dives = []; list.innerHTML = '<li class="none"><p>Sign in to start your log. It’s free, and there’s no password.</p></li>'; return }
+    if (!me?.name) { dives = []; list.innerHTML = '<li class="none"><p>Sign in or create a free account to start your log.</p></li>'; return }
     try { dives = await api.dives() } catch { list.innerHTML = '<li class="none"><p>We can’t load your log right now. Refresh to try again.</p></li>'; return }
     const mins = dives.reduce((a, d) => a + (d.minutes || 0), 0), deep = Math.max(0, ...dives.map(d => d.depth || 0));
     $('log-sum').innerHTML = dives.length ? `<b>${dives.length} ${dives.length === 1 ? 'dive' : 'dives'}</b>${mins ? `, ${span(mins)} underwater` : ''}${deep ? `, deepest ${deep} ft` : ''}` : '';
@@ -438,14 +496,20 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     // Signing in or out changes whether a review form belongs on the open dive spot. Leave it alone if someone is writing.
     const here = document.querySelector('#local .spot-rev'), at = document.querySelector('#local .log-here');
     if (here && at && !here.querySelector('textarea')?.value) reviews(here, 'spot:' + at.dataset.spot);
-    if (name && box.open) { after = null; box.close() }
+    if (choosing && api.me()) { if ($('step-email').dataset.mode !== 'pass') step('pass'); if (!box.open) box.showModal(); return }
+    if (name && box.open && $('step-email').dataset.mode !== 'note') { after = null; box.close() }
     // Only ask in the tab they're looking at
     if (api.me() && !name && !document.hidden) { step('name'); if (!box.open) box.showModal() }
   }
-  // A sign-in link that is old or already used comes back with an error in the address
+  // Changing an email can take two links. After the first one, say what's left.
+  if (api && link.get('message')) {
+    history.replaceState(null, '', location.pathname);
+    step('note'); $('account-msg').textContent = 'That’s one address confirmed. Now press the link we sent to your other address.'; box.showModal();
+  }
+  // A link that is old or already used comes back with an error in the address
   if (api && /[#&]error(_code)?=/.test(location.hash)) {
     history.replaceState(null, '', location.pathname);
-    api.ready.then(() => { if (!api.me()) { step('email'); $('account-msg').textContent = 'That sign-in link is too old or was already used. Enter your email for a new one.'; if (!box.open) box.showModal() } }).catch(() => {});
+    api.ready.then(() => { step(api.me() ? 'note' : 'signin'); $('account-msg').textContent = 'That link is too old or was already used. Try signing in, or ask for a new link.'; if (!box.open) box.showModal() }).catch(() => {});
   }
   if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = $('log-demo').hidden = !cfg.demo }
   else { nextDive(); board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
