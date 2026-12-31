@@ -145,7 +145,7 @@
     const all = SITES.filter(x => x !== s).map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= 15).sort((a, b) => a[1] - b[1]).filter(fresh);
     const best = all.filter(([x]) => FEATURED.includes(x)).slice(0, 3), rest = all.filter(([x]) => !FEATURED.includes(x));
     const picks = best.concat(rest.slice(0, 5 - best.length)).sort((a, b) => a[1] - b[1]);
-    $('close-by').innerHTML = picks.length ? `<h3>Dive spots close by</h3><ul class="spots">${picks.map(([x, d]) => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${d < .1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles away</small></span><em>${depth(x)}</em></a></li>`).join('')}</ul>` : '';
+    $('close-by').innerHTML = picks.length ? `<h3>Dive spots close by</h3><ul class="spots picks">${picks.map(([x, d]) => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${d < .1 ? 'under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles away</small></span><em>${depth(x)}</em></a></li>`).join('')}</ul>` : '';
   }
   // ---- plan a trip of one to seven days from one spot ----
   // Either we recommend dives, or people type their own. Recommendations start at two dives a day, like
@@ -487,7 +487,18 @@
   // ---- invite a friend ----
   const two = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   let turn = 0;
-  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles });
+  // A heading and a few dive spots to try, for pages other than the map
+  function ideas(at, title, text, spots) {
+    const list = spots.filter(Boolean); $(at).hidden = !list.length;
+    $(at).innerHTML = `<h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}<ul class="spots picks">${list.map(x => `<li><a href="#${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]} ${x.near.endsWith(' County') ? 'in' : 'near'} ${esc(x.near)}</small></span><em>${depth(x)}</em></a></li>`).join('')}</ul>`;
+  }
+  const ids = (...x) => x.map(i => byId.get(i));
+  ideas('ideas-friends', 'Need an idea for a trip?', 'These are good for newer divers and snorkelers.', ids('blue-heron-bridge', 'alexander-springs', 'rainbow-river', 'looe-key'));
+  ideas('ideas-caves', 'Springs for Open Water divers', 'These have caverns or caves too, so stay in the open and in the daylight.', ids('ginnie-springs', 'devils-den', 'blue-grotto'));
+  ideas('ideas-drift', 'Shallow drifts to start with', '', ids('separated-rocks', 'hillsboro-ledge', 'rainbow-river'));
+  // Two of these are state reef records, which load a moment later
+  const huntIdeas = () => ideas('ideas-hunt', 'Places to start', 'Two in the Gulf and two in the Atlantic. We don’t know of a hunting ban at these, but check the rules before you go.', ids('fwc-pi0327', 'fwc-ok0052', 'breakers-reef', 'labonte-reef').filter(x => x && canHunt(x)));
+  const community = window.Community({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles, ideas });
   async function invite() {
     const s = byId.get($('plan-spot').value), date = $('plan-date').value, time = $('plan-time').value, n = ++turn;
     const when = date ? ' on ' + new Date(date + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
@@ -711,7 +722,7 @@
       src: 'https://myfwc.com/fishing/saltwater/artificial-reefs/'
     }));
     extra.forEach(s => { byId.set(s.id, s); addMark(s) });
-    SITES = FEATURED.concat(extra);
+    SITES = FEATURED.concat(extra); huntIdeas();
     const open = current;
     filter(!open);
     if (open) { cluster.removeLayer(marks[open]); marks[open].addTo(map); closeBy(byId.get(open)); tripDays(byId.get(open)) } else route();

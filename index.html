@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a7837102">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=614dea0a">
-<link rel="stylesheet" href="assets/css/style.css?v=8f8ac549">
+<link rel="stylesheet" href="assets/css/style.css?v=33f4cd84">
 </head>
 <body>
 <header>
@@ -65,6 +65,7 @@
     <p id="train-note" hidden>These places are listed as teaching scuba. Many other dive shops teach too, so it’s worth asking. Before you pay, ask which agency your certification comes from, such as PADI, SSI, NAUI or SDI.</p>
     <ul class="shops" id="shop-list"></ul>
     <button id="shop-more" type="button" hidden>Show more places</button>
+    <div class="ideas" id="ideas-shops" hidden></div>
     <p class="fine">Listings come from the Overture Maps Foundation. <span id="shop-date"></span>Businesses can close between checks, so call before you go.</p>
   </section>
 
@@ -75,6 +76,7 @@
     <div class="bar"><h2>Upcoming trips</h2><button type="button" class="go" id="plan-open"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip</button></div>
     <p id="board-msg" role="status"></p>
     <ul id="board"><li>Loading trips…</li></ul>
+    <div class="ideas" id="ideas-friends"></div>
     <p id="inbox-link" hidden><a href="#messages">See your messages</a></p>
     <div class="safe"><h2>Diving with someone new</h2>
       <p>Meet in public first and tell a friend your plan. Check each other’s certification, start with an easy dive, and go over signals and gear before you get in. Either of you can call off the dive for any reason.</p></div>
@@ -85,6 +87,8 @@
     <p>Seasons and daily limits per person in Florida state waters.</p>
     <ul id="catch"></ul>
     <p class="fine">Groupers also share one daily total: 4 in the Gulf, or 3 in the Atlantic and Keys. State waters reach 9 miles out in the Gulf and 3 miles in the Atlantic, and federal rules can differ. Checked with <a href="https://myfwc.com/fishing/saltwater/recreational/">Florida Fish and Wildlife</a> on December 28, 2026. Seasons can change, so check there on the day you dive.</p>
+
+    <div class="ideas" id="ideas-hunt"></div>
 
     <div class="rules"><h2>Know the rules</h2>
       <details><summary>Catching lobster</summary><div><ul>
@@ -119,6 +123,7 @@
     <p class="fine" id="log-demo" hidden>Preview: anything you add disappears when you refresh.</p>
     <div class="bar"><p id="log-sum" role="status"></p><button type="button" class="go" id="log-new"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log a dive</button></div>
     <ul id="dives"></ul>
+    <div class="ideas" id="ideas-log"></div>
   </section>
 
   <section class="before" id="before" data-view="prep">
@@ -151,6 +156,7 @@
         <dl class="facts zones"><div><dt>Open water</dt><dd>You can always swim straight up to the surface. This is what an Open Water card covers.</dd></div>
           <div><dt>Cavern</dt><dd>There’s rock overhead, but you can still see sunlight. Take a cavern course first.</dd></div>
           <div><dt>Cave</dt><dd>Past the sunlight. You need full cave certification, with no exceptions.</dd></div></dl>
+        <div class="ideas" id="ideas-caves"></div>
         <details><summary>If you aren’t cave certified</summary><ul><li>Stay where you can see sunlight and swim straight up.</li><li>Turn back at any warning sign, gate or grate.</li><li>Follow the park’s rule on lights. Many springs don’t let open-water divers carry them, so nobody is tempted into the dark.</li><li>Don’t follow someone in, even if they’re certified or an instructor.</li></ul></details>
         <details><summary>What cave divers train to do</summary><ul><li>Get trained, and stay within that training.</li><li>Run one continuous line all the way out.</li><li>Use a third of your air going in, and save the rest.</li><li>Stay within the safe depth for the gas you’re breathing.</li><li>Carry three lights each.</li></ul><p>Knowing these rules doesn’t replace a course. People usually died after stirred-up silt hid the way out and they ran out of air.</p></details>
         <p class="fine">From a <a href="https://www.dhmjournal.com/images/IndividArticles/46Sept/Potts_dhm.46.3.150-154.pdf">30-year study of cave diving deaths</a> and <a href="https://dan.org/?p=59067">Divers Alert Network’s guide to Florida springs</a>.</p>
@@ -160,7 +166,8 @@
       <div><h2>Drift diving</h2><button type="button" class="plain" data-see="drift">See them on the map</button></div>
       <div>
         <p>The current carries you along the reef, and the boat follows and picks you up at the end. Our map has 29 ocean drifts between Jupiter and Fort Lauderdale, where the Gulf Stream runs close to shore. Go with a local charter, because the captain knows the current that day.</p>
-        <p>If you’re new to it, start with a shallow one where the current is usually light, such as <a href="#separated-rocks">Separated Rocks</a> in Deerfield Beach, or try the <a href="#rainbow-river">Rainbow River</a> in Dunnellon.</p>
+        <p>If you’re new to it, start with a shallow one. The current is usually light at Separated Rocks.</p>
+        <div class="ideas" id="ideas-drift"></div>
         <details><summary>Staying safe on a drift dive</summary><ul><li>Get training first, and don’t dive a current faster than 1 knot without it.</li><li>Make sure someone stays at the wheel while you’re down.</li><li>Carry a surface marker buoy and reel, plus a whistle and a mirror.</li><li>Go down with your buddy and stay together the whole way.</li><li>If you get separated, don’t fight the current. Send up your buoy so the boat can see you.</li></ul></details>
         <p class="fine">Safety advice from <a href="https://dan.org/alert-diver/article/current-dives/">Divers Alert Network</a>.</p>
       </div>
@@ -247,7 +254,7 @@
 <script src="assets/js/sites.js?v=e5325ffd"></script>
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
-<script src="assets/js/community.js?v=67befc58"></script>
-<script src="assets/js/app.js?v=83077921"></script>
+<script src="assets/js/community.js?v=c800db70"></script>
+<script src="assets/js/app.js?v=30b6abeb"></script>
 </body>
 </html>

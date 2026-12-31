@@ -15,7 +15,7 @@ document.addEventListener('click', e => {
 
 // Dive shops, reviews, the buddy board and messages.
 // With supabaseUrl set in config.js these are shared by everyone. With demo: true they live only in this tab.
-window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles }) => {
+window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, costText, miles, ideas }) => {
   const cfg = window.DIVE_DEN;
   const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return local(d) };
@@ -38,11 +38,16 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       const { data } = await db.from('profiles').select('name').eq('id', session.user.id).maybeSingle();
       me = { id: session.user.id, email: session.user.email, name: data?.name || null };
     }
+    // The email link opens a second tab. When someone finishes there, the first tab catches up.
+    const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('dive-den-account') : null;
+    const recheck = async () => { await ready; const { data } = await db.auth.getSession(); await load(data.session); refresh() };
+    if (tabs) tabs.onmessage = () => recheck().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !me?.name) recheck().catch(() => {}) });
     return {
       ready, me: () => me,
       async signIn(email) { await run(() => db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })); return 'email' },
-      async profile(name) { await run(() => db.from('profiles').insert({ name, adult: true })); me.name = name },
-      async rename(name) { await run(() => db.from('profiles').update({ name }).eq('id', me.id)); me.name = name },
+      async profile(name) { await run(() => db.from('profiles').insert({ name, adult: true })); me.name = name; tabs?.postMessage(1) },
+      async rename(name) { await run(() => db.from('profiles').update({ name }).eq('id', me.id)); me.name = name; tabs?.postMessage(1) },
       signOut: () => run(() => db.auth.signOut()),
       trips: () => run(() => db.from('trips').select('*, person:profiles!trips_host_fkey(name)').gte('day', local(new Date())).order('day').order('time').limit(100)),
       post: t => run(() => db.from('trips').insert(t)),
@@ -255,7 +260,16 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   let dives = [], editing = null;
   $('log-stars').insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}"><span>${n}</span></label>`).join(''));
   const span = m => m < 60 ? `${m} minutes` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+  // Somewhere new, near the last dive they logged
+  function nextDive() {
+    const done = new Set(dives.map(d => d.spot)), last = dives.map(d => byId.get(d.spot)).find(Boolean), near = last ? easySpots([last], done) : [];
+    if (near.length) ideas('ideas-log', 'Where to next?', `Easier dives near ${last.name} that aren’t in your log yet.`, near);
+    else ideas('ideas-log', 'Where to next?', 'These are good for newer divers and snorkelers.', ['blue-heron-bridge', 'alexander-springs', 'copenhagen'].filter(i => !done.has(i)).map(i => byId.get(i)));
+  }
   async function showLog() {
+    try { await fillLog() } finally { nextDive() }
+  }
+  async function fillLog() {
     const list = $('dives'), me = api.me();
     $('log-sum').textContent = '';
     if (!me?.name) { dives = []; list.innerHTML = '<li class="none"><p>Sign in to start your log. It’s free, and there’s no password.</p></li>'; return }
@@ -320,13 +334,22 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     needMe(() => { if (b.dataset.sure) { b.disabled = true; api.reportShop(b.dataset.gone).then(() => { t.textContent = 'Reported. Thank you.' }, x => { t.textContent = oops(x); b.disabled = false }) } else { b.dataset.sure = 1; t.textContent = 'Tap again to report as closed' } });
   });
   const closest = (s, max) => shops.map(x => [x, miles(s.lat, s.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
+  // Easier dive spots within 30 miles of the given places: our featured ones first, from different towns
+  function easySpots(places, skip = new Set()) {
+    const month = new Date().getMonth(), manatees = month > 9 || month < 3; // Blue Spring closes to divers then
+    const far = s => Math.min(...places.map(p => miles(s.lat, s.lng, p.lat, p.lng)));
+    const fit = [...byId.values()].filter(s => s.level !== 'advanced' && !s.cave && !skip.has(s.id) && !(manatees && s.id === 'blue-spring')).map(s => [s, far(s), FEATURED.includes(s) ? 0 : 1]).filter(x => x[1] <= 30)
+      .sort((a, b) => a[2] - b[2] || (places.length > 1 ? (a[0].level === 'snorkel' ? 0 : 1) - (b[0].level === 'snorkel' ? 0 : 1) : 0) || a[1] - b[1]).map(x => x[0]);
+    const towns = new Set(), first = fit.filter(s => !towns.has(s.near) && towns.add(s.near));
+    return [...first, ...fit.filter(s => !first.includes(s))].slice(0, 3);
+  }
   function showShops() {
     const q = $('shop-q').value.toLowerCase().trim(), kind = $('shop-kind').value, learn = kind === 't', pick = !near && !area && !q && !learn;
     const fits = x => (!kind || (learn ? x.teaches : x.kind === kind)) && q.split(/\s+/).every(w => x.text.includes(w));
     $('areas').hidden = !pick; $('shop-bar').hidden = pick; $('train-note').hidden = !learn;
     if (pick) {
       $('areas').querySelector('ul').innerHTML = Object.entries(AREAS).map(([k, n]) => { const c = shops.filter(x => x.area === k && fits(x)).length; return `<li><button type="button" data-area="${k}"><b>${n}</b><span>${c} ${c === 1 ? 'place' : 'places'}</span></button></li>` }).join('');
-      $('shop-count').textContent = ''; $('shop-list').innerHTML = ''; $('shop-more').hidden = true;
+      $('shop-count').textContent = ''; $('shop-list').innerHTML = ''; $('shop-more').hidden = $('ideas-shops').hidden = true;
       return;
     }
     const list = (near ? closest(near, 60) : shops.filter(x => !area || x.area === area).map(x => [x])).filter(([x]) => fits(x));
@@ -339,6 +362,8 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       $('shop-list').innerHTML = [...towns].sort((a, b) => a[0].localeCompare(b[0])).map(([t, xs]) => `<li><h3>${esc(t)}</h3><ul>${xs.map(x => card(x)).join('')}</ul></li>`).join('');
     }
     $('shop-more').hidden = !near || list.length <= cap;
+    const around = near ? [near] : list.slice(0, 60).map(x => x[0]);
+    ideas('ideas-shops', 'Dive spots nearby', 'Easier dives within 30 miles.', around.length && !(learn && !q) ? easySpots(around, new Set([near?.id])) : []);
   }
   $('shop-q').oninput = $('shop-kind').oninput = () => { cap = 24; if ($('shop-q').value.trim() && area) area = ''; showShops() };
   $('shop-more').onclick = () => { cap += 24; showShops() };
@@ -365,7 +390,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     // Signing in or out changes whether a review form belongs on the open dive spot. Leave it alone if someone is writing.
     const here = document.querySelector('#local .spot-rev'), at = document.querySelector('#local .log-here');
     if (here && at && !here.querySelector('textarea')?.value) reviews(here, 'spot:' + at.dataset.spot);
-    if (api.me() && !api.me().name) { step('name'); if (!box.open) box.showModal() }
+    if (name && box.open) { after = null; box.close() }
+    // Only ask in the tab they're looking at
+    if (api.me() && !name && !document.hidden) { step('name'); if (!box.open) box.showModal() }
   }
   // A sign-in link that is old or already used comes back with an error in the address
   if (api && /[#&]error(_code)?=/.test(location.hash)) {
@@ -373,6 +400,6 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     api.ready.then(() => { if (!api.me()) { step('email'); $('account-msg').textContent = 'That sign-in link is too old or was already used. Enter your email for a new one.'; if (!box.open) box.showModal() } }).catch(() => {});
   }
   if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = $('log-demo').hidden = !cfg.demo }
-  else { board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
+  else { nextDive(); board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
   return { panel };
 };
