@@ -5,7 +5,7 @@
 //   They switch on the buddy board, messages, reviews and the dive log. Run setup/database.sql there first.
 window.DIVE_DEN = {
   signupUrl: '',
-  siteUrl: 'https://cphelps987.github.io/Dive-Den/',
+  siteUrl: 'https://divedenfl.com/',
   supabaseUrl: '',
   supabaseKey: ''
 };
