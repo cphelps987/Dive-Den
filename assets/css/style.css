@@ -271,3 +271,6 @@ button.flag{min-width:44px;display:inline-flex;align-items:center;justify-conten
 @media(max-width:860px){#drift ul{margin-top:14px}}
 
 .unsure{background:#fff4d6;color:#5a4300;padding:10px 14px;border-radius:6px;margin:0 0 10px;font-size:15px}.gone{display:flex;justify-content:flex-end}.gone button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;background:none;border:0;color:var(--soft);font-size:15px}.gone button:hover{color:var(--deep)}
+
+.limit{background:#fff4d6;color:#4d3900;border-left:4px solid #d99a00;border-radius:6px;padding:14px 18px;margin:16px 0}.limit a{color:inherit}.limit p{margin:0}.limit-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px!important}.limit-acts button{min-height:44px;padding:8px 16px;border:1px solid #4d3900;border-radius:6px;background:#fff;color:#4d3900;font-weight:600}.limit-acts button:hover{background:#4d3900;color:#fff}#trip-limit:empty{display:none}
+#caves .limit{margin:12px 0 16px}.caves h3{margin:20px 0 6px}.caves>.fine{grid-column:1/-1}.before .zones{grid-template-columns:minmax(0,1fr);gap:14px;margin:12px 0 0}.before .zones dt{font-size:19px;color:inherit;white-space:normal}

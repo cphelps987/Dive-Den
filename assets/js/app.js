@@ -114,6 +114,8 @@
   const ORDER = ['snorkel', 'open', 'advanced'];
   const MOST = 4;
   let trip = null;
+  // Is the dive this trip starts from past what they picked? Caves need a yes of their own.
+  const rank = l => ORDER.indexOf(l), tooHard = () => trip.base.cave ? !trip.certified : rank(trip.base.level) > rank(trip.level);
   const deepest = s => s.max ?? s.min;
   function tripPool(s, level, reach) {
     const wet = s.type === 'spring', seen = new Set([s.name.toLowerCase()]);
@@ -122,6 +124,7 @@
       .filter(x => { const n = x.name.toLowerCase(); return !seen.has(n) && seen.add(n) });
   }
   function fillTrip() {
+    const without = tooHard(); // they asked for easier dives instead of this one
     const days = trip.n, reach = Math.min(75, 15 * days), s = trip.base, pool = tripPool(s, trip.level, reach), used = new Set([s]);
     const near = (from, max) => { // the nearest unused featured spot, or else the nearest wreck or reef
       const free = pool.filter(x => !used.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]);
@@ -129,12 +132,14 @@
     };
     trip.days = [];
     for (let d = 0; d < days; d++) {
-      const one = d ? near(s, reach) : s; if (one) used.add(one);
+      const one = d || without ? near(s, reach) : s; if (one) used.add(one);
+      if (!one && !trip.days.length) return false;
       const first = one || trip.days[d % Math.max(1, trip.days.length)][0], today = [first];
       for (let x; today.length < trip.per && (x = near(first, 8)); used.add(x)) today.push(x);
       for (let k = 0; today.length < trip.per; k++) today.push(today[k]); // nothing else close by, so dive the same spots again
       trip.days.push(today.sort((a, b) => deepest(b) - deepest(a)));
     }
+    return true;
   }
   const plusDays = (t, n) => { const d = new Date(t + 'T12:00'); d.setDate(d.getDate() + n); return local(d) };
   function tripDays(s) {
@@ -148,10 +153,15 @@
       <div><label for="trip-n">How long</label><select id="trip-n">${['1 day', 'Weekend', '3 days', '4 days', '5 days', '6 days', 'Full week'].map((t, i) => `<option value="${i + 1}"${i + 1 === trip.n ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <div id="trip-many"><label for="trip-per">Dives a day</label><select id="trip-per">${[1, 2, 3, 4].map(k => `<option${k === trip.per ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
       <div id="trip-hard"><label for="trip-level">Dives up to</label><select id="trip-level">${ORDER.slice(1).map(k => `<option value="${k}"${k === trip.level ? ' selected' : ''}>${LEVELS[k]}</option>`).join('')}</select></div></div>
-      <div id="trip-own"></div><button type="submit" class="go">Plan trip</button><p id="trip-msg" role="status"></p></form><div id="trip-plan" hidden></div>`;
+      <div id="trip-limit" role="status"></div><div id="trip-own"></div><button type="submit" class="go">Plan trip</button><p id="trip-msg" role="status"></p></form><div id="trip-plan" hidden></div>`;
     $('trip-form').onsubmit = e => { e.preventDefault(); planTrip() };
-    drawOwn();
+    drawOwn(); drawLimit();
     if (keep) drawTrip();
+  }
+  function drawLimit() {
+    const s = trip.base, ask = trip.mode === 'us' && tooHard();
+    $('trip-limit').innerHTML = !ask ? '' : `<div class="limit" tabindex="-1"><p><b>${s.cave ? `${esc(s.name)} is only for certified cave divers.` : `${esc(s.name)} is past the level you picked.`}</b> ${s.cave ? 'Is everyone on this trip cave certified?' : `It’s best for ${LEVELS[s.level]} divers, and you chose up to ${LEVELS[trip.level]}.`}</p>
+      <p class="limit-acts"><button type="button" id="limit-up">${s.cave ? 'Yes, we’re all certified' : `Change to ${LEVELS[s.level]}`}</button><button type="button" id="limit-other">${s.cave ? 'No, show me other springs' : `Show me ${LEVELS[trip.level]} dives instead`}</button></p></div>`;
   }
   // The boxes for typing in dives: any name works, and names we know get their depth, distance and forecast
   function drawOwn() {
@@ -191,9 +201,10 @@
   // The form and the finished trip take turns in the same place
   function face() { $('trip-form').hidden = trip.planned; $('trip-plan').hidden = !trip.planned; $('days').querySelector('h3').textContent = trip.planned ? 'Your trip' : 'Plan a trip' }
   const toTop = () => { $('days').querySelector('h3').focus({ preventScroll: true }); $('days').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) };
-  function planTrip() {
+  function planTrip(easier) {
     const msg = $('trip-msg'); msg.textContent = '';
-    if (trip.mode === 'us') fillTrip();
+    if (trip.mode === 'us' && tooHard() && !easier) { $('trip-limit').firstElementChild.focus(); msg.textContent = 'Choose one of the options above first.'; return }
+    if (trip.mode === 'us') { if (!fillTrip()) { msg.textContent = `We don’t have ${trip.base.cave ? 'another spring' : `any ${LEVELS[trip.level]} dives`} close by. Try a longer trip or pick another spot on the map.`; return } }
     else {
       const find = v => { const hits = SITES.filter(x => x.name.toLowerCase().replace(/’/g, "'") === v.toLowerCase().replace(/’/g, "'")); return hits.sort((a, b) => miles(trip.base.lat, trip.base.lng, a.lat, a.lng) - miles(trip.base.lat, trip.base.lng, b.lat, b.lng))[0] || { name: v, own: true } };
       const days = trip.own.slice(0, trip.n).map(d => d.map(v => v.trim()).filter(Boolean).map(find));
@@ -216,7 +227,7 @@
   function shutSwap() { $('days').querySelectorAll('.choose').forEach(x => x.remove()); $('days').querySelectorAll('[data-swap]').forEach(x => { x.textContent = 'add' in x.dataset ? 'Add a dive' : 'Swap'; x.setAttribute('aria-expanded', 'false') }) }
   function options(i, j) {
     const taken = new Set(trip.days.flat()), today = new Set(trip.days[i]), from = trip.days[i].find((x, k) => k !== j && !x.own) || trip.base;
-    const all = [trip.base, ...tripPool(trip.base, trip.level, 75)], fresh = all.filter(x => !taken.has(x)); // once every spot is used, offer the other days' spots again
+    const all = [...(tooHard() ? [] : [trip.base]), ...tripPool(trip.base, trip.level, 75)], fresh = all.filter(x => !taken.has(x)); // once every spot is used, offer the other days' spots again
     return [from, (fresh.length ? fresh : all.filter(x => !today.has(x))).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1])];
   }
   // Surprise me: a random spot within 15 miles of the day's other dive, or one of the three closest if none are
@@ -226,7 +237,7 @@
     $('take-any').hidden = !all.length;
     const has = ([x]) => x !== trip.first[i][j] && x.name.toLowerCase().includes(q), list = all.filter(has).slice(0, 30), taken = new Set(trip.days.flat());
     // harder dives are theirs to choose, but they're labeled and Surprise me never picks one
-    const hard = tripPool(trip.base, 'advanced', 75).filter(x => ORDER.indexOf(x.level) > ORDER.indexOf(trip.level) && !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1]).filter(has).slice(0, 15);
+    const hard = [...(tooHard() && !trip.base.cave ? [trip.base] : []), ...tripPool(trip.base, 'advanced', 75)].filter(x => ORDER.indexOf(x.level) > ORDER.indexOf(trip.level) && !taken.has(x)).map(x => [x, miles(from.lat, from.lng, x.lat, x.lng)]).sort((a, b) => a[1] - b[1]).filter(has).slice(0, 15);
     const old = trip.first[i][j], back = old && old !== trip.days[i][j] && old.name.toLowerCase().includes(q); // the dive that was here first
     const row = ([x, d]) => `<li><button type="button" data-take="${x.id}">${icon(x.type)}<span><b>${esc(x.name)}</b><small>${TYPES[x.type][1]}, ${depth(x).replace(/^[A-Z]/, c => c.toLowerCase())}</small><small>${d < .1 ? 'Under 0.1' : d < 10 ? d.toFixed(1) : Math.round(d)} miles from ${esc(from.name)}</small></span></button></li>`;
     $('days').querySelector('.choose ul').innerHTML = (back ? `<li class="first"><button type="button" data-undo="${at}">${old.own ? '' : icon(old.type)}<span><b>${esc(old.name)}</b><small>Your original dive</small></span></button></li>` : '') + list.map(row).join('') + (hard.length ? `<li class="harder">Advanced dives nearby</li>${hard.map(row).join('')}` : '')
@@ -253,13 +264,15 @@
   $('detail').addEventListener('input', e => { if (e.target.id === 'swap-find') choices($('days').querySelector('[data-swap][aria-expanded=true]').dataset.swap); if (e.target.dataset.own) { const [i, j] = e.target.dataset.own.split(','); trip.own[i][j] = e.target.value; names(e.target) } });
   $('detail').addEventListener('change', e => {
     if (e.target.id === 'trip-start' && e.target.value) setDates(e.target.value);
-    if (e.target.id === 'trip-level') trip.level = e.target.value;
+    if (e.target.id === 'trip-level') { trip.level = e.target.value; $('trip-msg').textContent = ''; drawLimit() }
     if (e.target.id === 'trip-per') trip.per = +e.target.value;
     if (e.target.id === 'trip-n') { trip.n = +e.target.value; drawOwn(); if (trip.dated) forecast(byId.get(current)) }
-    if (e.target.name === 'trip-mode') { trip.mode = e.target.value; $('trip-msg').textContent = ''; drawOwn() }
+    if (e.target.name === 'trip-mode') { trip.mode = e.target.value; $('trip-msg').textContent = ''; drawOwn(); drawLimit() }
   });
   $('detail').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'limit-up') { if (trip.base.cave) trip.certified = true; else { trip.level = trip.base.level; $('trip-level').value = trip.level } $('trip-msg').textContent = ''; drawLimit(); $('trip-form').querySelector('[type=submit]').focus(); return }
+    if (b.id === 'limit-other') return planTrip(true);
     if (b.dataset.more) { const i = +b.dataset.more; trip.own[i].push(''); drawOwn(); $(`own-${i}-${trip.own[i].length - 1}`).focus() }
     if (b.id === 'trip-edit') { // back to the form, with these dives filled in under "I'll add my own"
       trip.own = trip.days.map(d => { const v = d.map(x => x.name); while (v.length < 2) v.push(''); return v });
@@ -332,7 +345,7 @@
       <button type="button" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</button></div>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${s.cave ? 'Certified cave divers' : LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
-      <p class="about">${esc(s.about)}</p>${s.drift ? `<p>Drift dive: ${s.drift === 'river' ? 'a boat can take you upriver from KP Hole Park, and the current, about 1½ knots on average, carries you back. Tow a divers-down flag. You can’t dive past the marker buoy at the main springs or get out on private land. <a href="https://parks.marionfl.org/home/showpublisheddocument/6651/635599570500930000">Marion County’s river guide</a>.' : 'the current carries you along while the boat follows.'} <a href="#drift">How drift diving works</a></p>` : ''}${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
+      <p class="about">${esc(s.about)}</p>${s.drift ? `<p>Drift dive: ${s.drift === 'river' ? 'a boat can take you upriver from KP Hole Park, and the current, about 1½ knots on average, carries you back. Tow a divers-down flag. You can’t dive past the marker buoy at the main springs or get out on private land. <a href="https://parks.marionfl.org/home/showpublisheddocument/6651/635599570500930000">Marion County’s river guide</a>.' : 'the current carries you along while the boat follows.'} <a href="#drift">How drift diving works</a></p>` : ''}${s.overhead ? `<p class="limit"><b>Cave warning.</b> ${s.cave ? 'This is a cave dive. Don’t get in without cavern or cave certification.' : 'Part of this spring is a cavern or cave. Unless you’re certified for it, stay out of the dark and turn back at any sign, gate or grate.'} <a href="#caves">Staying safe around caves</a></p>` : ''}${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
       ${visit(s)}
       <section id="days"></section>
       <section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section>
@@ -499,7 +512,7 @@
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   // ---- pages: each section belongs to one, chosen by the address ----
-  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', log: 'log' };
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', caves: 'prep', log: 'log' };
   const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
   let page = null, mapSeen = false;
   let mapY = 0; // how far down the map page they were
@@ -523,7 +536,7 @@
     const wants = id === 'plan' || id === 'plan-hunting';
     if ($('planbox').open && !wants) $('planbox').close();
     if (wants) openPlan(id === 'plan-hunting');
-    if (moved && ['pack', 'drift', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
+    if (moved && ['pack', 'drift', 'caves', 'depths', 'news'].includes(id)) $(id).scrollIntoView({ behavior: 'instant' });
   }
   function route() {
     let id = location.hash.slice(1);
@@ -653,6 +666,6 @@
 
   gear(); seasons(); filter(); invite(); addEventListener('hashchange', route); route();
   // A direct link to a page would otherwise scroll past the menu
-  const settle = () => { if (Object.hasOwn(PAGES, location.hash.slice(1)) && !['#pack', '#drift'].includes(location.hash)) scrollTo({ top: 0, behavior: 'instant' }) };
+  const settle = () => { if (Object.hasOwn(PAGES, location.hash.slice(1)) && !['#pack', '#drift', '#caves'].includes(location.hash)) scrollTo({ top: 0, behavior: 'instant' }) };
   if (document.readyState === 'complete') settle(); else addEventListener('load', () => requestAnimationFrame(settle), { once: true });
 })();

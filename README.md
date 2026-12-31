@@ -46,6 +46,10 @@ Each dive spot has "Plan a trip" for one to seven days. People can ask for recom
 
 `assets/js/photos.js` lists every photo with its credit and license. Photos marked ND have to stay unedited and uncropped. Photos marked NC (the Oriskany and one each of Looe Key and Sombrero Reef) can only be used while the site is free with no ads or sales, so take those out if that ever changes. Spots with no photo of their own show an example, always labeled as one.
 
+## Caves
+
+Spots marked `overhead: true` in `sites.js` show a cave warning that links to the caves section on Trip prep. If the spot a trip starts from is past the level someone picked, or is a cave dive, the planner asks before it plans anything.
+
 ## Drift dives
 
 Spots with `drift: true` in `assets/js/sites.js` show up under "Drift dives only" and link to the drift diving section on Trip prep. Positions come from public dive guides (linked on each spot) and are approximate. Juno Ledge is estimated from a description, and sources disagree on The Tunnels, so check with a local charter.
