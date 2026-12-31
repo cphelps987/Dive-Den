@@ -258,14 +258,14 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   function openLog(spot, d = null) {
     editing = d?.id ?? null; logForm.reset(); $('log-msg').textContent = '';
     const s = byId.get(spot), all = [...FEATURED, ...(s && !FEATURED.includes(s) ? [s] : [])].sort((a, b) => a.name.localeCompare(b.name));
-    $('log-spot').innerHTML = `<option value="">Another spot</option>${all.map(x => `<option value="${x.id}">${esc(x.name)}, ${esc(x.near)}</option>`).join('')}`;
+    $('log-spot').innerHTML = `<option value="">Somewhere else in the world</option>${all.map(x => `<option value="${x.id}">${esc(x.name)}, ${esc(x.near)}</option>`).join('')}`;
     $('log-spot').value = s ? s.id : d ? '' : 'blue-heron-bridge';
     $('log-title').textContent = d ? 'Edit this dive' : 'Log a dive'; $('log-day').max = local(new Date()); $('log-day').value = d?.day || local(new Date());
     if (d) { $('log-place').value = d.place || ''; $('log-buddy').value = d.buddy || ''; $('log-depth').value = d.depth || ''; $('log-mins').value = d.minutes || ''; $('log-notes').value = d.notes || ''; if (d.stars) logForm.elements.stars.value = d.stars }
     logSpot(); logbox.showModal(); logbox.scrollTop = 0;
   }
   // Reviews belong to spots on our map, and one is enough per dive, so only a new dive at a known spot offers it
-  function logSpot() { const other = !$('log-spot').value; $('log-other').hidden = !other; $('log-place').required = other; $('log-share').hidden = other || editing !== null; if (other) $('log-review').checked = false }
+  function logSpot() { const other = !$('log-spot').value; $('log-other').hidden = !other; $('log-any').hidden = other; $('log-place').required = other; $('log-share').hidden = other || editing !== null; if (other) $('log-review').checked = false }
   $('log-spot').onchange = logSpot;
   $('log-new').onclick = () => needMe(() => openLog());
   logForm.onsubmit = e => { e.preventDefault(); busy(logForm, $('log-msg'), async () => {

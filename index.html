@@ -102,7 +102,7 @@
 
   <section class="friends" id="log" data-view="log">
     <div class="head"><h1>My dive log</h1></div>
-    <p>Keep track of every dive. Only you can see your log.</p>
+    <p>Keep track of every dive, in Florida or anywhere in the world. Only you can see your log.</p>
     <p class="fine" id="log-demo" hidden>Preview: anything you add disappears when you refresh.</p>
     <div class="bar"><p id="log-sum" role="status"></p><button type="button" class="go" id="log-new"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log a dive</button></div>
     <ul id="dives"></ul>
@@ -195,8 +195,8 @@
 <dialog id="logbox" aria-labelledby="log-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="log-title">Log a dive</h2>
   <form id="log-form">
-    <label for="log-spot">Dive spot</label><select id="log-spot"></select>
-    <div id="log-other" hidden><label for="log-place">Name of the spot</label><input id="log-place" maxlength="80" autocomplete="off"></div>
+    <label for="log-spot">Dive spot</label><select id="log-spot" aria-describedby="log-any"></select><p class="fine" id="log-any">Not on the list, or outside Florida? Choose “Somewhere else in the world” at the top of the list.</p>
+    <div id="log-other" hidden><label for="log-place">Where was it?</label><input id="log-place" maxlength="80" autocomplete="off" placeholder="Blue Hole, Belize"></div>
     <div class="pair"><div><label for="log-day">Day</label><input id="log-day" type="date" required></div><div><label for="log-buddy">Buddy</label><input id="log-buddy" maxlength="60" placeholder="Optional" autocomplete="off"></div>
     <div><label for="log-depth">Deepest point, in feet</label><input id="log-depth" type="number" inputmode="numeric" min="1" max="1000" placeholder="Optional"></div><div><label for="log-mins">Minutes underwater</label><input id="log-mins" type="number" inputmode="numeric" min="1" max="1000" placeholder="Optional"></div></div>
     <label for="log-notes">Notes</label><textarea id="log-notes" rows="3" maxlength="1000" placeholder="What you saw, visibility, gear and weights"></textarea>
