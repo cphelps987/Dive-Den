@@ -62,7 +62,11 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       unlog: id => run(() => db.from('dives').delete().eq('id', id)),
       report: (item, kind) => run(() => db.from('reports').insert({ item, kind })),
       reportShop: shop => run(() => db.from('shop_reports').insert({ shop })),
-      closedShops: () => run(() => db.rpc('closed_shops'))
+      closedShops: () => run(() => db.rpc('closed_shops')),
+      saves: () => run(() => db.from('saves').select('spot, kind').order('created_at', { ascending: false }).limit(1000)),
+      save: (spot, kind) => run(() => db.from('saves').insert({ spot, kind })),
+      unsave: (spot, kind) => run(() => db.from('saves').delete().eq('spot', spot).eq('kind', kind)),
+      saveCounts: async place => (await run(() => db.rpc('save_counts', { place })))[0]
     };
   }
   function demo() {
@@ -72,7 +76,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       sample('s1', 'Sam', 'blue-heron-bridge', 2, '08:30', 'snorkel', 3, 'Easy morning looking for seahorses. New divers welcome.', 0),
       sample('s2', 'Ana', 'ginnie-springs', 4, '10:00', 'open', 2, 'Two or three relaxed dives, then lunch by the river.'),
       sample('s3', 'Lee', 'spiegel-grove', 6, '07:45', 'advanced', 1, 'My buddy cancelled. I dive nitrox and take photos.', 45, 'gas')];
-    const msgs = [], reviews = []; let dives = [];
+    const msgs = [], reviews = []; let dives = [], saves = [];
     return {
       ready: Promise.resolve(), me: () => me,
       async signIn(email) { me = { id: 'me', email, name: null }; return 'in' },
@@ -92,7 +96,10 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
       dives: async () => [...dives].sort((a, b) => b.day.localeCompare(a.day)),
       async logDive(d, x) { if (x) Object.assign(dives.find(v => v.id === x), d); else dives.unshift({ ...d, id: id() }) },
       async unlog(x) { dives = dives.filter(d => d.id !== x) },
-      async report() {}, async reportShop() {}, closedShops: async () => []
+      async report() {}, async reportShop() {}, closedShops: async () => [],
+      saves: async () => me ? saves : [],
+      async save(spot, kind) { saves.unshift({ spot, kind }) }, async unsave(spot, kind) { saves = saves.filter(x => x.spot !== spot || x.kind !== kind) },
+      saveCounts: async p => ({ wish: 3 + saves.filter(x => x.spot === p && x.kind === 'wish').length, favorite: 7 + saves.filter(x => x.spot === p && x.kind === 'favorite').length })
     };
   }
   const api = cfg.supabaseUrl ? shared() : cfg.demo ? demo() : null;
@@ -255,6 +262,46 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     })) };
   }
 
+  // ---- wish list and favorites: the list is private, the totals are public ----
+  const MARKS = {
+    favorite: { add: 'Favorite', added: 'Favorited', path: '<path d="M12 20.5S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/>' },
+    wish: { add: 'Add to wish list', added: 'On my wish list', path: '<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>' }
+  };
+  let saves = [];
+  const isSaved = (spot, kind) => saves.some(x => x.spot === spot && x.kind === kind);
+  async function saveBar(spot) {
+    const el = $('save'); if (!el || !api) return;
+    let n; try { n = await api.saveCounts(spot) } catch { return } // setup/saved-dives.sql hasn't been run yet
+    if (!n || !el.isConnected) return;
+    const people = x => `${x} ${x === 1 ? 'person' : 'people'}`;
+    el.innerHTML = Object.entries(MARKS).map(([k, m]) => { const on = isSaved(spot, k); return `<button type="button" data-kind="${k}" aria-pressed="${on}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true">${m.path}</svg>${on ? m.added : m.add}<span class="n" aria-label="${people(n[k])}">${n[k]}</span></button>` }).join('') + '<p role="status"></p>';
+    el.hidden = false;
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const k = b.dataset.kind;
+      needMe(async () => {
+        const was = isSaved(spot, k); b.disabled = true;
+        try { await (was ? api.unsave(spot, k) : api.save(spot, k)) }
+        catch (x) { if (!/duplicate|unique/i.test(x.message)) { b.disabled = false; el.querySelector('p').textContent = oops(x); return } }
+        await showSaved(); if ($('save') === el) { await saveBar(spot); el.querySelector(`[data-kind=${k}]`)?.focus() }
+      });
+    };
+  }
+  async function showSaved() {
+    const el = $('saved-list');
+    if (!api.me()?.name) { saves = []; el.innerHTML = '<p>Sign in to save dives. It’s free, and there’s no password.</p>'; return }
+    try { saves = await api.saves(); $('saved-link').hidden = false } catch { el.innerHTML = '<p>We can’t load your saved dives right now. Try again later.</p>'; return }
+    el.innerHTML = [['favorite', 'Favorites', 'No favorites yet. Open a dive spot and pick the heart.'], ['wish', 'Wish list', 'Nothing here yet. Open a dive spot and add it to your wish list.']].map(([k, title, none]) => {
+      const list = saves.filter(x => x.kind === k).map(x => byId.get(x.spot)).filter(Boolean);
+      return `<h2>${title}</h2>${list.length ? `<ul class="spots picks">${list.map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span></a><button type="button" data-spot="${s.id}" data-kind="${k}" aria-label="Remove ${esc(s.name)}">Remove</button></li>`).join('')}</ul>` : `<p>${none}</p>`}`;
+    }).join('');
+  }
+  $('saved-list').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    b.disabled = true;
+    try { await api.unsave(b.dataset.spot, b.dataset.kind); await showSaved() } catch { b.disabled = false; b.textContent = 'Try again' }
+  };
+
   // ---- dive log: private to the diver, who can also share a dive as a review ----
   const logbox = $('logbox'), logForm = $('log-form');
   let dives = [], editing = null;
@@ -377,7 +424,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     if (api) el.querySelector('.log-here button').onclick = () => needMe(() => openLog(s.id));
     el.querySelector('a[href="#shops"]').onclick = () => { near = s; area = ''; cap = 24; $('shop-q').value = ''; $('shop-kind').value = ''; showShops() };
     loaded.then(() => { const c = closest(s, 60).slice(0, 3); el.querySelector('.shops').innerHTML = c.length ? c.map(([x, d]) => card(x, d)).join('') : '<li>None listed within 60 miles.</li>' }).catch(() => {});
-    reviews(el.querySelector('.spot-rev'), 'spot:' + s.id);
+    reviews(el.querySelector('.spot-rev'), 'spot:' + s.id); saveBar(s.id);
   }
 
   function refresh() {
@@ -387,6 +434,7 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     if (name) { sign.setAttribute('aria-expanded', false); sign.setAttribute('aria-controls', 'me-menu'); sign.setAttribute('aria-label', `${name}, your menu`) }
     else ['aria-expanded', 'aria-controls', 'aria-label'].forEach(a => sign.removeAttribute(a));
     showTrips().then(showInbox); showLog();
+    showSaved().then(() => { const at = document.querySelector('#local .log-here'); if (at) saveBar(at.dataset.spot) });
     // Signing in or out changes whether a review form belongs on the open dive spot. Leave it alone if someone is writing.
     const here = document.querySelector('#local .spot-rev'), at = document.querySelector('#local .log-here');
     if (here && at && !here.querySelector('textarea')?.value) reviews(here, 'spot:' + at.dataset.spot);
@@ -401,5 +449,5 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   }
   if (api) { api.ready.then(refresh).catch(() => { board.innerHTML = '<li>We can’t load the board right now. Refresh to try again.</li>' }); $('demo-note').hidden = $('log-demo').hidden = !cfg.demo }
   else { nextDive(); board.innerHTML = '<li>The buddy board opens soon.</li>'; $('dives').innerHTML = '<li class="none"><p>The dive log opens soon.</p></li>'; $('log-new').hidden = $('sign').hidden = $('post-trip').hidden = $('post-note').hidden = true; $('invite').open = true }
-  return { panel };
+  return { panel, moreSpots: () => { if (api?.me()?.name) { showSaved(); showLog() } } };
 };

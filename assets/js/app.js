@@ -397,7 +397,7 @@
     cluster.removeLayer(marks[id]); marks[id].setIcon(pin(s, true)).addTo(map);
     const boat = ['wreck', 'reef', 'artificial'].includes(s.type);
     $('detail').innerHTML = `<div class="spot-top"><div><h2>${esc(s.name)}</h2><p class="where">${icon(s.type)}${TYPES[s.type][1]} near ${esc(s.near)}</p></div>
-      <button type="button" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</button></div>
+      <button type="button" id="ask" class="go"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip here</button></div><div id="save" class="save" hidden></div>
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${s.cave ? 'Certified cave divers' : LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <p class="about">${esc(s.about)}</p>${s.drift ? `<p>Drift dive: ${s.drift === 'river' ? 'a boat can take you upriver from KP Hole Park, and the current, about 1½ knots on average, carries you back. Tow a divers-down flag. You can’t dive past the marker buoy at the main springs or get out on private land. <a href="https://parks.marionfl.org/home/showpublisheddocument/6651/635599570500930000">Marion County’s river guide</a>.' : 'the current carries you along while the boat follows.'} <a href="#drift">How drift diving works</a></p>` : ''}${s.overhead ? `<p class="limit"><b>Cave warning.</b> ${s.cave ? 'This is a cave dive. Don’t get in without cavern or cave certification.' : 'Part of this spring is a cavern or cave. Unless you’re certified for it, stay out of the dark and turn back at any sign, gate or grate.'} <a href="#caves">Staying safe around caves</a></p>` : ''}${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
@@ -580,8 +580,8 @@
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   // ---- pages: each section belongs to one, chosen by the address ----
-  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', caves: 'prep', log: 'log', messages: 'messages' };
-  const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep', log: 'My dive log', messages: 'My messages' };
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', caves: 'prep', log: 'log', saved: 'saved', messages: 'messages' };
+  const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep', log: 'My dive log', saved: 'Saved dives', messages: 'My messages' };
   let page = null, mapSeen = false;
   let mapY = 0; // how far down the map page they were
   function openPlan(hunt = false) {
@@ -740,7 +740,7 @@
       src: 'https://myfwc.com/fishing/saltwater/artificial-reefs/'
     }));
     extra.forEach(s => { byId.set(s.id, s); addMark(s) });
-    SITES = FEATURED.concat(extra); huntIdeas();
+    SITES = FEATURED.concat(extra); huntIdeas(); community.moreSpots();
     const open = current;
     filter(!open);
     if (open) { cluster.removeLayer(marks[open]); marks[open].addTo(map); closeBy(byId.get(open)); tripDays(byId.get(open)) } else route();

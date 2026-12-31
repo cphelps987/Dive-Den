@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a7837102">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=614dea0a">
-<link rel="stylesheet" href="assets/css/style.css?v=d986277b">
+<link rel="stylesheet" href="assets/css/style.css?v=f6c1c941">
 </head>
 <body>
 <header>
@@ -17,7 +17,7 @@
   <nav aria-label="Main"><a href="#top" data-go="map">Map</a><a href="#shops" data-go="shops">Shops</a><a href="#friends" data-go="friends">Dive friends</a><a href="#hunt" data-go="hunt">Hunting</a><a href="#before" data-go="prep">Trip prep</a></nav>
   <div id="me">
     <button id="sign" type="button">Sign in</button>
-    <ul id="me-menu" hidden><li><a href="#log" data-go="log">My log</a></li><li><a href="#messages" data-go="messages">Messages</a></li><li><button type="button" id="me-set">Settings</button></li><li><button type="button" id="me-out">Sign out</button></li></ul>
+    <ul id="me-menu" hidden><li><a href="#log" data-go="log">My log</a></li><li id="saved-link" hidden><a href="#saved" data-go="saved">Saved dives</a></li><li><a href="#messages" data-go="messages">Messages</a></li><li><button type="button" id="me-set">Settings</button></li><li><button type="button" id="me-out">Sign out</button></li></ul>
   </div>
 </header>
 
@@ -109,6 +109,12 @@
       <details><summary>Lionfish: licenses and stings</summary><div><p>Lionfish are invasive, so there’s no season, size or limit. You don’t need a license if you use a pole spear, Hawaiian sling, handheld net or a spear made only for lionfish.</p>
         <p>Their spines are venomous. If you’re stung, soak the wound in hot, not scalding, water for 30 to 90 minutes and get medical help if you need it.</p></div></details>
     </div>
+  </section>
+
+  <section class="friends" id="saved" data-view="saved" hidden>
+    <div class="head"><h1>Saved dives</h1></div>
+    <p>Your list is private. Others only see how many people saved each spot.</p>
+    <div id="saved-list"></div>
   </section>
 
   <section class="friends" id="messages" data-view="messages" hidden>
@@ -254,7 +260,7 @@
 <script src="assets/js/sites.js?v=e5325ffd"></script>
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
-<script src="assets/js/community.js?v=c800db70"></script>
-<script src="assets/js/app.js?v=2b9c54f2"></script>
+<script src="assets/js/community.js?v=6b99dd82"></script>
+<script src="assets/js/app.js?v=dd5bf14f"></script>
 </body>
 </html>
