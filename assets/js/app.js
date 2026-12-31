@@ -47,28 +47,44 @@
   const ONLY = {
     drift: { label: 'Drift dives', test: s => s.drift, icon: '<path d="M3 7h9V4l6 4.500-6 4.500v-3H3zM6 16h9v-2l5 3.500-5 3.500v-2H6z"/>' },
     cavern: { label: 'Caverns and caves', test: s => s.overhead, icon: '<path fill-rule="evenodd" d="M2 21V11a10 9 0 0 1 20 0v10h-5v-7a5 5 0 0 0-10 0v7z"/>', note: 'Caves need special training, and so do most caverns. An Open Water card isn’t enough. <a href="#caves">Read this first</a>' },
-    hunt: { label: 'Hunting spots', test: s => canHunt(s) && inSeason(s), icon: '<path d="M4.500 21L3 19.500 14.500 8 13 6.500 21 3l-3.500 8L16 9.500z"/>', note: huntNote }
+    hunt: { label: 'Hunting spots', test: s => canHunt(s), icon: '<path d="M4.500 21L3 19.500 14.500 8 13 6.500 21 3l-3.500 8L16 9.500z"/>', note: huntNote }
   };
   const only = new Set();
-  // Narrow hunting spots to one catch: only places where its season is open today
+  // Hunting seasons, for today until they pick trip dates. Every spot stays on the map, so people can plan ahead.
   let quarry = '';
   const florida = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const rowsFor = (c, s) => c.slice(4).filter(([where]) => where === 'Gulf' ? ['gulf', 'panhandle'].includes(s.region) : where === 'Atlantic and Keys' ? !['gulf', 'panhandle'].includes(s.region) : true);
-  function inSeason(s) {
-    const c = CATCH.find(x => x[0] === quarry);
-    return !c || rowsFor(c, s).some(r => season(r[2], today) !== false);
+  const gulfSide = s => ['gulf', 'panhandle'].includes(s.region);
+  const rowsFor = (c, s) => c.slice(4).filter(([where]) => where === 'Gulf' ? gulfSide(s) : where === 'Atlantic and Keys' ? !gulfSide(s) : true);
+  const huntDays = () => trip?.dated ? Array.from({ length: trip.n }, (_, i) => plusDays(trip.start, i)) : [florida()];
+  const SAY = { open: 'Open', closed: 'Closed', part: 'Open some days', ask: 'Not set yet' };
+  function status(c, s) {
+    const each = huntDays().map(d => rowsFor(c, s).map(r => season(r[2], d))), open = each.filter(x => x.includes(true)).length;
+    return each.some(x => x.includes(null)) ? 'ask' : open === each.length ? 'open' : open ? 'part' : 'closed';
   }
-  let today = florida();
+  const tag = k => `<i class="tag ${k}">${SAY[k]}</i>`;
+  function huntWhen() {
+    const d = huntDays(), short = t => day(t).replace(/^\w+, /, '');
+    return !trip?.dated ? 'today' : d.length > 1 ? `${short(d[0])} to ${short(d.at(-1))}` : short(d[0]);
+  }
   function huntNote() {
-    const rules = 'We can’t confirm every spot, so <a href="#hunt">check the seasons and rules</a> before you go.', c = CATCH.find(x => x[0] === quarry);
-    if (!c) return `These are spots where we don’t know of a hunting ban. ${rules}`;
-    const rows = c.slice(4), open = r => season(r[2], today);
-    if (rows.some(r => open(r) === null)) return `Our ${c[0].toLowerCase()} season dates need checking, so this shows every spot. ${rules}`;
-    const when = r => r[1].startsWith('Closed') ? r[1].toLowerCase().replace('sept', 'Sept') : r[1] === 'All year' ? 'open all year' : open(r) ? `open now, ${r[1]}` : `closed now, season is ${r[1]}`;
-    return `<b>${c[0]}.</b> ${rows.map(r => `${r[0]}: ${when(r)}.`).join(' ')} ${rows.some(open) ? 'The map shows spots open today in state waters.' : 'It’s closed all over Florida today, so no spots show.'} Bans and federal seasons can differ, so <a href="#hunt">check the rules</a>.`;
+    const rules = 'Bans and federal seasons can differ, so <a href="#hunt">check the rules</a> before you go.', c = CATCH.find(x => x[0] === quarry);
+    if (!c) return `These are spots where we don’t know of a hunting ban. Pick a spot to see what’s in season there. ${rules}`;
+    return `<b>${c[0]}.</b> ${c.slice(4).map(r => `${r[0]}: ${r[1].startsWith('Closed') ? r[1].toLowerCase().replace('sept', 'Sept') : r[1] === 'All year' ? 'all year' : r[1]}.`).join(' ')} The list shows if it’s open or closed ${trip?.dated ? 'for your trip, ' : ''}${huntWhen()}. ${rules}`;
+  }
+  function huntHere(s) {
+    const at = $('in-season'); if (!at) return;
+    const late = huntDays().at(-1) >= RECHECK;
+    at.innerHTML = `<h3>What’s in season here</h3><p>${trip?.dated ? `For your trip, <b>${huntWhen()}</b>.` : `<b>Today.</b> Planning ahead? <button type="button" id="hunt-date">Pick your trip dates</button> to check them.`}</p>
+      <ul>${CATCH.map(c => { const k = status(c, s); return `<li class="${k}"><b>${c[0]}</b>${tag(k)}<small>${rowsFor(c, s).map(r => r[1]).join(', and ')}</small></li>` }).join('')}</ul>
+      <p class="fine">${late ? `We can’t confirm seasons after ${new Date(plusDays(RECHECK, -1) + 'T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} yet, so check with Florida Fish and Wildlife closer to your trip. ` : ''}These are state seasons. We don’t know of a hunting ban here, but bans and federal seasons can differ. <a href="#hunt">See limits and rules</a></p>`;
+    const b = $('hunt-date'); if (b) b.onclick = () => { $('days').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); $('trip-start')?.focus({ preventScroll: true }) };
+  }
+  // Their dates changed: update the open spot, the list and the note
+  function huntDates() {
+    const s = byId.get(current); if (s) huntHere(s);
+    if (only.has('hunt')) { onlyNote(); if (quarry) list() }
   }
   function onlyNote() {
-    today = florida();
     $('only-note').innerHTML = [...only].map(x => ONLY[x].note).filter(Boolean).map(n => `<p>${typeof n === 'function' ? n() : n}</p>`).join('');
   }
   function setOnly(k, yes) {
@@ -106,7 +122,7 @@
   }
   map.on('moveend', look);
   function list() {
-    $('list').innerHTML = here.slice(0, limit).map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span><em>${depth(s)}</em></a></li>`).join('');
+    $('list').innerHTML = here.slice(0, limit).map(s => `<li><a href="#${s.id}">${icon(s.type)}<span><b>${esc(s.name)}</b><small>${esc(s.near)}</small></span>${quarry ? tag(status(CATCH.find(c => c[0] === quarry), s)) : ''}<em>${depth(s)}</em></a></li>`).join('');
     $('more').hidden = here.length <= limit; markList();
   }
   $('more').onclick = () => { const at = limit; limit += 100; list(); $('list').children[at].querySelector('a').focus() };
@@ -385,6 +401,7 @@
       <dl><div><dt>Depth</dt><dd>${depth(s)}</dd></div><div><dt>Best for</dt><dd>${s.cave ? 'Certified cave divers' : LEVELS[s.level]}</dd></div><div><dt>Getting there</dt><dd>${boat ? 'By boat' : 'From shore'}</dd></div></dl>
       <div class="photos" tabindex="0" role="region" aria-label="Photos of ${esc(s.name)}" hidden></div><div class="flip" hidden><button type="button" aria-label="Previous photo">‹</button><span></span><button type="button" aria-label="Next photo">›</button></div>
       <p class="about">${esc(s.about)}</p>${s.drift ? `<p>Drift dive: ${s.drift === 'river' ? 'a boat can take you upriver from KP Hole Park, and the current, about 1½ knots on average, carries you back. Tow a divers-down flag. You can’t dive past the marker buoy at the main springs or get out on private land. <a href="https://parks.marionfl.org/home/showpublisheddocument/6651/635599570500930000">Marion County’s river guide</a>.' : 'the current carries you along while the boat follows.'} <a href="#drift">How drift diving works</a></p>` : ''}${s.overhead ? `<p class="limit"><b>Cave warning.</b> ${s.cave ? 'This is a cave dive. Don’t get in without cavern or cave certification.' : 'Part of this spring is a cavern or cave. Unless you’re certified for it, stay out of the dark and turn back at any sign, gate or grate.'} <a href="#caves">Staying safe around caves</a></p>` : ''}${s.type === 'spring' ? '<p>Hunting: no spearing in fresh water.</p>' : NOTAKE.includes(s.id) ? '<p>Hunting: protected reef. No spearing or taking lobster. <a href="#hunt">See the rules</a></p>' : ''}${boat ? '' : `<p class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Directions</a></p>`}
+      ${canHunt(s) ? '<section id="in-season"></section>' : ''}
       ${visit(s)}
       <section id="days"></section>
       <section id="forecast"><h3>Forecast</h3><p>Loading the forecast…</p></section>
@@ -453,6 +470,7 @@
   const dateAfter = n => plusDays(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), n); // today in Florida
   const tooFar = date => date < dateAfter(0) ? 'That day has passed' : `Forecast starts showing ${day(plusDays(date, 1 - REACH))}`;
   async function forecast(s) {
+    huntDates();
     const box = $('forecast'), start = trip.dated ? trip.start : dateAfter(0), n = trip.dated ? trip.n : 5;
     const dates = Array.from({ length: n }, (_, i) => plusDays(start, i)), short = t => day(t).replace(/^\w+, /, '');
     const title = `<h3>Forecast at ${esc(s.name)}, ${n > 1 ? `${short(dates[0])} to ${short(dates[n - 1])}` : day(dates[0])}</h3>`, mine = box.want = {};
