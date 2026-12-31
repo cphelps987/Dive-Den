@@ -631,7 +631,7 @@
   $('unpack').onclick = () => { packed.clear(); store.set('dive-den-packed', []); gear() };
 
   // ---- email sign-up ----
-  const url = window.DIVE_DEN.signupUrl, form = $('signup'), msg = $('signup-msg'), send = form.querySelector('button');
+  const cfg = window.DIVE_DEN, base = !cfg.signupUrl && cfg.supabaseUrl, url = cfg.signupUrl || base && `${base}/rest/v1/rpc/join_list`, form = $('signup'), msg = $('signup-msg'), send = form.querySelector('button');
   if (!url) { $('email').disabled = send.disabled = true; msg.textContent = 'Sign-ups open soon.' }
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -640,7 +640,8 @@
     if (!email.checkValidity()) { msg.textContent = 'Enter an email address like name@example.com.'; email.setAttribute('aria-invalid', true); email.focus(); return }
     email.removeAttribute('aria-invalid'); send.disabled = true; msg.textContent = 'Signing you up…';
     try {
-      const r = await fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      const r = await fetch(url, base ? { method: 'POST', headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ address: email.value }) } : { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      if (base && r.status === 404) { msg.textContent = 'Sign-ups open soon.'; return } // setup/email-list.sql hasn't been run yet
       if (!r.ok) throw new Error(r.status);
       form.reset(); msg.textContent = 'You’re signed up. Thanks!';
     } catch { msg.textContent = 'That didn’t go through. Check your connection and try again.' }

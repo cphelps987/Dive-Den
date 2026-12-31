@@ -1,4 +1,4 @@
-// signupUrl: paste the form address from your email service (for example Formspree) to open sign-ups.
+// signupUrl: leave empty to keep email sign-ups in Supabase (run setup/email-list.sql there once), or paste another service's form address.
 //   It must accept a POST with an "email" field and allow requests from this site.
 // siteUrl: the public address used in dive invites.
 // supabaseUrl and supabaseKey: from your Supabase project (use the publishable key, never the secret one).
