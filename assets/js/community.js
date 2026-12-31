@@ -356,6 +356,9 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     if (name) { sign.setAttribute('aria-expanded', false); sign.setAttribute('aria-controls', 'me-menu'); sign.setAttribute('aria-label', `${name}, your menu`) }
     else ['aria-expanded', 'aria-controls', 'aria-label'].forEach(a => sign.removeAttribute(a));
     showTrips().then(showInbox); showLog();
+    // Signing in or out changes whether a review form belongs on the open dive spot. Leave it alone if someone is writing.
+    const here = document.querySelector('#local .spot-rev'), at = document.querySelector('#local .log-here');
+    if (here && at && !here.querySelector('textarea')?.value) reviews(here, 'spot:' + at.dataset.spot);
     if (api.me() && !api.me().name) { step('name'); if (!box.open) box.showModal() }
   }
   // A sign-in link that is old or already used comes back with an error in the address
