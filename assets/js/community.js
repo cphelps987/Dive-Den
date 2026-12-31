@@ -30,12 +30,13 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     async function load(session) {
       if (!session) { me = null; return }
       const { data } = await db.from('profiles').select('name').eq('id', session.user.id).maybeSingle();
-      me = { id: session.user.id, name: data?.name || null };
+      me = { id: session.user.id, email: session.user.email, name: data?.name || null };
     }
     return {
       ready, me: () => me,
       async signIn(email) { await run(() => db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })); return 'email' },
       async profile(name) { await run(() => db.from('profiles').insert({ name, adult: true })); me.name = name },
+      async rename(name) { await run(() => db.from('profiles').update({ name }).eq('id', me.id)); me.name = name },
       signOut: () => run(() => db.auth.signOut()),
       trips: () => run(() => db.from('trips').select('*, person:profiles!trips_host_fkey(name)').gte('day', local(new Date())).order('day').order('time').limit(100)),
       post: t => run(() => db.from('trips').insert(t)),
@@ -63,8 +64,8 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     const msgs = [], reviews = []; let dives = [];
     return {
       ready: Promise.resolve(), me: () => me,
-      async signIn() { me = { id: 'me', name: null }; return 'in' },
-      async profile(name) { me.name = name }, async signOut() { me = null; refresh() },
+      async signIn(email) { me = { id: 'me', email, name: null }; return 'in' },
+      async profile(name) { me.name = name }, async rename(name) { me.name = name; trips.forEach(t => { if (t.host === 'me') t.person.name = name }) }, async signOut() { me = null; refresh() },
       trips: async () => [...trips].sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time)),
       async post(t) { trips.push({ ...t, id: id(), host: 'me', person: { name: me.name } }) },
       async unpost(x) { trips = trips.filter(t => t.id !== x) },
@@ -112,7 +113,18 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
     box.close(); refresh(); const next = after; after = null; next?.();
   }) };
   document.querySelectorAll('dialog [data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-  $('sign').onclick = () => api.me()?.name ? api.signOut() : needMe(() => {});
+  // Signed out, the button at the top says Sign in. Signed in, it shows your name and opens your menu.
+  const sign = $('sign'), menu = $('me-menu');
+  const showMenu = open => { menu.hidden = !open; if (api.me()?.name) sign.setAttribute('aria-expanded', open) };
+  sign.onclick = () => api.me()?.name ? showMenu(menu.hidden) : needMe(() => {});
+  menu.onclick = e => { if (e.target.closest('a,button')) showMenu(false) };
+  document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('#me')) showMenu(false) });
+  $('me').onkeydown = e => { if (e.key === 'Escape' && !menu.hidden) { showMenu(false); sign.focus() } };
+  $('me').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#me')) showMenu(false) });
+  $('me-dive').onclick = () => { location.hash = 'log'; openLog() };
+  $('me-out').onclick = async () => { try { await api.signOut(); sign.focus() } catch { sign.textContent = 'Try again' } };
+  $('me-set').onclick = () => { const me = api.me(); $('set-name').value = me.name; $('set-email').textContent = me.email ? `Signed in as ${me.email}. Only you can see this.` : ''; $('set-msg').textContent = ''; $('settings').showModal() };
+  $('set-form').onsubmit = e => { e.preventDefault(); busy(e.target, $('set-msg'), async () => { await api.rename($('set-name').value.trim()); refresh(); $('set-msg').textContent = 'Saved.' }) };
 
   // Simple line icons. They only decorate text, so screen readers skip them.
   const LINES = {
@@ -164,14 +176,14 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   const talk = $('talk');
   async function showInbox() {
     const me = api.me(), list = $('inbox');
-    $('inbox-box').hidden = !me?.name;
-    if (!me?.name) return;
+    $('inbox-link').hidden = !me?.name;
+    if (!me?.name) { list.innerHTML = '<li>Sign in to see your messages.</li>'; return }
     const all = await api.messages().catch(() => []), groups = new Map();
     all.forEach(m => groups.set(m.trip + '|' + m.diver, m));
     list.innerHTML = groups.size ? [...groups.values()].reverse().map(m => {
       const s = byId.get(m.trips.spot), t = trips.find(x => x.id === m.trip), other = m.diver === me.id ? t?.person?.name || 'Trip host' : m.who.name;
       return `<li><button type="button" data-trip="${esc(m.trip)}" data-diver="${esc(m.diver)}"><b>${esc(other)}</b> about ${esc(s?.name || 'a trip')}<span>${esc(m.body)}</span></button></li>`;
-    }).join('') : '<li>No messages yet.</li>';
+    }).join('') : '<li>No messages yet. When you message a trip host, or someone messages you, it shows up here.</li>';
   }
   $('inbox').onclick = e => { const b = e.target.closest('button'); if (b) openThread(b.dataset.trip, b.dataset.diver) };
   async function openThread(trip, diver) {
@@ -338,7 +350,11 @@ window.Community = ({ $, esc, byId, FEATURED, LEVELS, tripNote, icon, tripCost, 
   }
 
   function refresh() {
-    $('sign').textContent = api.me()?.name ? 'Sign out' : 'Sign in';
+    const name = api.me()?.name;
+    sign.innerHTML = name ? `<span>${esc(name)}</span><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` : 'Sign in';
+    menu.hidden = true;
+    if (name) { sign.setAttribute('aria-expanded', false); sign.setAttribute('aria-controls', 'me-menu'); sign.setAttribute('aria-label', `${name}, your menu`) }
+    else ['aria-expanded', 'aria-controls', 'aria-label'].forEach(a => sign.removeAttribute(a));
     showTrips().then(showInbox); showLog();
     if (api.me() && !api.me().name) { step('name'); if (!box.open) box.showModal() }
   }

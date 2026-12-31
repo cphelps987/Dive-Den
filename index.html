@@ -9,13 +9,16 @@
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a7837102">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=614dea0a">
-<link rel="stylesheet" href="assets/css/style.css?v=d4d139c8">
+<link rel="stylesheet" href="assets/css/style.css?v=2e7878ac">
 </head>
 <body>
 <header>
   <a class="logo" href="#top"><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="#d3262b" d="M0 0h30v24H0z"/><path fill="#fff" d="M0 0h7l23 18.4V24h-7L0 5.6z"/></svg>The Dive Den</a>
-  <nav aria-label="Main"><a href="#top" data-go="map">Map</a><a href="#shops" data-go="shops">Shops</a><a href="#friends" data-go="friends">Dive friends</a><a href="#hunt" data-go="hunt">Hunting</a><a href="#before" data-go="prep">Trip prep</a><a href="#log" data-go="log">My log</a></nav>
-  <button id="sign" type="button">Sign in</button>
+  <nav aria-label="Main"><a href="#top" data-go="map">Map</a><a href="#shops" data-go="shops">Shops</a><a href="#friends" data-go="friends">Dive friends</a><a href="#hunt" data-go="hunt">Hunting</a><a href="#before" data-go="prep">Trip prep</a></nav>
+  <div id="me">
+    <button id="sign" type="button">Sign in</button>
+    <ul id="me-menu" hidden><li><a href="#log" data-go="log">My log</a></li><li><button type="button" id="me-dive">Log a dive</button></li><li><a href="#messages" data-go="messages">Messages</a></li><li><button type="button" id="me-set">Settings</button></li><li><button type="button" id="me-out">Sign out</button></li></ul>
+  </div>
 </header>
 
 <main id="top">
@@ -68,7 +71,7 @@
     <div class="bar"><h2>Upcoming trips</h2><button type="button" class="go" id="plan-open"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Plan a trip</button></div>
     <p id="board-msg" role="status"></p>
     <ul id="board"><li>Loading trips…</li></ul>
-    <div id="inbox-box" hidden><h2>Your messages</h2><ul id="inbox"></ul></div>
+    <p id="inbox-link" hidden><a href="#messages">See your messages</a></p>
     <div class="safe"><h2>Diving with someone new</h2>
       <p>Meet in public first and tell a friend your plan. Check each other’s certification, start with an easy dive, and go over signals and gear before you get in. Either of you can call off the dive for any reason.</p></div>
   </section>
@@ -98,6 +101,12 @@
       <details><summary>Lionfish: licenses and stings</summary><div><p>Lionfish are invasive, so there’s no season, size or limit. You don’t need a license if you use a pole spear, Hawaiian sling, handheld net or a spear made only for lionfish.</p>
         <p>Their spines are venomous. If you’re stung, soak the wound in hot, not scalding, water for 30 to 90 minutes and get medical help if you need it.</p></div></details>
     </div>
+  </section>
+
+  <section class="friends" id="messages" data-view="messages" hidden>
+    <div class="head"><h1>My messages</h1></div>
+    <p>Messages about dive trips. Only you and the other diver can see them.</p>
+    <ul id="inbox"></ul>
   </section>
 
   <section class="friends" id="log" data-view="log">
@@ -192,6 +201,11 @@
   <form id="step-name" hidden><label for="account-name">First name or nickname</label><input id="account-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers will see this name, so please leave out your last name.</p><label class="check"><input id="account-adult" type="checkbox" required><span>I’m 18 or older</span></label><button type="submit">Finish</button></form>
   <p id="account-msg" role="status"></p>
 </dialog>
+<dialog id="settings" aria-labelledby="set-title">
+  <button type="button" data-close aria-label="Close">×</button><h2 id="set-title">Settings</h2>
+  <form id="set-form"><label for="set-name">First name or nickname</label><input id="set-name" minlength="2" maxlength="40" autocomplete="given-name" required><p>Other divers see this name on your trips, reviews and messages. Please leave out your last name.</p><button type="submit">Save</button></form>
+  <p id="set-msg" role="status"></p><p id="set-email"></p>
+</dialog>
 <dialog id="logbox" aria-labelledby="log-title">
   <button type="button" data-close aria-label="Close">×</button><h2 id="log-title">Log a dive</h2>
   <form id="log-form">
@@ -224,7 +238,7 @@
 <script src="assets/js/sites.js?v=c845ff85"></script>
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
-<script src="assets/js/community.js?v=d5aceef1"></script>
-<script src="assets/js/app.js?v=329ee199"></script>
+<script src="assets/js/community.js?v=7d0739af"></script>
+<script src="assets/js/app.js?v=cf8486b5"></script>
 </body>
 </html>

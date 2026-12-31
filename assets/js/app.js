@@ -512,8 +512,8 @@
     if (location.hash === '#' + id) show(id); else location.hash = id;
   }
   // ---- pages: each section belongs to one, chosen by the address ----
-  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', caves: 'prep', log: 'log' };
-  const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep' };
+  const PAGES = { shops: 'shops', friends: 'friends', plan: 'friends', 'plan-hunting': 'friends', hunt: 'hunt', before: 'prep', pack: 'prep', drift: 'prep', caves: 'prep', log: 'log', messages: 'messages' };
+  const TITLES = { map: 'The Dive Den', shops: 'Dive shops', friends: 'Find dive friends', hunt: 'Lobster and spearfishing', prep: 'Trip prep', log: 'My dive log', messages: 'My messages' };
   let page = null, mapSeen = false;
   let mapY = 0; // how far down the map page they were
   function openPlan(hunt = false) {
