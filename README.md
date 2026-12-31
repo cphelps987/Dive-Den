@@ -18,7 +18,7 @@ It started in 2017 as a group project and was rebuilt in 2026. The site is plain
 
 - **Hosting:** GitHub Pages publishes the `master` branch. The `CNAME` file holds the domain, so keep it.
 - **Accounts, trips, messages, reviews, dive logs and email sign-ups:** a free Supabase project. The key in `assets/js/config.js` is the publishable one, which is meant to be public. The rules in `setup/database.sql` control what each person can see. Never add the secret key or database password here.
-- **Account emails:** sent through Resend from the site's own domain. After changing a design, paste it into the matching template in Supabase: `setup/confirm-signup-email.html` into **Confirm sign up**, `setup/reset-password-email.html` into **Reset password**, and `setup/change-email-email.html` into **Change email address**.
+- **Account emails:** sent through Resend from the site's own domain. After changing a design, paste it into the matching template in Supabase: `setup/confirm-signup-email.html` into **Confirm sign up**, `setup/reset-password-email.html` into **Reset password**, and `setup/change-email-email.html` into **Change email address**, and, under Security, `setup/password-changed-email.html` into **Password changed** and `setup/email-changed-email.html` into **Email address changed**.
 
 ## Run it
 
