@@ -81,7 +81,12 @@
   let shown = SITES, current = null, limit = 60, onlyTrip = false;
   const words = s => s.words ??= [s.name, s.near, TYPES[s.type].join(' '), $('region').querySelector(`[value=${s.region}]`).textContent, LEVELS[s.level], s.drift ? 'drift dive' : '', s.overhead ? 'cavern cave' : '', s.about].join(' ').toLowerCase().replace(/’/g, "'");
 
+  // Leaflet ignores a new view while it's still zooming, so go there once it has finished
+  let zooming = false, refit = false;
+  map.on('zoomstart', () => { zooming = true });
+  map.on('zoomend', () => { zooming = false; if (refit) { refit = false; setTimeout(fit) } });
   function fit() {
+    if (zooming) { refit = true; return }
     const pts = shown.map(s => [s.lat, s.lng]);
     if (!pts.length || pts.length === SITES.length) map.fitBounds([[24.3, -87.7], [31, -79.8]], { padding: [8, 8] });
     else map.fitBounds(pts, { padding: [44, 44], maxZoom: 10 });
@@ -595,11 +600,19 @@
     location.hash = 'top';
     setTimeout(() => { Object.keys(ONLY).forEach(k => setOnly(k, k === b.dataset.see)); close(); filter(); $(b.dataset.see + '-only').focus() }, 60);
   });
+  let tapped = {}, picking;
   $('types').onclick = $('only').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.only) { setOnly(b.dataset.only, !only.has(b.dataset.only)); close(); return filter() }
-    const t = b.dataset.t; on.has(t) ? on.delete(t) : on.add(t);
-    b.setAttribute('aria-pressed', on.has(t)); close(); filter();
+    // One click shows only that type, or everything again if it's already the only one. A double-click hides or brings back just that type.
+    const t = b.dataset.t, all = Object.keys(TYPES), again = tapped.t === t && (e.detail > 1 || e.timeStamp - tapped.at < 450);
+    let next;
+    if (again) { next = tapped.before.includes(t) ? tapped.before.filter(x => x !== t) : [...tapped.before, t]; tapped = {} }
+    else { next = on.size === 1 && on.has(t) ? all : [t]; tapped = { t, at: e.timeStamp, before: [...on] } }
+    if (!next.length) next = all;
+    all.forEach(x => { next.includes(x) ? on.add(x) : on.delete(x); $('type-' + x).setAttribute('aria-pressed', on.has(x)) });
+    // Wait a moment after the first click, so the map doesn't jump twice on a double-click
+    clearTimeout(picking); picking = setTimeout(() => { close(); filter() }, again ? 0 : 260);
   };
 
   // ---- depth chart ----

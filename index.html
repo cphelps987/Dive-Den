@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/flag.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a7837102">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css?v=614dea0a">
-<link rel="stylesheet" href="assets/css/style.css?v=8a5b96ff">
+<link rel="stylesheet" href="assets/css/style.css?v=8f8ac549">
 </head>
 <body>
 <header>
@@ -30,7 +30,8 @@
         <option value="">All of Florida</option><option value="panhandle">Panhandle</option><option value="springs">Springs country</option><option value="gulf">Gulf coast</option><option value="northeast">Northeast coast</option><option value="southeast">Southeast coast</option><option value="keys">Florida Keys</option></select></label>
       <label><span class="sr">Experience</span><select id="level">
         <option value="">Any experience</option><option value="snorkel">Snorkelers and beginners</option><option value="open">Open Water divers</option><option value="advanced">Advanced divers</option></select></label>
-      <div class="types" role="group" aria-label="Type of dive" id="types"></div>
+      <div class="types" role="group" aria-label="Type of dive" id="types" aria-describedby="types-tip"></div>
+      <p id="types-tip">Pick a type to see only those spots. Double-click to hide just that type.</p>
       <div class="types" role="group" aria-labelledby="only-label" id="only"></div>
       <div id="hunt-for" hidden><label for="quarry">Hunting for</label><select id="quarry"></select></div>
       <div id="only-note" role="status"></div>
@@ -122,43 +123,47 @@
 
   <section class="before" id="before" data-view="prep">
     <h1>Before you go</h1>
-    <div class="flagcard">
-      <svg viewBox="0 0 300 240" role="img" aria-label="Divers-down flag: red with a white diagonal stripe"><path fill="#d3262b" d="M0 0h300v240H0z"/><path fill="#fff" d="M0 0h62l238 190v50h-62L0 50z"/></svg>
-    </div>
-    <div>
-      <h2>Fly the flag</h2>
-      <p>Florida law requires a divers-down flag or buoy whenever you’re in the water with a mask, snorkel or scuba gear.</p>
-      <dl>
-        <div><dt>300 ft</dt><dd>Stay this close to your flag in open water.</dd></div>
-        <div><dt>100 ft</dt><dd>Stay this close in rivers, inlets and channels.</dd></div>
-        <div><dt>20 × 24 in</dt><dd>Smallest flag to fly from a boat. On the water it’s 12&nbsp;×&nbsp;12.</dd></div>
-      </dl>
-      <p><a href="https://myfwc.com/boating/regulations/">Read the rules from Florida Fish and Wildlife</a></p>
-    </div>
-    <div class="caves" id="caves">
-      <h2>Caves and caverns</h2>
-      <div><p class="limit"><b>Being a good diver isn’t enough.</b> 161 people died diving in American caves from 1985 to 2015. More than half had no cave training, and most of the deaths were in Florida.</p>
-      <p>There’s no swimming straight up in a cave. People usually died after stirred-up silt hid the way out and they ran out of air.</p></div>
-      <dl class="zones"><div><dt>Open water</dt><dd>You can always swim straight up to the surface. This is what an Open Water card covers.</dd></div>
-        <div><dt>Cavern</dt><dd>There’s rock overhead, but you can still see sunlight. Take a cavern course first.</dd></div>
-        <div><dt>Cave</dt><dd>Past the sunlight. You need full cave certification, with no exceptions.</dd></div></dl>
-      <div><h3>If you aren’t cave certified</h3><ul><li>Stay where you can see sunlight and swim straight up.</li><li>Turn back at any warning sign, gate or grate.</li><li>Follow the park’s rule on lights. Many springs don’t let open-water divers carry them, so nobody is tempted into the dark.</li><li>Don’t follow someone in, even if they’re certified or an instructor.</li></ul></div>
-      <div><h3>What cave divers train to do</h3><ul><li>Get trained, and stay within that training.</li><li>Run one continuous line all the way out.</li><li>Use a third of your air going in, and save the rest.</li><li>Stay within the safe depth for the gas you’re breathing.</li><li>Carry three lights each.</li></ul><p>Knowing these rules doesn’t replace a course.</p></div>
-      <p class="fine"><button type="button" class="go" data-see="cavern">See caverns and caves on the map</button></p>
-      <p class="fine">From a <a href="https://www.dhmjournal.com/images/IndividArticles/46Sept/Potts_dhm.46.3.150-154.pdf">30-year study of cave diving deaths</a> and <a href="https://dan.org/?p=59067">Divers Alert Network’s guide to Florida springs</a>.</p>
-    </div>
-    <div class="caves sos">
+    <div class="topic" id="emergency">
       <h2>In an emergency</h2>
-      <p>On the water, call the Coast Guard on VHF channel 16. From shore, call 911.</p>
-      <p>For a diving injury, get emergency help first, then call Divers Alert Network at <a href="tel:+19196849111">+1-919-684-9111</a>.</p>
+      <dl class="facts">
+        <div><dt>911</dt><dd>Call from shore.</dd></div>
+        <div><dt>VHF 16</dt><dd>Call the Coast Guard on this channel from the water.</dd></div>
+        <div><dt><a href="tel:+19196849111">+1-919-684-9111</a></dt><dd>For a diving injury, get emergency help first, then call Divers Alert Network.</dd></div>
+      </dl>
     </div>
-    <div class="caves" id="drift">
-      <h2>Drift diving</h2>
-      <div><p>On a drift dive you let the current carry you along the reef, and the boat follows and picks you up at the end. Southeast Florida is known for it, because the Gulf Stream runs close to shore. The map has 29 ocean drifts between Jupiter and Fort Lauderdale. If you’re new to it, start with a shallow one where the current is usually light, such as <a href="#separated-rocks">Separated Rocks</a> in Deerfield Beach. For a shallow freshwater drift, try the <a href="#rainbow-river">Rainbow River</a> in Dunnellon.</p>
-      <p>In the ocean, go with a local charter. The captain knows the current that day, and someone stays at the wheel while you’re down.</p></div>
-      <ul><li>Get training first, and don’t dive a current faster than 1 knot without it.</li><li>Carry a surface marker buoy and reel, plus a whistle and a mirror.</li><li>Go down with your buddy and stay together the whole way.</li><li>If you get separated, don’t fight the current. Send up your buoy so the boat can see you.</li></ul>
-      <p class="fine">Safety advice from <a href="https://dan.org/alert-diver/article/current-dives/">Divers Alert Network</a>.</p>
-      <p><button type="button" class="go" data-see="drift">See drift dives on the map</button></p>
+    <div class="topic" id="flag">
+      <div><h2>Fly the flag</h2>
+        <svg class="flag" viewBox="0 0 300 240" role="img" aria-label="Divers-down flag: red with a white diagonal stripe"><path fill="#d3262b" d="M0 0h300v240H0z"/><path fill="#fff" d="M0 0h62l238 190v50h-62L0 50z"/></svg></div>
+      <div>
+        <p>Florida law requires a divers-down flag or buoy whenever you’re in the water with a mask, snorkel or scuba gear.</p>
+        <dl class="facts">
+          <div><dt>300 ft</dt><dd>Stay this close to your flag in open water.</dd></div>
+          <div><dt>100 ft</dt><dd>Stay this close in rivers, inlets and channels.</dd></div>
+          <div><dt>20 × 24 in</dt><dd>Smallest flag to fly from a boat. On the water it’s 12&nbsp;×&nbsp;12.</dd></div>
+        </dl>
+        <p class="fine"><a href="https://myfwc.com/boating/regulations/">Read the rules from Florida Fish and Wildlife</a></p>
+      </div>
+    </div>
+    <div class="topic" id="caves">
+      <div><h2>Caves and caverns</h2><button type="button" class="plain" data-see="cavern">See them on the map</button></div>
+      <div>
+        <p class="limit"><b>Being a good diver isn’t enough.</b> 161 people died diving in American caves from 1985 to 2015. More than half had no cave training, and most of the deaths were in Florida.</p>
+        <dl class="facts zones"><div><dt>Open water</dt><dd>You can always swim straight up to the surface. This is what an Open Water card covers.</dd></div>
+          <div><dt>Cavern</dt><dd>There’s rock overhead, but you can still see sunlight. Take a cavern course first.</dd></div>
+          <div><dt>Cave</dt><dd>Past the sunlight. You need full cave certification, with no exceptions.</dd></div></dl>
+        <details><summary>If you aren’t cave certified</summary><ul><li>Stay where you can see sunlight and swim straight up.</li><li>Turn back at any warning sign, gate or grate.</li><li>Follow the park’s rule on lights. Many springs don’t let open-water divers carry them, so nobody is tempted into the dark.</li><li>Don’t follow someone in, even if they’re certified or an instructor.</li></ul></details>
+        <details><summary>What cave divers train to do</summary><ul><li>Get trained, and stay within that training.</li><li>Run one continuous line all the way out.</li><li>Use a third of your air going in, and save the rest.</li><li>Stay within the safe depth for the gas you’re breathing.</li><li>Carry three lights each.</li></ul><p>Knowing these rules doesn’t replace a course. People usually died after stirred-up silt hid the way out and they ran out of air.</p></details>
+        <p class="fine">From a <a href="https://www.dhmjournal.com/images/IndividArticles/46Sept/Potts_dhm.46.3.150-154.pdf">30-year study of cave diving deaths</a> and <a href="https://dan.org/?p=59067">Divers Alert Network’s guide to Florida springs</a>.</p>
+      </div>
+    </div>
+    <div class="topic" id="drift">
+      <div><h2>Drift diving</h2><button type="button" class="plain" data-see="drift">See them on the map</button></div>
+      <div>
+        <p>The current carries you along the reef, and the boat follows and picks you up at the end. Our map has 29 ocean drifts between Jupiter and Fort Lauderdale, where the Gulf Stream runs close to shore. Go with a local charter, because the captain knows the current that day.</p>
+        <p>If you’re new to it, start with a shallow one where the current is usually light, such as <a href="#separated-rocks">Separated Rocks</a> in Deerfield Beach, or try the <a href="#rainbow-river">Rainbow River</a> in Dunnellon.</p>
+        <details><summary>Staying safe on a drift dive</summary><ul><li>Get training first, and don’t dive a current faster than 1 knot without it.</li><li>Make sure someone stays at the wheel while you’re down.</li><li>Carry a surface marker buoy and reel, plus a whistle and a mirror.</li><li>Go down with your buddy and stay together the whole way.</li><li>If you get separated, don’t fight the current. Send up your buoy so the boat can see you.</li></ul></details>
+        <p class="fine">Safety advice from <a href="https://dan.org/alert-diver/article/current-dives/">Divers Alert Network</a>.</p>
+      </div>
     </div>
   </section>
 
@@ -243,6 +248,6 @@
 <script src="assets/js/springs.js?v=57215c8d"></script>
 <script src="assets/js/photos.js?v=b1ecb21f"></script>
 <script src="assets/js/community.js?v=67befc58"></script>
-<script src="assets/js/app.js?v=f8fedc9c"></script>
+<script src="assets/js/app.js?v=83077921"></script>
 </body>
 </html>
