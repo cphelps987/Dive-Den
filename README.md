@@ -1,8 +1,24 @@
 # The Dive Den
 
-Find scuba and snorkel spots across Florida: springs, wrecks and reefs, with depths, access notes a 5-day forecast and invites for dive friends.
+**Live at [divedenfl.com](https://divedenfl.com)**
 
-It started in 2017 as a group project and was rebuilt in 2026. The site is plain HTML, CSS and JavaScript with no build step and no API keys.
+A free, one-stop site for scuba divers and snorkelers in Florida:
+
+- A map of 2,359 dive spots: springs, wrecks, reefs, shore dives and artificial reefs
+- Forecasts and marine warnings for the dates you pick
+- A trip planner for one to seven days
+- 368 dive shops and charters, with reviews from divers
+- A board to find dive friends and message them
+- Lobster and spearfishing seasons and limits
+- A private dive log for dives anywhere in the world
+
+It started in 2017 as a group project and was rebuilt in 2026. The site is plain HTML, CSS and JavaScript with no build step.
+
+## How it runs
+
+- **Hosting:** GitHub Pages publishes the `master` branch. The `CNAME` file holds the domain, so keep it.
+- **Accounts, trips, messages, reviews, dive logs and email sign-ups:** a free Supabase project. The key in `assets/js/config.js` is the publishable one, which is meant to be public. The rules in `setup/database.sql` control what each person can see. Never add the secret key or database password here.
+- **Sign-in emails:** sent through Resend from the site's own domain. The design is `setup/sign-in-email.html`. After changing it, paste it into the **Magic link** and **Confirm sign up** templates in Supabase.
 
 ## Run it
 
@@ -13,12 +29,12 @@ Serve the folder with any web server, for example `npx serve`, and open the addr
 Before publishing a change to any script or style, run `python3 tools/stamp.py` so that visitors get the new files right away.
 
 - **Dive spots:** edit `assets/js/sites.js`. Each spot has a position, depth range, experience level, short description and source link.
-- **Email sign-ups:** run `setup/email-list.sql` once in Supabase. Addresses land in its private `subscribers` table. To send a note, import them into a service such as Resend, which adds the unsubscribe link.
+- **Email sign-ups:** addresses land in the private `subscribers` table in Supabase. To send a note, import them into a service such as Resend, which adds the unsubscribe link.
 - **Forecast:** [Open-Meteo](https://open-meteo.com) for the dates a visitor picks, up to 16 days ahead (waves about 9). It needs no key.
 - **Warnings:** active alerts from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), also without a key.
-- **Dive friends and reviews:** create a free [Supabase](https://supabase.com) project, run `setup/database.sql` in its SQL editor, then put the project address and publishable key in `assets/js/config.js`. Until then the board and reviews say they open soon.
+- **Moving to a new Supabase project:** create one at [Supabase](https://supabase.com), run `setup/database.sql` and `setup/email-list.sql` in its SQL editor, then put the project address and publishable key in `assets/js/config.js`.
 - **Dive shops:** `assets/data/shops.json`, from the Overture Maps Foundation. A final `1` marks a place listed as teaching scuba (59 of 368, from the same data or the business name). Many others teach too, so add the `1` when you confirm one. A second `1` after it means the data couldn't confirm the place is open.
-- **Closed shops:** on the 25th of each month GitHub runs `tools/check_shops.py`, which takes out places Overture marks permanently closed and updates the date on the Shops page. It starts once this is on the main branch. It finds closures, not new shops. Overture can lag, so divers can also press "Report as closed", and a note shows once two people agree.
+- **Closed shops:** on the 25th of each month GitHub runs `tools/check_shops.py`, which takes out places Overture marks permanently closed and updates the date on the Shops page. It finds closures, not new shops. Overture can lag, so divers can also press "Report as closed", and a note shows once two people agree.
 - **State reef records:** `assets/data/reefs.json`, from Florida Fish and Wildlife's Artificial Reef Program (deployments through May 2025, 8 to 130 feet).
 - **Photos:** stored in `assets/photos`, with credits in `assets/js/photos.js`.
 
@@ -30,7 +46,9 @@ Map by [Leaflet](https://leafletjs.com) and [Leaflet.markercluster](https://gith
 
 ## Pages
 
-The site is one `index.html`. Each section has a `data-view` that says which page it belongs to (map, shops, friends, hunt or prep), and the address after `#` picks the page.
+The site is one `index.html`. Each section has a `data-view` that says which page it belongs to (map, shops, friends, hunt, prep, messages or log), and the address after `#` picks the page.
+
+Signed out, the top of the site shows **Sign in**. Signed in, it shows the diver's name, which opens a menu with My log, Messages, Settings and Sign out.
 
 ## Lobster and spearfishing rules
 
@@ -44,7 +62,7 @@ Each dive spot has "Plan a trip" for one to seven days. People can ask for recom
 
 `assets/js/springs.js` holds prices, hours and amenities for the 11 springs, checked December 29, 2026. Recheck them a few times a year using the link in each entry, then update `checked`. A `now` notice hides itself after its date. Morrison and Alexander Springs prices come from a spring guide, not the park, so confirm those first. Spots marked `cave: true` in `sites.js` are for certified cave divers only, and the trip planner never suggests them.
 
-## Photos
+## Photo licenses
 
 `assets/js/photos.js` lists every photo with its credit and license. Photos marked ND have to stay unedited and uncropped. Photos marked NC (the Oriskany and one each of Looe Key and Sombrero Reef) can only be used while the site is free with no ads or sales, so take those out if that ever changes. Spots with no photo of their own show an example, always labeled as one.
 
